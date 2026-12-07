@@ -70,7 +70,8 @@ VTSong_Database/
 │   │
 │   ├── static/                # 前端靜態資源
 │   │   ├── css/
-│   │   │   ├── base.css       # 全站基礎樣式與光暗主題色
+│   │   │   ├── tokens.css     # 全站唯一 Design Tokens（色票、亮/暗主題、霓虹色、圓角與間距）
+│   │   │   ├── base.css       # 全站基礎樣式與共用元件排版
 │   │   │   ├── lobby.css      # 大廳首頁專屬樣式與 RWD 版面
 │   │   │   ├── artists.css    # 原唱歌手歌單專頁專屬樣式與 RWD 版面
 │   │   │   └── share.css      # 主播分享頁排版樣式 (修正時間軸靠右)

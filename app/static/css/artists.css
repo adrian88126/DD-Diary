@@ -1,9 +1,6 @@
-:root {
-  --neon-purple: #a78bfa;
-  --neon-gold: #fbbf24;
-  --neon-green: #00e676;
-  --neon-blue: #38bdf8;
-}
+/* app/static/css/artists.css
+ * Neon & theme tokens are centralized in tokens.css.
+ */
 
 .artists-wrapper {
   max-width: 1440px;

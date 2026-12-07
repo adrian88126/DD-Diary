@@ -1,16 +1,6 @@
-/* app/static/css/lobby.css */
-
-:root {
-    --bg-color: #09070f;
-    --card-bg: rgba(255, 255, 255, 0.03);
-    --card-border: rgba(255, 255, 255, 0.08);
-    --text-bright: #f8fafc;
-    --text-muted: #94a3b8;
-    --neon-purple: #a78bfa;
-    --neon-gold: #fbbf24;
-    --neon-green: #00e676;
-    --neon-blue: #3b82f6;
-}
+/* app/static/css/lobby.css
+ * Colors & surface tokens are centralized in tokens.css.
+ */
 
 body {
     background: var(--bg-color);

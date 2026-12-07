@@ -144,4 +144,44 @@ def run_tests():
     except Exception as e:
         errors.append(f"語系字典檔檢查失敗：{e}")
 
+    # 7. 全站 CSS Design Tokens 一體化與無未定義變數檢查
+    tokens_path = os.path.join("app", "static", "css", "tokens.css")
+    if not os.path.exists(tokens_path) or os.path.getsize(tokens_path) == 0:
+        errors.append("app/static/css/tokens.css 統一變數檔缺失或為空！")
+    else:
+        with open(tokens_path, "r", encoding="utf-8") as f:
+            tokens_css = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
+        defined_tokens = set(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:", tokens_css)) | {
+            "--grid-columns",
+            "--vt-color",
+        }
+
+        for page_css in [
+            "app/static/css/lobby.css",
+            "app/static/css/artists.css",
+            "app/static/css/share.css",
+            "app/static/css/admin.css",
+        ]:
+            if os.path.exists(page_css):
+                with open(page_css, "r", encoding="utf-8") as f:
+                    css_txt = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
+                if re.search(r":root\s*\{", css_txt):
+                    errors.append(f"{page_css} 不應自行宣告 :root 變數區塊，請統一定義於 tokens.css！")
+
+        for css_file in [
+            "app/static/css/tokens.css",
+            "app/static/css/base.css",
+            "app/static/css/lobby.css",
+            "app/static/css/artists.css",
+            "app/static/css/share.css",
+            "app/static/css/admin.css",
+        ]:
+            if os.path.exists(css_file):
+                with open(css_file, "r", encoding="utf-8") as f:
+                    css_txt = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
+                used_vars = set(re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)", css_txt))
+                missing_vars = sorted(used_vars - defined_tokens)
+                if missing_vars:
+                    errors.append(f"{css_file} 使用了未定義於 tokens.css 的 CSS 變數：{missing_vars}")
+
     return errors

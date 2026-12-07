@@ -1,13 +1,6 @@
-/* app/static/css/share.css */
-
-/* --- Layout Variables --- */
-:root {
-  --sidebar-width: 280px;
-  --header-height: 60px;
-  --sidebar-bg: var(--card-bg);
-  --main-bg: var(--bg-color);
-  --sidebar-overlay: rgba(0, 0, 0, 0.5);
-}
+/* app/static/css/share.css
+ * Layout & theme tokens are centralized in tokens.css.
+ */
 
 /* --- App Layout --- */
 .app-layout {

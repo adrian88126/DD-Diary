@@ -1,0 +1,158 @@
+/* =====================================================================
+ * app/static/css/tokens.css
+ * DDDiary 全站唯一 Design Tokens 來源 (Single Source of Truth)
+ *
+ * 載入順序：tokens.css -> base.css -> (admin.css | lobby.css | artists.css | share.css)
+ * 規範：
+ *   1. 所有原始色碼 (hex / rgb / hsl) 只允許定義在本檔的 Primitive 區。
+ *   2. 各頁 CSS 只能「引用」token (var(--xxx))，不得再自行宣告帶原始色碼的 :root 變數。
+ *   3. 亮色為 :root 預設值；暗色由 [data-theme="dark"] 與系統偏好覆蓋。
+ *
+ * RWD 斷點建議 (CSS 自訂屬性無法用於 @media，僅作統一參考)：
+ *   --bp-sm: 576px  |  --bp-md: 768px  |  --bp-lg: 992px  |  --bp-xl: 1200px
+ * ===================================================================== */
+
+:root {
+  /* ---------- 1. Primitive Palette：亮色 ---------- */
+  --palette-light-bg: #f8f9fa;
+  --palette-light-text: #333;
+  --palette-light-text-bright: #0f172a;
+  --palette-light-text-muted: #6c757d;
+  --palette-light-card-bg: rgba(255, 255, 255, 0.85);
+  --palette-light-card-border: rgba(0, 0, 0, 0.08);
+  --palette-light-surface-glass: rgba(255, 255, 255, 0.85);
+  --palette-light-bg-tertiary: rgba(0, 0, 0, 0.05);
+
+  /* ---------- 1. Primitive Palette：暗色 ---------- */
+  --palette-dark-bg: #0b0a10;
+  --palette-dark-text: #e2e8f0;
+  --palette-dark-text-bright: #f8fafc;
+  --palette-dark-text-muted: #94a3b8;
+  --palette-dark-card-bg: rgba(24, 23, 34, 0.72);
+  --palette-dark-card-border: rgba(255, 255, 255, 0.09);
+  --palette-dark-surface-glass: rgba(18, 17, 26, 0.85);
+  --palette-dark-bg-tertiary: rgba(255, 255, 255, 0.08);
+
+  /* ---------- 1. Primitive Palette：大廳暗色玻璃風 (Lobby Dark Glass) ---------- */
+  --palette-lobby-bg: #09070f;
+  --palette-lobby-card-bg: rgba(255, 255, 255, 0.03);
+  --palette-lobby-card-border: rgba(255, 255, 255, 0.08);
+
+  /* ---------- 2. Brand Colors ---------- */
+  --primary: hsl(260, 60%, 55%);
+  --primary-hover: hsl(260, 60%, 65%);
+  --accent: hsl(45, 80%, 55%);
+  --accent-hover: hsl(45, 80%, 65%);
+  --bg-gradient-start: hsl(270, 50%, 15%);
+  --bg-gradient-end: hsl(190, 60%, 20%);
+
+  /* ---------- 2. Neon Accent Palette (大廳 / 歌手歌單共用) ---------- */
+  --neon-purple: #a78bfa;
+  --neon-gold: #fbbf24;
+  --neon-green: #00e676;
+  --neon-blue: #38bdf8;
+
+  /* ---------- 2. Status Colors ---------- */
+  --success: #28a745;
+  --danger: #dc3545;
+  --danger-color: #ef4444;
+  --warning: #ffc107;
+  --info: #17a2b8;
+
+  /* ---------- 3. Semantic Tokens (亮色預設) ---------- */
+  --bg-color: var(--palette-light-bg);
+  --text-color: var(--palette-light-text);
+  --text-bright: var(--palette-light-text-bright);
+  --text-muted: var(--palette-light-text-muted);
+  --card-bg: var(--palette-light-card-bg);
+  --card-border: var(--palette-light-card-border);
+  --surface-glass: var(--palette-light-surface-glass);
+
+  /* 相容舊命名的別名 */
+  --primary-color: var(--primary);
+  --bg-secondary: var(--card-bg);
+  --bg-tertiary: var(--palette-light-bg-tertiary);
+  --border-color: var(--card-border);
+
+  /* ---------- 3. Component Tokens：大廳玻璃元件表面 (亮色預設) ---------- */
+  --tab-bg: rgba(255, 255, 255, 0.8);
+  --toolbar-bg: rgba(255, 255, 255, 0.85);
+  --card-hover-bg: rgba(15, 23, 42, 0.06);
+  --schedule-card-bg: rgba(255, 255, 255, 0.9);
+  --input-bg: rgba(255, 255, 255, 0.9);
+  --lightbox-bg: rgba(5, 4, 10, 0.92);
+
+  /* ---------- 3. Component Tokens：主播個人頁 ---------- */
+  --vtuber-active-theme: #8b5cf6;   /* profile.html 會依主播 theme_color 動態覆寫 */
+  --sidebar-width: 280px;
+  --header-height: 60px;
+  --sidebar-bg: var(--card-bg);
+  --main-bg: var(--bg-color);
+  --sidebar-overlay: rgba(0, 0, 0, 0.5);
+
+  /* ---------- 4. Typography ---------- */
+  --font-heading: 'Outfit', sans-serif;
+  --font-body: 'Noto Sans TC', sans-serif;
+  --base-size: 16px;
+  --line-height: 1.6;
+
+  /* ---------- 4. Spacing ---------- */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  /* ---------- 4. Shadows, Radius & Motion ---------- */
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
+  --shadow-glow: 0 0 15px rgba(138, 90, 219, 0.5);
+  --radius: 16px;
+  --transition: all 0.25s ease;
+
+  /* ---------- 4. Grid (base.css 依斷點覆寫欄數) ---------- */
+  --grid-columns: 1;
+}
+
+/* ---------- 5. 暗色主題 (手動切換) ---------- */
+[data-theme="dark"] {
+  --bg-color: var(--palette-dark-bg);
+  --text-color: var(--palette-dark-text);
+  --text-bright: var(--palette-dark-text-bright);
+  --text-muted: var(--palette-dark-text-muted);
+  --card-bg: var(--palette-dark-card-bg);
+  --card-border: var(--palette-dark-card-border);
+  --surface-glass: var(--palette-dark-surface-glass);
+  --primary-color: var(--primary);
+  --bg-secondary: var(--card-bg);
+  --bg-tertiary: var(--palette-dark-bg-tertiary);
+  --border-color: var(--card-border);
+  --tab-bg: rgba(255, 255, 255, 0.04);
+  --toolbar-bg: rgba(255, 255, 255, 0.03);
+  --card-hover-bg: rgba(255, 255, 255, 0.06);
+  --schedule-card-bg: rgba(255, 255, 255, 0.03);
+  --input-bg: rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- 5. 暗色主題 (跟隨系統偏好，且未手動指定亮色時) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-color: var(--palette-dark-bg);
+    --text-color: var(--palette-dark-text);
+    --text-bright: var(--palette-dark-text-bright);
+    --text-muted: var(--palette-dark-text-muted);
+    --card-bg: var(--palette-dark-card-bg);
+    --card-border: var(--palette-dark-card-border);
+    --surface-glass: var(--palette-dark-surface-glass);
+    --primary-color: var(--primary);
+    --bg-secondary: var(--card-bg);
+    --bg-tertiary: var(--palette-dark-bg-tertiary);
+    --border-color: var(--card-border);
+    --tab-bg: rgba(255, 255, 255, 0.04);
+    --toolbar-bg: rgba(255, 255, 255, 0.03);
+    --card-hover-bg: rgba(255, 255, 255, 0.06);
+    --schedule-card-bg: rgba(255, 255, 255, 0.03);
+    --input-bg: rgba(255, 255, 255, 0.06);
+  }
+}

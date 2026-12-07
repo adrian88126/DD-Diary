@@ -54,6 +54,7 @@ def run_tests():
     for rel_path in [
         os.path.join("artists", "index.html"),
         os.path.join("en", "artists", "index.html"),
+        os.path.join("static", "css", "tokens.css"),
         os.path.join("static", "css", "artists.css"),
         os.path.join("static", "data", "artist_catalog.js"),
     ]:
