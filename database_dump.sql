@@ -7540,7 +7540,7 @@ INSERT INTO "videos" VALUES('pjB5_sk9fSY','與浪之間 #cover #歌ってみた 
 INSERT INTO "videos" VALUES('JD8gGnf4L3k','甲乙丙丁 #cover #歌ってみた #好想見到霓 #vtuber #neon #霓羊 #翻唱','2026-08-13','short','https://i3.ytimg.com/vi/JD8gGnf4L3k/hqdefault.jpg','2026-08-25 06:59:09',32);
 INSERT INTO "videos" VALUES('R3ghDhW5qEE','羊の日文版新婚三問 💖  #好想見到霓 #vtuber #neon #霓羊','2026-08-01','short','https://i3.ytimg.com/vi/R3ghDhW5qEE/hqdefault.jpg','2026-08-25 06:59:09',32);
 INSERT INTO "videos" VALUES('sxzjbz_5oIg','住在天狼星的那個人 #cover #歌ってみた #好想見到霓 #vtuber #neon #霓羊 #翻唱','2026-07-28','short','https://i4.ytimg.com/vi/sxzjbz_5oIg/hqdefault.jpg','2026-08-25 06:59:10',32);
-INSERT INTO "videos" VALUES('pa4alJKXC4s','嘴巴跟不上思考的羊主播 🤓 #好想見到霓 #vtuber #neon #霓羊','2026-07-13','short','https://i1.ytimg.com/vi/pa4alJKXC4s/hqdefault.jpg','2026-08-25 06:59:11',32);
+INSERT INTO "videos" VALUES('pa4alJKXC4s','嘴巴跟不上思考的羊主播 🤓 #好想見到霓 #vtuber #neon #霓羊','2026-07-13','short','https://img.youtube.com/vi/pa4alJKXC4s/mqdefault.jpg','2026-08-25 06:59:11',32);
 INSERT INTO "videos" VALUES('jmJ4wT47CCg','真的傻 #cover #歌ってみた #好想見到霓 #vtuber #neon #霓羊 #翻唱','2026-07-12','short','https://img.youtube.com/vi/jmJ4wT47CCg/mqdefault.jpg','2026-08-25 06:59:11',32);
 INSERT INTO "videos" VALUES('BgZ-1aPSR4M','寶貝 #cover #歌ってみた #好想見到霓 #vtuber #neon #霓羊 #翻唱','2026-06-28','short','https://img.youtube.com/vi/BgZ-1aPSR4M/mqdefault.jpg','2026-08-25 06:59:12',32);
 INSERT INTO "videos" VALUES('BTBPAWcU1I4','孤單北半球 #cover #歌ってみた #好想見到霓 #vtuber #neon #霓羊 #翻唱','2026-06-25','short','https://img.youtube.com/vi/BTBPAWcU1I4/mqdefault.jpg','2026-08-25 06:59:12',32);
@@ -7649,35 +7649,35 @@ INSERT INTO "videos" VALUES('MNC0pKWFdD8','【遊戲實況】Invokyr：魔骰＝
 INSERT INTO "videos" VALUES('Hw-C2_HnTTk','【遊戲實況】Saviour & Religion：台灣獨立開發‧微恐解謎RPG！ ₊⛪︎ 祿菈唄爾 LLB','2026-10-14','stream_other','https://img.youtube.com/vi/Hw-C2_HnTTk/mqdefault.jpg','2026-10-21 03:30:09',8);
 INSERT INTO "videos" VALUES('2auGrLgTQm4','〚官方精華〛我不吃烤的青椒🫑(但是軟軟爛爛的青椒炒肉我可以!)🥢💚｜滔滔饕餮 #小剪滔 #最餓滔天 #vtuber','2026-10-15','clip','https://i3.ytimg.com/vi/2auGrLgTQm4/hqdefault.jpg','2026-10-22 08:35:14',1);
 INSERT INTO "videos" VALUES('aHhsUakIv5U','【歌回】　　　：如果在無聲透明的世界相見的話。 ₊⛪︎ 祿菈唄爾 LLB','2026-10-21','stream_singing','https://img.youtube.com/vi/aHhsUakIv5U/mqdefault.jpg','2026-10-22 08:39:18',8);
-INSERT INTO "videos" VALUES('WpnNLN4uHqg','〚滔歌一曲〛煮酒烹茶，今夜與君話古風🥢💚｜滔滔饕餮Taotao','2026-11-04','stream_singing','https://i4.ytimg.com/vi/WpnNLN4uHqg/hqdefault.jpg','2026-10-28 09:11:07',1);
-INSERT INTO "videos" VALUES('J0KXZh09Zsw','〚滔滔不絕〛什麼！你出軌？你做這些就是出軌了...｜滔滔饕餮Taotao🥢💚','2026-11-04','stream_other','https://i3.ytimg.com/vi/J0KXZh09Zsw/hqdefault.jpg','2026-10-28 09:11:07',1);
-INSERT INTO "videos" VALUES('FZWLkE9oUj4','〚滔筆畫畫〛10月的手搓貢丸日🎨｜滔滔饕餮Taotao🥢💚','2026-10-28','stream_other','https://i3.ytimg.com/vi/FZWLkE9oUj4/hqdefault.jpg','2026-10-28 09:11:07',1);
-INSERT INTO "videos" VALUES('E1bvCPMdGLs','〚巴哈姆特站聚〛巴哈姆特30周年🌺滔滔大王的二選一 線下活動!!｜滔滔饕餮Taotao🥢💚','2026-10-25','stream_other','https://i2.ytimg.com/vi/E1bvCPMdGLs/hqdefault.jpg','2026-10-28 09:11:07',1);
-INSERT INTO "videos" VALUES('Y4qp1OmjtcI','〚滔歌一曲〛颱風天☁️就是要點歌哇 晚點來抽伴手禮!!!🥢💚｜滔滔饕餮Taotao','2026-10-24','stream_singing','https://i2.ytimg.com/vi/Y4qp1OmjtcI/hqdefault.jpg','2026-10-28 09:11:07',1);
-INSERT INTO "videos" VALUES('6XfjlqeLtPs','〚滔滔不絕〛什麼...在機場就迷路是真的嗎？滔大王的日本探險大談特談！｜滔滔饕餮Taotao🥢💚','2026-10-23','stream_other','https://i3.ytimg.com/vi/6XfjlqeLtPs/hqdefault.jpg','2026-10-28 09:11:07',1);
+INSERT INTO "videos" VALUES('WpnNLN4uHqg','〚滔歌一曲〛煮酒烹茶，今夜與君話古風🥢💚｜滔滔饕餮Taotao','2026-11-04','stream_singing','https://img.youtube.com/vi/WpnNLN4uHqg/mqdefault.jpg','2026-10-28 09:11:07',1);
+INSERT INTO "videos" VALUES('J0KXZh09Zsw','〚滔滔不絕〛什麼！你出軌？你做這些就是出軌了...｜滔滔饕餮Taotao🥢💚','2026-11-04','stream_other','https://img.youtube.com/vi/J0KXZh09Zsw/mqdefault.jpg','2026-10-28 09:11:07',1);
+INSERT INTO "videos" VALUES('FZWLkE9oUj4','〚滔筆畫畫〛10月的手搓貢丸日🎨｜滔滔饕餮Taotao🥢💚','2026-10-28','stream_other','https://img.youtube.com/vi/FZWLkE9oUj4/mqdefault.jpg','2026-10-28 09:11:07',1);
+INSERT INTO "videos" VALUES('E1bvCPMdGLs','〚巴哈姆特站聚〛巴哈姆特30周年🌺滔滔大王的二選一 線下活動!!｜滔滔饕餮Taotao🥢💚','2026-10-25','stream_other','https://img.youtube.com/vi/E1bvCPMdGLs/mqdefault.jpg','2026-10-28 09:11:07',1);
+INSERT INTO "videos" VALUES('Y4qp1OmjtcI','〚滔歌一曲〛颱風天☁️就是要點歌哇 晚點來抽伴手禮!!!🥢💚｜滔滔饕餮Taotao','2026-10-24','stream_singing','https://img.youtube.com/vi/Y4qp1OmjtcI/mqdefault.jpg','2026-10-28 09:11:07',1);
+INSERT INTO "videos" VALUES('6XfjlqeLtPs','〚滔滔不絕〛什麼...在機場就迷路是真的嗎？滔大王的日本探險大談特談！｜滔滔饕餮Taotao🥢💚','2026-10-23','stream_other','https://img.youtube.com/vi/6XfjlqeLtPs/mqdefault.jpg','2026-10-28 09:11:07',1);
 INSERT INTO "videos" VALUES('Fk0dI2ddi14','是誰跟我說日本沒熊貓 我走兩步就看到一隻🐼｜🥢💚 #新人vtuber #台灣vtuber #最餓滔天','2026-10-23','stream_other','https://i3.ytimg.com/vi/Fk0dI2ddi14/hqdefault.jpg','2026-10-28 09:13:54',1);
-INSERT INTO "videos" VALUES('aMQzoX-FrNE','〚王的早朝#25〛蛋餅二選一！什麼樣的蛋餅呢？｜滔滔饕餮Taotao🥢💚','2026-10-31','stream_other','https://i2.ytimg.com/vi/aMQzoX-FrNE/hqdefault.jpg','2026-11-04 03:25:00',1);
+INSERT INTO "videos" VALUES('aMQzoX-FrNE','〚王的早朝#25〛蛋餅二選一！什麼樣的蛋餅呢？｜滔滔饕餮Taotao🥢💚','2026-10-31','stream_other','https://img.youtube.com/vi/aMQzoX-FrNE/mqdefault.jpg','2026-11-04 03:25:00',1);
 INSERT INTO "videos" VALUES('cz-ZyLPaYBs','僕が死のうと思ったのは/曾經我也想過一了百了／星璃Seri【Cover／翻唱】','2025-07-05','cover_mv','https://img.youtube.com/vi/cz-ZyLPaYBs/mqdefault.jpg','2026-11-04 03:27:50',7);
 INSERT INTO "videos" VALUES('stzHPyQF8BQ','Departures 〜あなたにおくるアイの歌〜／星璃Seri【Cover／翻唱】《罪惡王冠》ED主題曲／TV anime《Guilty Crown》ED','2024-02-12','cover_mv','https://img.youtube.com/vi/stzHPyQF8BQ/mqdefault.jpg','2026-11-04 03:27:51',7);
 INSERT INTO "videos" VALUES('uljxcS_8B5k','ないものねだり/星璃Seri【Cover】','2024-01-06','cover_mv','https://img.youtube.com/vi/uljxcS_8B5k/mqdefault.jpg','2026-11-04 03:27:52',7);
-INSERT INTO "videos" VALUES('KyfpLlwZvbI','【雜談】你說萬聖節過了？不管啦…！期間限定合作開跑啦！ ₊⛪︎ 祿菈唄爾 LLB','2026-10-31','stream_other','https://i4.ytimg.com/vi/KyfpLlwZvbI/hqdefault.jpg','2026-11-04 03:27:56',8);
+INSERT INTO "videos" VALUES('KyfpLlwZvbI','【雜談】你說萬聖節過了？不管啦…！期間限定合作開跑啦！ ₊⛪︎ 祿菈唄爾 LLB','2026-10-31','stream_other','https://img.youtube.com/vi/KyfpLlwZvbI/mqdefault.jpg','2026-11-04 03:27:56',8);
 INSERT INTO "videos" VALUES('FiLAzzve30g','我玩健身環？真的假的？','2026-10-28','stream_other','https://img.youtube.com/vi/FiLAzzve30g/mqdefault.jpg','2026-11-04 03:27:56',8);
-INSERT INTO "videos" VALUES('mK8INcqdGpg','【祝眠夜遊】在這裡離奇死亡就被遺忘？文字解謎遊戲《Type Help》（下半）！ ₊⛪︎ 祿菈唄爾 LLB','2026-10-26','stream_other','https://i2.ytimg.com/vi/mK8INcqdGpg/hqdefault.jpg','2026-11-04 03:27:57',8);
+INSERT INTO "videos" VALUES('mK8INcqdGpg','【祝眠夜遊】在這裡離奇死亡就被遺忘？文字解謎遊戲《Type Help》（下半）！ ₊⛪︎ 祿菈唄爾 LLB','2026-10-26','stream_other','https://img.youtube.com/vi/mK8INcqdGpg/mqdefault.jpg','2026-11-04 03:27:57',8);
 INSERT INTO "videos" VALUES('d4fq90LEh3U','【雜談】₍ᐢ. .ᐢ₎＜人，對生活要有期待！這周有規劃變動，和聯名活動搶先知～ ₊⛪︎ 祿菈唄爾 LLB','2026-10-24','stream_other','https://img.youtube.com/vi/d4fq90LEh3U/mqdefault.jpg','2026-11-04 03:27:58',8);
 INSERT INTO "videos" VALUES('fDPD8V_AHUg','Magical Lights / 《異環》娜娜莉EP ELLY.K Cover by 霓羊NEON','2026-11-03','clip','https://i3.ytimg.com/vi/fDPD8V_AHUg/hqdefault.jpg','2026-11-04 03:29:18',32);
 INSERT INTO "videos" VALUES('j8WRkAJg7tE','希望有羽毛和翅膀 / 知更鳥Chevy Cover by 霓羊NEON','2026-10-28','clip','https://i3.ytimg.com/vi/j8WRkAJg7tE/hqdefault.jpg','2026-11-04 03:29:19',32);
-INSERT INTO "videos" VALUES('e3y6lg4oAtY','【-`🥯´-】香香唄狗各種各種！粉絲形象 LINE 貼圖販售中','2027-11-04','schedule','https://i2.ytimg.com/vi/e3y6lg4oAtY/hqdefault.jpg','2026-11-06 05:43:14',8);
-INSERT INTO "videos" VALUES('vwb2QWQZrn8','【-`☕´-】買咖啡就送活動限定紀念卡！11 月限定活動：狐菲咖啡×祿菈唄爾','2027-06-07','schedule','https://i3.ytimg.com/vi/vwb2QWQZrn8/hqdefault.jpg','2026-11-06 05:43:14',8);
-INSERT INTO "videos" VALUES('iPzW2ThqIKI','【歌雜】今天不唱難歌，心情是悠悠哉哉♪ ₊⛪︎ 祿菈唄爾 LLB','2026-11-06','stream_singing','https://i2.ytimg.com/vi/iPzW2ThqIKI/hqdefault.jpg','2026-11-06 05:43:15',8);
+INSERT INTO "videos" VALUES('e3y6lg4oAtY','【-`🥯´-】香香唄狗各種各種！粉絲形象 LINE 貼圖販售中','2027-11-04','announcement','https://img.youtube.com/vi/e3y6lg4oAtY/mqdefault.jpg','2026-11-06 05:43:14',8);
+INSERT INTO "videos" VALUES('vwb2QWQZrn8','【-`☕´-】買咖啡就送活動限定紀念卡！11 月限定活動：狐菲咖啡×祿菈唄爾','2027-06-07','announcement','https://img.youtube.com/vi/vwb2QWQZrn8/mqdefault.jpg','2026-11-06 05:43:14',8);
+INSERT INTO "videos" VALUES('iPzW2ThqIKI','【歌雜】今天不唱難歌，心情是悠悠哉哉♪ ₊⛪︎ 祿菈唄爾 LLB','2026-11-06','stream_singing','https://img.youtube.com/vi/iPzW2ThqIKI/mqdefault.jpg','2026-11-06 05:43:15',8);
 INSERT INTO "videos" VALUES('F32G0n0bV8E','〚會限〛來點恐怖電影叭🎬同步視聽🥢💚｜滔滔饕餮Taotao','2026-11-16','stream_other','https://img.youtube.com/vi/F32G0n0bV8E/mqdefault.jpg','2026-11-16 07:15:52',1);
-INSERT INTO "videos" VALUES('AvQni_XZYZM','〚王的早朝#28〛來點早安歌雜醒醒腦！！｜滔滔饕餮Taotao🥢💚','2026-11-14','stream_singing','https://i2.ytimg.com/vi/AvQni_XZYZM/hqdefault.jpg','2026-11-16 07:15:53',1);
-INSERT INTO "videos" VALUES('qyl3Cj6v20U','〚滔歌一曲〛今天又到了健康的日子...健康步道是我的朋友...🥢💚｜滔滔饕餮Taotao','2026-11-10','stream_singing','https://i2.ytimg.com/vi/qyl3Cj6v20U/hqdefault.jpg','2026-11-16 07:15:54',1);
+INSERT INTO "videos" VALUES('AvQni_XZYZM','〚王的早朝#28〛來點早安歌雜醒醒腦！！｜滔滔饕餮Taotao🥢💚','2026-11-14','stream_singing','https://img.youtube.com/vi/AvQni_XZYZM/mqdefault.jpg','2026-11-16 07:15:53',1);
+INSERT INTO "videos" VALUES('qyl3Cj6v20U','〚滔歌一曲〛今天又到了健康的日子...健康步道是我的朋友...🥢💚｜滔滔饕餮Taotao','2026-11-10','stream_singing','https://img.youtube.com/vi/qyl3Cj6v20U/mqdefault.jpg','2026-11-16 07:15:54',1);
 INSERT INTO "videos" VALUES('t4L3hz1dzrk','〚滔然入夢(會限)〛微醺小聊的夜晚🌙  💬🥢💚｜滔滔饕餮Taotao','2026-11-08','stream_other','https://img.youtube.com/vi/t4L3hz1dzrk/mqdefault.jpg','2026-11-16 07:15:55',1);
-INSERT INTO "videos" VALUES('Q2_jetABvhs','〚恐遊耐久#3〛poppyplaytime..3我還是很怕啊！！！｜滔滔饕餮Taotao🥢💚','2026-11-06','stream_other','https://i2.ytimg.com/vi/Q2_jetABvhs/hqdefault.jpg','2026-11-16 07:15:56',1);
-INSERT INTO "videos" VALUES('G2omyvQP_mA','〚王的早朝#27〛美女早安！！今天有沒有機會叫美女起床呢？｜滔滔饕餮Taotao🥢💚','2026-11-06','stream_other','https://i4.ytimg.com/vi/G2omyvQP_mA/hqdefault.jpg','2026-11-16 07:16:01',1);
-INSERT INTO "videos" VALUES('3CoBQgImte8','【手作徵稿】來杯狐菲咖啡，茶點是大家的投稿⋆露手注意！🍂.ೃ☕️࿔* ₊⛪︎ 祿菈唄爾 LLB','2026-11-14','stream_other','https://i4.ytimg.com/vi/3CoBQgImte8/hqdefault.jpg','2026-11-16 07:16:06',8);
+INSERT INTO "videos" VALUES('Q2_jetABvhs','〚恐遊耐久#3〛poppyplaytime..3我還是很怕啊！！！｜滔滔饕餮Taotao🥢💚','2026-11-06','stream_other','https://img.youtube.com/vi/Q2_jetABvhs/mqdefault.jpg','2026-11-16 07:15:56',1);
+INSERT INTO "videos" VALUES('G2omyvQP_mA','〚王的早朝#27〛美女早安！！今天有沒有機會叫美女起床呢？｜滔滔饕餮Taotao🥢💚','2026-11-06','stream_other','https://img.youtube.com/vi/G2omyvQP_mA/mqdefault.jpg','2026-11-16 07:16:01',1);
+INSERT INTO "videos" VALUES('3CoBQgImte8','【手作徵稿】來杯狐菲咖啡，茶點是大家的投稿⋆露手注意！🍂.ೃ☕️࿔* ₊⛪︎ 祿菈唄爾 LLB','2026-11-14','stream_other','https://img.youtube.com/vi/3CoBQgImte8/mqdefault.jpg','2026-11-16 07:16:06',8);
 INSERT INTO "videos" VALUES('F0iJLxpgB7Q','【健身環大冒險 # 3】抓一個倒楣的唄狗被我拉','2026-11-11','stream_other','https://img.youtube.com/vi/F0iJLxpgB7Q/mqdefault.jpg','2026-11-16 07:16:08',8);
-INSERT INTO "videos" VALUES('qZBZtH26uMk','【雜談】捎來咖啡午茶的邀約，還有即將開催的手作品徵稿計畫！ ₊⛪︎ 祿菈唄爾 LLB','2026-11-07','stream_other','https://i2.ytimg.com/vi/qZBZtH26uMk/hqdefault.jpg','2026-11-16 07:16:10',8);
+INSERT INTO "videos" VALUES('qZBZtH26uMk','【雜談】捎來咖啡午茶的邀約，還有即將開催的手作品徵稿計畫！ ₊⛪︎ 祿菈唄爾 LLB','2026-11-07','stream_other','https://img.youtube.com/vi/qZBZtH26uMk/mqdefault.jpg','2026-11-16 07:16:10',8);
 INSERT INTO "videos" VALUES('0f4aEeybHw0','別讓我擔心 /《原神》派蒙－多多poi Cover by 霓羊NEON','2026-11-10','cover_mv','https://i1.ytimg.com/vi/0f4aEeybHw0/hqdefault.jpg','2026-11-16 07:16:14',32);
 INSERT INTO "videos" VALUES('XjWtWIDwFlg','〚官方精華〛說教男！0分！完全0分！🥢💚｜滔滔饕餮 #小剪滔 #最餓滔天','2026-11-18','clip','https://i1.ytimg.com/vi/XjWtWIDwFlg/hqdefault.jpg','2026-11-19 09:07:04',1);
 INSERT INTO "videos" VALUES('qdzXCoBligs','【健身環大冒險 # 4】想一面跟大家聊天一面運動！','2026-11-19','stream_other','https://img.youtube.com/vi/qdzXCoBligs/mqdefault.jpg','2026-11-19 09:07:09',8);
@@ -7686,15 +7686,30 @@ INSERT INTO "videos" VALUES('XnnrPgCl8Lo','發給你那個意見不請自來的�
 INSERT INTO "videos" VALUES('UoJC7LXqvZg','硝子の線 (short cover) ₊⛪︎ 祿菈唄爾LLB','2026-11-13','short','https://i2.ytimg.com/vi/UoJC7LXqvZg/hqdefault.jpg','2026-11-19 09:07:09',8);
 INSERT INTO "videos" VALUES('8V0yhSf28qc','食虫植物 / 理芽 Cover by 霓羊NEON【歌ってみた】','2026-11-17','cover_mv','https://i1.ytimg.com/vi/8V0yhSf28qc/hqdefault.jpg','2026-11-19 09:07:10',32);
 INSERT INTO "videos" VALUES('mp22j08RnkU','食虫植物 / 理芽 Cover by 霓羊NEON #歌ってみた #vtuber #翻唱','2026-11-17','short','https://i2.ytimg.com/vi/mp22j08RnkU/hqdefault.jpg','2026-11-19 09:07:11',32);
-INSERT INTO "videos" VALUES('czgpQWuDKpY','〚🎮遊戲時間〛我有個妹妹，讓我來教她如何高速開車！！！｜滔滔饕餮Taotao🥢💚','2026-11-19','stream_other','https://i4.ytimg.com/vi/czgpQWuDKpY/hqdefault.jpg','2026-11-20 02:33:53',1);
-INSERT INTO "videos" VALUES('2ItUGudo25A','【歌雜】我是睡過頭遲到公主（昨天是公主日） ₊⛪︎ 祿菈唄爾 LLB','2026-11-20','stream_singing','https://i3.ytimg.com/vi/2ItUGudo25A/hqdefault.jpg','2026-11-20 02:33:55',8);
-INSERT INTO "videos" VALUES('pxdWoEX7RmE','〚滔歌一曲〛客官留步，可願聽本大王唱一曲？🥢💚｜滔滔饕餮Taotao','2026-11-25','stream_singing','https://i1.ytimg.com/vi/pxdWoEX7RmE/hqdefault.jpg','2026-11-26 08:23:39',1);
+INSERT INTO "videos" VALUES('czgpQWuDKpY','〚🎮遊戲時間〛我有個妹妹，讓我來教她如何高速開車！！！｜滔滔饕餮Taotao🥢💚','2026-11-19','stream_other','https://img.youtube.com/vi/czgpQWuDKpY/mqdefault.jpg','2026-11-20 02:33:53',1);
+INSERT INTO "videos" VALUES('2ItUGudo25A','【歌雜】我是睡過頭遲到公主（昨天是公主日） ₊⛪︎ 祿菈唄爾 LLB','2026-11-20','stream_singing','https://img.youtube.com/vi/2ItUGudo25A/mqdefault.jpg','2026-11-20 02:33:55',8);
+INSERT INTO "videos" VALUES('pxdWoEX7RmE','〚滔歌一曲〛客官留步，可願聽本大王唱一曲？🥢💚｜滔滔饕餮Taotao','2026-11-25','stream_singing','https://img.youtube.com/vi/pxdWoEX7RmE/mqdefault.jpg','2026-11-26 08:23:39',1);
 INSERT INTO "videos" VALUES('bqIt4KlWPmg','▸爛奇跡🤡｜這也是上帝的奇跡啊  #台灣vtuber #爛奇跡 #滔歌一曲','2026-11-24','cover_mv','https://i3.ytimg.com/vi/bqIt4KlWPmg/hqdefault.jpg','2026-11-26 08:23:39',1);
 INSERT INTO "videos" VALUES('blJQK4fDvYE','【健身環大冒險 # 5】運動一個身體健康，真的假的！','2026-11-26','stream_other','https://img.youtube.com/vi/blJQK4fDvYE/mqdefault.jpg','2026-11-26 08:23:42',8);
-INSERT INTO "videos" VALUES('3QVMptXkNLU','【半週年回顧】一路走來非常感謝！繪圖雜談 ₊⛪︎ 祿菈唄爾 LLB','2026-11-24','stream_other','https://i4.ytimg.com/vi/3QVMptXkNLU/hqdefault.jpg','2026-11-26 08:23:42',8);
-INSERT INTO "videos" VALUES('CB4gwQAaATY','【雜談】來測心理測驗吧！知道答案就算心連心⸜(｡˃ ᵕ ˂ )⸝♡₊⛪︎ 祿菈唄爾 LLB','2026-11-22','stream_other','https://i4.ytimg.com/vi/CB4gwQAaATY/hqdefault.jpg','2026-11-26 08:23:42',8);
+INSERT INTO "videos" VALUES('3QVMptXkNLU','【半週年回顧】一路走來非常感謝！繪圖雜談 ₊⛪︎ 祿菈唄爾 LLB','2026-11-24','stream_other','https://img.youtube.com/vi/3QVMptXkNLU/mqdefault.jpg','2026-11-26 08:23:42',8);
+INSERT INTO "videos" VALUES('CB4gwQAaATY','【雜談】來測心理測驗吧！知道答案就算心連心⸜(｡˃ ᵕ ˂ )⸝♡₊⛪︎ 祿菈唄爾 LLB','2026-11-22','stream_other','https://img.youtube.com/vi/CB4gwQAaATY/mqdefault.jpg','2026-11-26 08:23:42',8);
 INSERT INTO "videos" VALUES('pvXA6sg8zYY','你看過這麼美的隨身彩窗嗎！','2026-11-25','stream_other','https://i1.ytimg.com/vi/pvXA6sg8zYY/hqdefault.jpg','2026-11-26 08:23:42',8);
 INSERT INTO "videos" VALUES('6q2pIih8SUE','破次元壁且愛玩玩具 feat. 祈音','2026-11-23','stream_other','https://i3.ytimg.com/vi/6q2pIih8SUE/hqdefault.jpg','2026-11-26 08:23:42',8);
+INSERT INTO "videos" VALUES('kB4usGd8pMQ','〚滔筆畫畫〛12月的手搓貢丸日🎨｜滔滔饕餮Taotao🥢💚','2026-11-30','stream_other','https://img.youtube.com/vi/kB4usGd8pMQ/mqdefault.jpg','2026-11-30 09:36:14',1);
+INSERT INTO "videos" VALUES('F7FSlE0J8SA','〚滔歌一曲〛慢慢唱歌♪٩(´ᵕ｀๑)۶⁾⁾🥢💚｜滔滔饕餮Taotao','2026-11-30','stream_singing','https://img.youtube.com/vi/F7FSlE0J8SA/mqdefault.jpg','2026-11-30 09:36:14',1);
+INSERT INTO "videos" VALUES('RvDqv9A3Dd0','〚王的早朝#29〛大過敏姨媽人的早餐就是吃早餐織圍巾的休閒生活..｜滔滔饕餮Taotao🥢💚','2026-11-29','stream_other','https://img.youtube.com/vi/RvDqv9A3Dd0/mqdefault.jpg','2026-11-30 09:36:14',1);
+INSERT INTO "videos" VALUES('W572pX-Q3ts','〚官方精華〛我沒有喝醉！！沒有！！🥢💚｜滔滔饕餮 #小剪滔 #最餓滔天','2026-11-30','clip','https://i4.ytimg.com/vi/W572pX-Q3ts/hqdefault.jpg','2026-11-30 09:36:14',1);
+INSERT INTO "videos" VALUES('M0h0yXoBAVU','【歌雜】₍ᐢ..ᐢ₎＜涼爽起來了！ ₊⛪︎ 祿菈唄爾 LLB','2026-11-29','stream_singing','https://img.youtube.com/vi/M0h0yXoBAVU/mqdefault.jpg','2026-11-30 09:36:18',8);
+INSERT INTO "videos" VALUES('E6DcX2idH1w','〚會員限定〛來一起做聖誕樹叭！🥢💚｜滔滔饕餮Taotao','2026-12-07','stream_other','https://img.youtube.com/vi/E6DcX2idH1w/mqdefault.jpg','2026-12-07 07:00:08',1);
+INSERT INTO "videos" VALUES('2v1c3oQW1M4','〚王的早朝#30〛當我起來的時候，我就會睜開眼睛！！｜滔滔饕餮Taotao🥢💚','2026-12-06','stream_other','https://img.youtube.com/vi/2v1c3oQW1M4/mqdefault.jpg','2026-12-07 07:00:08',1);
+INSERT INTO "videos" VALUES('Gi7fE1MkUPM','〚官方精華〛美女就是個美女啊！又怎麼了！🥢💚｜滔滔饕餮 #小剪滔 #最餓滔天','2026-12-07','clip','https://i4.ytimg.com/vi/Gi7fE1MkUPM/hqdefault.jpg','2026-12-07 07:00:08',1);
+INSERT INTO "videos" VALUES('Wz-qK2Y8388','【地獄老屍機 Grave Mistakes】就這樣轉行當葬儀社哩！ft. 棲蒔、尼皮、心可可 ₊⛪︎ 祿菈唄爾 LLB','2026-12-07','stream_other','https://img.youtube.com/vi/Wz-qK2Y8388/mqdefault.jpg','2026-12-07 07:00:09',8);
+INSERT INTO "videos" VALUES('PqWlIqFkENg','【歌雜】一直吃會變成豬，那太鑽牛角尖會變成牛！ ₊⛪︎ 祿菈唄爾 LLB','2026-12-06','stream_singing','https://img.youtube.com/vi/PqWlIqFkENg/mqdefault.jpg','2026-12-07 07:00:09',8);
+INSERT INTO "videos" VALUES('JABnBNfy8tk','【健身環大冒險 # 6】恰恰！！！！！','2026-12-02','stream_other','https://img.youtube.com/vi/JABnBNfy8tk/mqdefault.jpg','2026-12-07 07:00:10',8);
+INSERT INTO "videos" VALUES('qIND8WiTqIs','【初周邊】周邊小舖開張！也算是成為了紀念品店吧‧₊˚💎✩ ₊˚ ₊⛪︎ 祿菈唄爾 LLB','2026-12-01','stream_other','https://img.youtube.com/vi/qIND8WiTqIs/mqdefault.jpg','2026-12-07 07:00:10',8);
+INSERT INTO "videos" VALUES('v1FrNkZ7HnI','⁺ ₊ ✦ 霓羊配信三週年紀念直播 ✦  ₊ ⁺  實況紀錄','2026-12-03','stream_other','https://i3.ytimg.com/vi/v1FrNkZ7HnI/hqdefault.jpg','2026-12-07 07:00:11',32);
+INSERT INTO "videos" VALUES('9-EWhpN-ruk','〚滔歌一曲〛奇奇怪怪的歌回，反正不是正經唱歌的一天!!!!!!!🥢💚｜滔滔饕餮Taotao','2026-12-09','stream_singing','https://img.youtube.com/vi/9-EWhpN-ruk/mqdefault.jpg','2026-12-09 07:22:35',1);
+INSERT INTO "videos" VALUES('58jK8UvorVA','現正鬼轉【Just Volleyball】｜【I AM MILK】帶耳機來吧！這是只有聲音的遊戲！₊⛪︎ 祿菈唄爾 LLB','2026-12-09','stream_other','https://img.youtube.com/vi/58jK8UvorVA/mqdefault.jpg','2026-12-09 07:22:37',8);
 CREATE TABLE vtuber_links (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         vtuber_id INTEGER NOT NULL,
@@ -8934,7 +8949,7 @@ INSERT INTO "vtubers" VALUES(8,'祿菈唄爾 LLB ch.',NULL,NULL,'llb ch','𝄞 �
 能有你陪我揮灑靈魂嗎？🥺
 
 平常的直播在 YT、Twitch 雙開中，
-關注各路社群媒體這件事也要麻煩你囉！','UCn1yfWxwtlWyXV4aqrkYGqw',NULL,'2026-07-21 06:27:32','#9f77b2',NULL,'[{"platform":"YouTube","url":"https://www.youtube.com/@lullabye_V"},{"platform":"Twitch","url":"https://www.twitch.tv/lullabye_v"},{"platform":"Twitter","url":"https://twitter.com/lullabye_v"},{"platform":"Instagram","url":"https://www.instagram.com/lullabye_v/"},{"platform":"link","url":"https://lit.link/zh-tw/lullabye_V"}]','https://i2.ytimg.com/vi/e3y6lg4oAtY/maxresdefault.jpg');
+關注各路社群媒體這件事也要麻煩你囉！','UCn1yfWxwtlWyXV4aqrkYGqw',NULL,'2026-07-21 06:27:32','#9f77b2',NULL,'[{"platform":"YouTube","url":"https://www.youtube.com/@lullabye_V"},{"platform":"Twitch","url":"https://www.twitch.tv/lullabye_v"},{"platform":"Twitter","url":"https://twitter.com/lullabye_v"},{"platform":"Instagram","url":"https://www.instagram.com/lullabye_v/"},{"platform":"link","url":"https://lit.link/zh-tw/lullabye_V"}]','https://img.youtube.com/vi/aod7bQXBoFk/maxresdefault.jpg');
 INSERT INTO "vtubers" VALUES(32,'Neon Ch. 霓羊','','霓羊','neon_ch','♡ 霓羊 𝑁𝐸𝑂𝑁 ⋆ ₊ ☽ ·˚𓍲  個人勢 𝑉𝑇𝑢𝑏𝑒𝑟 ✧ 來自異界裂縫的魔王大人 ✧ ','UC03HOcCi3AI5ZNV8TLjobTw','','2026-08-19 06:58:29','#8a5adb','','','');
 CREATE INDEX idx_songs_romaji ON songs(title_romaji);
 CREATE INDEX idx_artists_romaji ON artists(name_romaji);
