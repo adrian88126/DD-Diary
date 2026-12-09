@@ -1,9 +1,13 @@
 /* app/static/css/share.css
- * Layout & theme tokens are centralized in tokens.css.
+ * 主播個人頁專用樣式。共用元件 (.pill-btn / .chip / .search-box / 燈箱骨架) 在 base.css，
+ * 所有數值引用 tokens.css。--vtuber-active-theme 由 profile.html 依主播主題色覆寫。
  */
 
 /* --- App Layout --- */
 .app-layout {
+  /* 本頁的膠囊按鈕與搜尋框強調色跟隨主播主題色 */
+  --pill-accent: var(--vtuber-active-theme);
+  --search-accent: var(--vtuber-active-theme);
   display: flex;
   min-height: 100vh;
   width: 100%;
@@ -24,7 +28,7 @@
   top: 0;
   left: 0;
   height: 100vh;
-  z-index: 100;
+  z-index: var(--z-nav);
   transition: width 0.3s ease;
   overflow-x: hidden;
 }
@@ -37,12 +41,6 @@
   overflow: hidden;
 }
 
-/* --- Staggered Fade-in Animation for Tabs --- */
-@keyframes fadeInUpStagger {
-  0% { opacity: 0; transform: translateY(10px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
 .sidebar-header {
   padding: var(--spacing-md);
   border-bottom: 1px solid var(--border-color);
@@ -51,12 +49,12 @@
 .back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-sm);
   margin-bottom: var(--spacing-md);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
   color: var(--text-color);
-  padding: 6px 12px;
+  padding: var(--spacing-xs-plus) var(--spacing-sm-plus);
   border-radius: var(--radius);
   border: 1px solid var(--border-color);
   transition: background 0.2s, color 0.2s;
@@ -71,31 +69,31 @@
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  margin-top: 4px;
-  padding-left: 12px;
-  border-left: 3px solid var(--vtuber-active-theme, var(--primary));
+  margin-top: var(--spacing-xs);
+  padding-left: var(--spacing-sm-plus);
+  border-left: 3px solid var(--vtuber-active-theme);
 }
 
 .sidebar-avatar {
   width: 64px;
   height: 64px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   object-fit: cover;
-  border: 2px solid var(--vtuber-active-theme, var(--primary));
+  border: 2px solid var(--vtuber-active-theme);
   margin-bottom: var(--spacing-sm);
 }
 
 .sidebar-name {
-  font-family: 'Outfit', sans-serif;
-  font-size: 1.18rem;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
   font-weight: 800;
-  color: var(--text-bright, var(--text-color));
+  color: var(--text-bright);
   letter-spacing: -0.3px;
-  margin-bottom: 2px;
+  margin-bottom: var(--spacing-2xs);
 }
 
 .sidebar-sub-name {
-  font-size: 0.78rem;
+  font-size: var(--font-size-xs);
   color: var(--text-muted);
 }
 
@@ -110,42 +108,34 @@
 .sidebar-nav .tab-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px var(--spacing-md);
+  gap: var(--spacing-sm-plus);
+  padding: var(--spacing-sm-plus) var(--spacing-md);
   color: var(--text-muted);
   text-decoration: none;
   font-weight: 600;
   transition: background 0.2s, color 0.2s, transform 0.2s;
   border-bottom: none; /* override base.css */
   border-left: 3px solid transparent;
-  border-radius: 0 8px 8px 0;
-  margin-right: 16px;
-  animation: fadeInUpStagger 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-right: var(--spacing-md);
+  animation: fadeInUp 0.4s var(--ease-standard) both;
 }
-
-/* Stagger Delays */
-.stagger-1 { animation-delay: 0.05s; }
-.stagger-2 { animation-delay: 0.10s; }
-.stagger-3 { animation-delay: 0.15s; }
-.stagger-4 { animation-delay: 0.20s; }
-.stagger-5 { animation-delay: 0.25s; }
-.stagger-6 { animation-delay: 0.30s; }
 
 .sidebar-nav .tab-item i {
   width: 20px;
   text-align: center;
-  font-size: 1.1rem;
+  font-size: var(--font-size-xl);
 }
 
 .sidebar-nav .tab-item:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: var(--overlay-2);
   color: var(--text-color);
 }
 
 .sidebar-nav .tab-item.active {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: var(--vtuber-active-theme, var(--primary));
-  border-left-color: var(--vtuber-active-theme, var(--primary));
+  background-color: var(--overlay-3);
+  color: var(--vtuber-active-theme);
+  border-left-color: var(--vtuber-active-theme);
 }
 
 .sidebar-player {
@@ -165,25 +155,25 @@
 }
 
 .player-card.is-playing {
-  border-color: var(--vtuber-active-theme, var(--primary));
-  box-shadow: 0 0 22px rgba(139, 92, 246, 0.22);
+  border-color: var(--vtuber-active-theme);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--vtuber-active-theme) 22%, transparent);
 }
 
 .iframe-wrapper {
   aspect-ratio: 16/9;
   position: relative;
-  background-color: #000;
+  background-color: var(--surface-black);
   transition: height 0.25s ease, opacity 0.25s ease;
 }
 
 .player-info-bar {
-  padding: 10px 12px;
+  padding: 10px var(--spacing-sm-plus);
   background-color: var(--card-bg);
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--spacing-sm);
 }
 
 .player-info-text {
@@ -191,30 +181,15 @@
   flex: 1;
 }
 
+/* 手機版「展開影片」按鈕 (外觀用 .pill-btn .pill-btn-xs，桌機隱藏) */
 .mobile-video-toggle-btn {
   display: none;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 14px;
-  border: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-bright, #fff);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.2s ease;
-}
-
-.mobile-video-toggle-btn:hover {
-  border-color: var(--vtuber-active-theme, var(--primary));
-  color: var(--vtuber-active-theme, var(--primary));
 }
 
 .player-song-title {
   font-weight: 700;
-  color: var(--text-bright, var(--text-color));
+  color: var(--text-bright);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -223,7 +198,7 @@
 
 .player-singer-name {
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: var(--font-size-xs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -234,8 +209,8 @@
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 8px 12px;
-  background-color: rgba(0, 0, 0, 0.25);
+  padding: var(--spacing-sm) var(--spacing-sm-plus);
+  background-color: color-mix(in srgb, var(--surface-black) 25%, transparent);
   border-top: 1px solid var(--border-color);
 }
 
@@ -244,10 +219,10 @@
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 1rem;
-  transition: all 0.2s ease;
+  padding: var(--spacing-xs-plus) 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-base);
+  transition: var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -255,72 +230,57 @@
 
 .player-ctrl-btn:hover {
   color: var(--text-color);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--overlay-3);
   transform: scale(1.05);
 }
 
 .player-ctrl-main {
-  font-size: 1.15rem;
+  font-size: var(--font-size-xl);
   color: var(--text-color);
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--overlay-4);
   width: 34px;
   height: 34px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 
 .player-ctrl-main:hover {
-  background: var(--vtuber-active-theme, var(--primary));
-  color: #fff;
+  background: var(--vtuber-active-theme);
+  color: var(--text-on-dark);
   transform: scale(1.1);
 }
 
 .player-ctrl-btn.toggle-ctrl.active {
-  color: var(--vtuber-active-theme, #a855f7);
-  background: rgba(168, 85, 247, 0.15);
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.25);
+  color: var(--vtuber-active-theme);
+  background: color-mix(in srgb, var(--vtuber-active-theme) 15%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--vtuber-active-theme) 25%, transparent);
 }
 
-/* Radio Mode Button (Obsidian Glass) */
-.btn-radio-mode {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-bright, #fff);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 20px;
-  padding: 9px 18px;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.22s ease;
-}
-
+/* 隨機電台按鈕 (外觀用 .pill-btn，hover 時填滿主題色) */
 .btn-radio-mode i {
-  color: var(--vtuber-active-theme, var(--primary));
+  color: var(--pill-accent);
   transition: color 0.22s ease;
 }
 
 .btn-radio-mode:hover {
   transform: translateY(-1px);
-  background: var(--vtuber-active-theme, var(--primary));
+  background: var(--pill-accent);
   border-color: transparent;
-  color: #09070f;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  color: var(--text-on-accent);
+  box-shadow: var(--shadow-pop);
 }
 
 .btn-radio-mode:hover i {
-  color: #09070f;
+  color: var(--text-on-accent);
 }
 
 /* Track item active/playing state */
 .track-item.is-playing {
-  background: rgba(168, 85, 247, 0.12) !important;
-  border-left: 3px solid var(--vtuber-active-theme, #a855f7);
+  background: color-mix(in srgb, var(--vtuber-active-theme) 12%, transparent) !important;
+  border-left: 3px solid var(--vtuber-active-theme);
 }
 
 .track-item.is-playing .track-info > div:first-child {
-  color: var(--vtuber-active-theme, #a855f7) !important;
+  color: var(--vtuber-active-theme) !important;
   font-weight: 700 !important;
 }
 
@@ -330,7 +290,7 @@
 
 .track-item.is-playing .track-play-btn {
   opacity: 1 !important;
-  color: var(--vtuber-active-theme, #a855f7);
+  color: var(--vtuber-active-theme);
   animation: pulsePlay 1.5s infinite ease-in-out;
 }
 
@@ -344,11 +304,11 @@
   top: 5px;
   right: 5px;
   z-index: 10;
-  background: rgba(0,0,0,0.6);
-  color: white;
+  background: color-mix(in srgb, var(--surface-black) 60%, transparent);
+  color: var(--text-on-dark);
   border: none;
-  border-radius: 4px;
-  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
   cursor: pointer;
 }
 
@@ -369,18 +329,18 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 12px;
+  padding: var(--spacing-sm-plus);
   background: none;
   border: none;
   border-top: 1px solid var(--border-color);
   color: var(--text-muted);
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
-  font-size: 1.1rem;
+  font-size: var(--font-size-xl);
 }
 
 .sidebar-collapse-btn:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--overlay-2);
   color: var(--text-color);
 }
 
@@ -403,83 +363,59 @@
   display: none !important;
 }
 
+.app-layout.collapsed .sidebar-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-2xl);
+  border-width: 1.5px;
+}
+
+.app-layout.collapsed .sidebar-collapse-btn i {
+  transform: rotate(180deg);
+}
+
+.app-layout.collapsed .sidebar-player {
+  padding: 10px;
+}
+
 /* ==========================================================================
-   🎵 Tracklist Styles (Apple Music Obsidian Glass) & Minimalist Leaderboard
+   🎵 Tracklist (計數 / 類型標籤用 .chip，複製按鈕用 .pill-btn .pill-btn-xs)
    ========================================================================== */
 .track-item {
   display: flex;
   align-items: center;
-  padding: 11px 16px;
-  border-radius: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 11px var(--spacing-md);
+  border-radius: var(--radius-sm);
+  border-bottom: 1px solid var(--line-subtle);
   border-left: 3px solid transparent;
   background-color: transparent;
   transition: background-color 0.2s ease, border-color 0.2s ease;
   cursor: pointer;
-  margin-bottom: 2px;
-  gap: 8px;
+  margin-bottom: var(--spacing-2xs);
+  gap: var(--spacing-sm);
 }
 .track-item:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  border-left-color: var(--vtuber-active-theme, var(--primary));
+  background-color: var(--overlay-2);
+  border-left-color: var(--vtuber-active-theme);
 }
 .track-info {
   flex: 1;
   min-width: 0;
-  margin-right: 12px;
+  margin-right: var(--spacing-sm-plus);
 }
 .track-actions {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-sm);
   text-align: right;
-}
-.track-count-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
-}
-.track-copy-btn {
-  padding: 4px 11px;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-muted);
-  cursor: pointer;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: all 0.2s ease;
-}
-.track-copy-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.22);
-  color: var(--text-bright, #fff);
-}
-.track-type-badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 500;
 }
 .track-index-wrapper {
   position: relative;
   width: 32px;
   height: 32px;
-  margin-right: 6px;
+  margin-right: var(--spacing-xs-plus);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -487,19 +423,19 @@
 }
 .track-index {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   opacity: 0.7;
 }
 .track-play-btn {
   position: absolute;
-  top: 0; left: 0; width: 100%; height: 100%;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
-  color: var(--vtuber-active-theme, #fff);
+  color: var(--vtuber-active-theme);
 }
 .track-item:hover .track-index {
   opacity: 0;
@@ -522,12 +458,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  font-size: 13.5px;
+  gap: var(--spacing-sm-plus);
+  padding: 10px var(--spacing-sm);
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: var(--font-size-md);
   transition: background-color 0.2s ease;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .leaderboard-item:last-child {
@@ -539,20 +475,20 @@
 }
 
 .leaderboard-item.clickable:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--overlay-2);
 }
 
 .leaderboard-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--spacing-sm-plus);
   min-width: 0;
   flex: 1;
 }
 
 .rank-num {
-  font-family: 'Outfit', sans-serif;
-  font-size: 12.5px;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
@@ -562,7 +498,7 @@
 }
 
 .leaderboard-title {
-  color: var(--text-bright, var(--text-color));
+  color: var(--text-bright);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -570,7 +506,7 @@
 }
 
 .leaderboard-count {
-  font-size: 12.5px;
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   flex-shrink: 0;
@@ -584,26 +520,26 @@
   transition: background-color 0.3s, transform 0.3s;
 }
 .album-card:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--overlay-4);
 }
 .album-img-wrapper {
   position: relative;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  margin-bottom: 12px;
+  box-shadow: var(--shadow-pop);
+  margin-bottom: var(--spacing-sm-plus);
 }
 .album-play-btn {
   position: absolute;
-  bottom: 8px;
-  right: 8px;
+  bottom: var(--spacing-sm);
+  right: var(--spacing-sm);
   width: 40px;
   height: 40px;
-  border-radius: 50%;
-  background: var(--vtuber-active-theme, var(--primary));
-  color: #fff;
+  border-radius: var(--radius-round);
+  background: var(--vtuber-active-theme);
+  color: var(--text-on-dark);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  box-shadow: var(--shadow-pop);
   transform: translateY(10px);
   opacity: 0;
   transition: transform 0.3s ease, opacity 0.3s ease;
@@ -614,23 +550,6 @@
 }
 .album-play-btn:hover {
   transform: scale(1.05) !important;
-}
-
-.app-layout.collapsed .sidebar-avatar,
-.app-layout.collapsed .sidebar-avatar-emblem {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  font-size: 1.2rem;
-  border-width: 1.5px;
-}
-
-.app-layout.collapsed .sidebar-collapse-btn i {
-  transform: rotate(180deg);
-}
-
-.app-layout.collapsed .sidebar-player {
-  padding: 10px;
 }
 
 /* --- Main Content --- */
@@ -653,7 +572,7 @@
   left: 0;
   width: 100%;
   height: 400px;
-  background: linear-gradient(to bottom, var(--vtuber-active-theme, rgba(139, 92, 246, 0.4)), transparent);
+  background: linear-gradient(to bottom, var(--vtuber-active-theme), transparent);
   opacity: 0.15;
   z-index: 0;
   pointer-events: none;
@@ -672,82 +591,69 @@
 .mobile-navbar {
   display: none;
   height: 56px;
-  background-color: var(--surface-glass, var(--sidebar-bg));
+  background-color: var(--surface-glass);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-color);
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px;
+  padding: 0 var(--spacing-sm-plus);
   position: sticky;
   top: 0;
   z-index: 92;
 }
 
-.hamburger-btn {
-  background: none;
-  border: none;
-  color: var(--text-color);
-  font-size: 1.35rem;
-  cursor: pointer;
+/* 手機頂欄的兩顆方形圖示按鈕 */
+.hamburger-btn,
+.mobile-home-btn {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--text-color);
+}
+
+.hamburger-btn {
+  background: none;
+  border: none;
+  font-size: var(--font-size-2xl);
+  cursor: pointer;
+}
+
+.mobile-home-btn {
+  text-decoration: none;
+  font-size: var(--font-size-xl);
 }
 
 .mobile-nav-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-sm);
   min-width: 0;
   flex: 1;
   justify-content: center;
 }
 
-.mobile-nav-emblem {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, var(--vtuber-active-theme, var(--primary)), #0f172a);
-  border: 1.5px solid var(--vtuber-active-theme, var(--primary));
-  display: inline-block;
-  flex-shrink: 0;
-}
-
 .mobile-nav-title {
   font-weight: 800;
-  font-size: 1.05rem;
-  color: var(--text-bright, var(--text-color));
+  font-size: var(--font-size-base);
+  color: var(--text-bright);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.mobile-home-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-color);
-  text-decoration: none;
-  font-size: 1.15rem;
-}
-
-/* Mobile Horizontal Scrollable Tab Pills */
+/* Mobile Horizontal Scrollable Tab Pills (外觀用 .pill-btn .pill-btn-sm) */
 .mobile-tabs-bar {
   display: none;
   width: 100%;
   max-width: 100vw;
-  box-sizing: border-box;
   overflow-x: auto;
-  gap: 8px;
-  padding: 8px 12px;
-  background-color: var(--surface-glass, var(--sidebar-bg));
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-sm-plus);
+  background-color: var(--surface-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-color);
@@ -763,43 +669,12 @@
 }
 
 .mobile-tab-pill {
-  padding: 6px 14px;
-  border-radius: 18px;
-  border: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
   flex-shrink: 0;
-}
-
-.mobile-tab-pill.active {
-  background: var(--vtuber-active-theme, var(--primary));
-  color: #09070f;
-  border-color: transparent;
-  font-weight: 700;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 }
 
 .hero-banner {
   height: 200px;
   position: relative;
-}
-
-.panda-easter-egg {
-  position: absolute;
-  bottom: 8px;
-  right: 12px;
-  font-size: 16px;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
-  opacity: 0.85;
-  z-index: 3;
 }
 
 .main-content-inner {
@@ -809,7 +684,6 @@
   margin: 0 auto;
   width: 100%;
   min-width: 0;
-  box-sizing: border-box;
 }
 
 .toolbar {
@@ -818,77 +692,32 @@
   align-items: center;
   margin-bottom: var(--spacing-lg);
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: 18px;
-  background: var(--surface-glass, var(--card-bg));
+  gap: var(--spacing-sm-plus);
+  padding: var(--spacing-sm-plus) var(--spacing-md);
+  border-radius: var(--radius-lg);
+  background: var(--surface-glass);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-color);
   position: sticky;
-  top: 12px;
-  z-index: 40;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  top: var(--spacing-sm-plus);
+  z-index: var(--z-sticky);
+  box-shadow: var(--shadow-glass);
 }
 
-.search-input-wrapper {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+/* 歌單搜尋框 (.search-box 在 base.css)：桌機最寬 400px */
+.toolbar .search-box {
+  flex: 0 1 auto;
+  width: 100%;
   max-width: 400px;
-  width: 100%;
-}
-
-.search-input-wrapper input {
-  width: 100%;
-  padding: 10px 40px 10px 16px;
-  border-radius: 20px;
-  border: 1px solid var(--border-color);
-  background-color: var(--card-bg);
-  color: var(--text-color);
-  outline: none;
-}
-
-.search-input-wrapper input:focus {
-  border-color: var(--vtuber-active-theme, var(--primary));
-}
-
-#clear-search-btn {
-  position: absolute;
-  right: 12px;
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  display: none;
-}
-
-.btn-export {
-  padding: 9px 18px;
-  font-size: 13.5px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background-color: rgba(255, 255, 255, 0.04);
-  color: var(--text-color);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
-
-.btn-export:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
-  color: var(--text-bright, #fff);
+  min-width: 0;
 }
 
 /* --- Tab Panes --- */
 .tab-pane {
   display: none;
   animation: fadeIn 0.4s ease forwards;
-  padding: var(--spacing-lg) var(--spacing-lg);
+  padding: var(--spacing-lg);
 }
 
 .tab-pane.active {
@@ -898,17 +727,17 @@
 .history-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: var(--spacing-sm-plus);
+  padding: var(--spacing-sm-plus) var(--spacing-md);
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
-  margin-bottom: 8px;
+  margin-bottom: var(--spacing-sm);
 }
 
 .history-item:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--overlay-2);
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
@@ -920,10 +749,10 @@
 .timeline-card,
 .calendar-container-card {
   background-color: var(--card-bg);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid var(--line-subtle);
+  border-top: 1px solid var(--glass-card-border-top);
   border-radius: var(--radius);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--shadow-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -935,46 +764,46 @@
 }
 
 .bio-title {
-  font-size: 1.85rem;
+  font-size: var(--font-size-4xl);
   font-weight: 800;
   letter-spacing: -0.5px;
   margin-bottom: 10px;
-  color: var(--text-bright, var(--text-color));
+  color: var(--text-bright);
 }
 
 .social-links-container {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--spacing-sm-plus);
+  margin-bottom: var(--spacing-md);
 }
 
 .social-icon {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background-color: var(--border-color);
   color: var(--text-color);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
+  font-size: var(--font-size-2xl);
   transition: background 0.2s, transform 0.2s;
   text-decoration: none;
 }
 
 .social-icon:hover {
-  background-color: var(--vtuber-active-theme, var(--primary));
-  color: white;
+  background-color: var(--vtuber-active-theme);
+  color: var(--text-on-dark);
   transform: translateY(-2px);
 }
 
 .bio-description {
   text-align: left;
   background-color: var(--bg-color);
-  padding: 16px 20px;
+  padding: var(--spacing-md) var(--spacing-md-plus);
   border-radius: var(--radius);
-  border-left: 3px solid var(--vtuber-active-theme, var(--primary));
+  border-left: 3px solid var(--vtuber-active-theme);
   color: var(--text-muted);
   line-height: 1.7;
   white-space: pre-line;
@@ -994,18 +823,18 @@
 
 .stat-card h4 {
   margin-top: 0;
-  margin-bottom: 12px;
-  font-size: 0.95rem;
+  margin-bottom: var(--spacing-sm-plus);
+  font-size: var(--font-size-lg);
   letter-spacing: 0.2px;
-  color: var(--text-bright, var(--text-color));
+  color: var(--text-bright);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-sm);
 }
 
 .stat-card h4 i {
-  color: var(--vtuber-active-theme, var(--primary));
-  font-size: 0.9rem;
+  color: var(--vtuber-active-theme);
+  font-size: var(--font-size-md);
 }
 
 .schedule-section {
@@ -1064,24 +893,21 @@
   padding: var(--spacing-lg);
   border-top: 1px solid var(--border-color);
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   margin-top: auto;
 }
 
 .ai-credit {
   color: var(--accent);
   font-weight: 600;
-  margin-top: 8px;
+  margin-top: var(--spacing-sm);
 }
 
 /* --- Sidebar Overlay --- */
 .sidebar-overlay {
   display: none;
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background-color: var(--sidebar-overlay);
   z-index: 95;
   opacity: 0;
@@ -1102,22 +928,22 @@
     background: transparent;
     overflow: visible;
     pointer-events: none;
-    z-index: 100;
+    z-index: var(--z-nav);
   }
 
   .sidebar-drawer {
     position: fixed;
     top: 0;
     left: 0;
-    width: 280px;
+    width: var(--sidebar-width);
     height: 100vh;
     background-color: var(--bg-color);
     border-right: 1px solid var(--border-color);
     transform: translateX(-100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.3s var(--ease-standard);
     pointer-events: auto;
     z-index: 105;
-    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--shadow-drawer-start);
   }
 
   .app-sidebar.show .sidebar-drawer {
@@ -1133,12 +959,12 @@
     width: 100%;
     padding: 0;
     border-top: 1px solid var(--border-color);
-    background-color: var(--surface-glass, var(--bg-color));
+    background-color: var(--surface-glass);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     pointer-events: auto;
     z-index: 94;
-    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+    box-shadow: var(--shadow-dock);
   }
 
   .sidebar-player .player-card {
@@ -1178,31 +1004,21 @@
     min-width: 0 !important;
   }
 
-  .mobile-navbar {
-    display: flex;
-    width: 100%;
-    max-width: 100vw;
-    box-sizing: border-box;
-  }
-
+  .mobile-navbar,
   .mobile-tabs-bar {
     display: flex;
     width: 100%;
     max-width: 100vw;
-    box-sizing: border-box;
   }
 
   .toolbar {
     position: relative;
     top: 0;
-    padding: 10px 12px;
-    margin-bottom: 16px;
+    padding: 10px var(--spacing-sm-plus);
+    margin-bottom: var(--spacing-md);
   }
 
-  .stats-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+  .stats-grid,
   .bio-two-columns-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1218,11 +1034,11 @@
 
 @media (max-width: 640px) {
   .main-content-inner {
-    padding: 12px 10px;
+    padding: var(--spacing-sm-plus) 10px;
   }
 
   .tab-pane {
-    padding: 8px 4px;
+    padding: var(--spacing-sm) var(--spacing-xs);
   }
 
   .hero-banner {
@@ -1237,10 +1053,10 @@
   }
 
   .bio-title {
-    font-size: 1.45rem;
+    font-size: var(--font-size-3xl);
   }
 
-  .search-input-wrapper {
+  .toolbar .search-box {
     max-width: 100%;
   }
 
@@ -1252,15 +1068,13 @@
   .btn-radio-mode,
   .btn-export {
     flex: 1;
-    justify-content: center;
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: var(--spacing-sm) var(--spacing-sm-plus);
   }
 
   .track-item {
     flex-wrap: wrap;
-    padding: 10px 12px;
-    gap: 6px;
+    padding: 10px var(--spacing-sm-plus);
+    gap: var(--spacing-xs-plus);
   }
 
   .track-info {
@@ -1272,11 +1086,11 @@
     width: 100%;
     padding-left: 38px;
     justify-content: flex-start;
-    margin-top: 2px;
+    margin-top: var(--spacing-2xs);
   }
 
   .player-controls-bar {
-    padding: 6px 10px;
+    padding: var(--spacing-xs-plus) 10px;
   }
 
   .player-ctrl-btn {
@@ -1286,86 +1100,30 @@
 }
 
 /* ==========================================================================
-   🖼️ Lightbox / Modal Styling
+   🖼️ 圖片燈箱 (遮罩 / 關閉鈕 / 說明文字骨架在 base.css)
    ========================================================================== */
-.lightbox-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.85);
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-    backdrop-filter: blur(5px);
-}
-
-.lightbox-overlay.active {
-    opacity: 1;
-    pointer-events: auto;
-}
-
 .lightbox-content {
-    position: relative;
-    max-width: 90vw;
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 .lightbox-img-wrapper {
-    position: relative;
-    overflow: hidden;
-    border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    background-color: var(--card-bg);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-overlay);
+  background-color: var(--card-bg);
 }
 
 #lightbox-img {
-    max-width: 100%;
-    max-height: 80vh;
-    display: block;
-    object-fit: contain;
-    transition: transform 0.3s ease;
-    cursor: zoom-in;
-}
-
-.lightbox-caption {
-    margin-top: 15px;
-    color: #fff;
-    font-size: 1.1rem;
-    font-weight: 600;
-    text-align: center;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-}
-
-.lightbox-close-btn {
-    position: absolute;
-    top: -40px;
-    right: -10px;
-    background: none;
-    border: none;
-    color: #fff;
-    font-size: 35px;
-    cursor: pointer;
-    line-height: 1;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-    transition: color 0.2s;
-    z-index: 10;
-}
-
-.lightbox-close-btn:hover {
-    color: var(--danger-color, #ef4444);
+  max-width: 100%;
+  max-height: 80vh;
+  display: block;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+  cursor: zoom-in;
 }
 
 @keyframes scaleIn {
-    0% { transform: scale(0.9); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }

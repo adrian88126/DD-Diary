@@ -913,15 +913,15 @@ function renderRepertoire() {
                 <div class="track-info">
                     <div style="font-size:15px; font-weight:600; color:var(--text-bright); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span>${escapeHtml(song.title_main)}</span>
-                        <span class="track-count-badge" title="累計演唱次數 (最近演唱：${escapeHtml(it.latestDate || '未知')})"><i class="fa-solid fa-microphone-lines" style="font-size:10px; margin-right:3px; opacity:0.8;"></i>${it.count} 次</span>
+                        <span class="chip" title="累計演唱次數 (最近演唱：${escapeHtml(it.latestDate || '未知')})"><i class="fa-solid fa-microphone-lines" style="font-size:10px; margin-right:3px; opacity:0.8;"></i>${it.count} 次</span>
                     </div>
                     <div style="font-size:13px; color:var(--text-muted);">${artistsHtml}${it.latestDate ? ` · 最近演唱：${escapeHtml(it.latestDate)}` : ''}</div>
                 </div>
                 <div class="track-actions">
-                    <button type="button" class="track-copy-btn" onclick="copySongTitle(event, '${safeTitleJs}')" title="複製歌名至剪貼簿 (方便去直播間點歌)">
+                    <button type="button" class="pill-btn pill-btn-xs" onclick="copySongTitle(event, '${safeTitleJs}')" title="複製歌名至剪貼簿 (方便去直播間點歌)">
                         <i class="fa-regular fa-copy"></i> 複製歌名
                     </button>
-                    <span class="track-type-badge">${escapeHtml(song.song_type || 'cover')}</span>
+                    <span class="chip">${escapeHtml(song.song_type || 'cover')}</span>
                 </div>
             </div>
         `;

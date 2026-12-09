@@ -88,28 +88,100 @@
   --header-height: 60px;
   --sidebar-bg: var(--card-bg);
   --main-bg: var(--bg-color);
-  --sidebar-overlay: rgba(0, 0, 0, 0.5);
+  --sidebar-overlay: var(--overlay-scrim);
+
+  /* ---------- 3. Component Tokens：可被局部覆寫的元件強調色 ---------- */
+  --pill-accent: var(--neon-purple);   /* .pill-btn */
+  --search-accent: var(--neon-purple); /* .search-box */
+
+  /* ---------- 3. Component Tokens：中性疊色 / 分隔線 (亮色預設，暗色於下方覆寫) ---------- */
+  /* 取代散落各檔的 rgba(255,255,255,x) 與 rgba(0,0,0,x)，讓 hover / 邊框在兩種主題都看得見 */
+  --overlay-1: rgba(15, 23, 42, 0.03);
+  --overlay-2: rgba(15, 23, 42, 0.04);
+  --overlay-3: rgba(15, 23, 42, 0.06);
+  --overlay-4: rgba(15, 23, 42, 0.1);
+  --line-subtle: rgba(15, 23, 42, 0.06);
+  --line-strong: rgba(15, 23, 42, 0.14);
+  /* 玻璃卡片 (大廳主播卡、主播頁資訊卡) */
+  --glass-card-bg: var(--palette-light-card-bg);
+  --glass-card-hover-bg: rgba(255, 255, 255, 0.95);
+  --glass-card-border-top: rgba(15, 23, 42, 0.1);
+  /* 固定深色底上的文字 (燈箱、影片播放器等不跟主題變色的區塊) */
+  --text-on-dark: #fff;
+  --text-on-accent: #09070f;
+  --surface-black: #000;
+  --overlay-scrim: rgba(0, 0, 0, 0.5);
 
   /* ---------- 4. Typography ---------- */
   --font-heading: 'Outfit', sans-serif;
   --font-body: 'Noto Sans TC', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --base-size: 16px;
   --line-height: 1.6;
 
-  /* ---------- 4. Spacing ---------- */
-  --spacing-xs: 0.25rem;
-  --spacing-sm: 0.5rem;
-  --spacing-md: 1rem;
-  --spacing-lg: 1.5rem;
-  --spacing-xl: 2rem;
+  /* 字級刻度 (rem 以 16px 為基準；註解為 px 對照) */
+  --font-size-2xs: 0.6875rem;  /* 11px */
+  --font-size-xs: 0.75rem;     /* 12px */
+  --font-size-sm: 0.8125rem;   /* 13px */
+  --font-size-md: 0.875rem;    /* 14px */
+  --font-size-lg: 0.9375rem;   /* 15px */
+  --font-size-base: 1rem;      /* 16px */
+  --font-size-xl: 1.125rem;    /* 18px */
+  --font-size-2xl: 1.25rem;    /* 20px */
+  --font-size-3xl: 1.5rem;     /* 24px */
+  --font-size-4xl: 1.875rem;   /* 30px */
+  --font-size-5xl: 2.25rem;    /* 36px */
+  --font-size-6xl: 2.75rem;    /* 44px */
 
-  /* ---------- 4. Shadows, Radius & Motion ---------- */
+  /* ---------- 4. Spacing ---------- */
+  --spacing-2xs: 0.125rem;     /* 2px */
+  --spacing-xs: 0.25rem;       /* 4px */
+  --spacing-xs-plus: 0.375rem; /* 6px */
+  --spacing-sm: 0.5rem;        /* 8px */
+  --spacing-sm-plus: 0.75rem;  /* 12px */
+  --spacing-md: 1rem;          /* 16px */
+  --spacing-md-plus: 1.25rem;  /* 20px */
+  --spacing-lg: 1.5rem;        /* 24px */
+  --spacing-xl: 2rem;          /* 32px */
+  --spacing-2xl: 3rem;         /* 48px */
+
+  /* ---------- 4. Radius ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+  --radius: var(--radius-lg);   /* 預設卡片圓角 (相容舊命名) */
+
+  /* ---------- 4. Shadows ---------- */
   --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
   --shadow-glow: 0 0 15px rgba(138, 90, 219, 0.5);
-  --radius: 16px;
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.4);        /* 按鈕 hover 浮起 */
+  --shadow-glass: 0 8px 28px rgba(0, 0, 0, 0.22);     /* 玻璃面板 / 工具列 */
+  --shadow-float: 0 10px 30px rgba(15, 23, 42, 0.08); /* 大廳主播卡 (暗色於下方覆寫) */
+  --shadow-float-hover: 0 18px 42px rgba(15, 23, 42, 0.14);
+  --shadow-overlay: 0 20px 50px rgba(0, 0, 0, 0.6);   /* 燈箱 / 浮層內容 */
+  --shadow-drawer-end: -5px 0 15px rgba(0, 0, 0, 0.2);   /* 右側抽屜 (後台編輯) */
+  --shadow-drawer-start: 10px 0 30px rgba(0, 0, 0, 0.6); /* 左側抽屜 (主播頁手機選單) */
+  --shadow-dock: 0 -8px 28px rgba(0, 0, 0, 0.65);        /* 底部固定播放器 */
+  --text-shadow-on-dark: 0 2px 4px rgba(0, 0, 0, 0.5);
+
+  /* ---------- 4. Motion ---------- */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --transition: all 0.25s ease;
+  --transition-fast: all 0.2s ease;
+
+  /* ---------- 4. Z-index ---------- */
+  --z-sticky: 40;
+  --z-nav: 100;
+  --z-modal: 1000;
+  --z-toast: 1050;
+  --z-drawer: 1050;
+  --z-lightbox: 9999;
 
   /* ---------- 4. Grid (base.css 依斷點覆寫欄數) ---------- */
   --grid-columns: 1;
@@ -133,6 +205,17 @@
   --card-hover-bg: rgba(255, 255, 255, 0.06);
   --schedule-card-bg: rgba(255, 255, 255, 0.03);
   --input-bg: rgba(255, 255, 255, 0.06);
+  --overlay-1: rgba(255, 255, 255, 0.03);
+  --overlay-2: rgba(255, 255, 255, 0.05);
+  --overlay-3: rgba(255, 255, 255, 0.08);
+  --overlay-4: rgba(255, 255, 255, 0.12);
+  --line-subtle: rgba(255, 255, 255, 0.06);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --glass-card-bg: rgba(18, 18, 26, 0.72);
+  --glass-card-hover-bg: rgba(24, 24, 35, 0.85);
+  --glass-card-border-top: rgba(255, 255, 255, 0.12);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-float-hover: 0 18px 42px rgba(0, 0, 0, 0.65);
 }
 
 /* ---------- 5. 暗色主題 (跟隨系統偏好，且未手動指定亮色時) ---------- */
@@ -154,5 +237,16 @@
     --card-hover-bg: rgba(255, 255, 255, 0.06);
     --schedule-card-bg: rgba(255, 255, 255, 0.03);
     --input-bg: rgba(255, 255, 255, 0.06);
+    --overlay-1: rgba(255, 255, 255, 0.03);
+    --overlay-2: rgba(255, 255, 255, 0.05);
+    --overlay-3: rgba(255, 255, 255, 0.08);
+    --overlay-4: rgba(255, 255, 255, 0.12);
+    --line-subtle: rgba(255, 255, 255, 0.06);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --glass-card-bg: rgba(18, 18, 26, 0.72);
+    --glass-card-hover-bg: rgba(24, 24, 35, 0.85);
+    --glass-card-border-top: rgba(255, 255, 255, 0.12);
+    --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --shadow-float-hover: 0 18px 42px rgba(0, 0, 0, 0.65);
   }
 }

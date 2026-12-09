@@ -188,11 +188,11 @@
   function renderVtuberFilterTabs() {
     var container = document.getElementById('vtuber-filter-tabs');
     if (!container) return;
-    var html = '<button type="button" class="filter-pill-btn ' + (currentVtuberFilter === 'all' ? 'active' : '') + '" data-vtuber="all" onclick="filterArtistVtuber(\'all\')">全部主播</button>';
+    var html = '<button type="button" class="pill-btn pill-btn-sm filter-pill-btn ' + (currentVtuberFilter === 'all' ? 'active' : '') + '" data-vtuber="all" onclick="filterArtistVtuber(\'all\')">全部主播</button>';
     allVtubers.forEach(function (vt) {
       var shortName = (vt.name_main || '').split(' ')[0];
       var isAct = String(currentVtuberFilter) === String(vt.id);
-      html += '<button type="button" class="filter-pill-btn ' + (isAct ? 'active' : '') + '" data-vtuber="' + vt.id + '" onclick="filterArtistVtuber(' + vt.id + ')">'
+      html += '<button type="button" class="pill-btn pill-btn-sm filter-pill-btn ' + (isAct ? 'active' : '') + '" data-vtuber="' + vt.id + '" onclick="filterArtistVtuber(' + vt.id + ')">'
         + '<span style="width:8px;height:8px;border-radius:50%;display:inline-block;background:' + escapeHtml(vt.theme_color || '#a78bfa') + ';"></span>'
         + escapeHtml(shortName) + '</button>';
     });
@@ -217,7 +217,7 @@
         .filter(function (x) { return x && x.trim() && x.trim() !== artist.name_main; })
         .join(' · ');
       var isActive = artist.id === selectedArtistId;
-      var qidHtml = artist.wikidata_id ? '<span class="qid-mini-badge">' + escapeHtml(artist.wikidata_id) + '</span>' : '';
+      var qidHtml = artist.wikidata_id ? '<span class="chip chip-blue qid-mini-badge">' + escapeHtml(artist.wikidata_id) + '</span>' : '';
 
       return '<div class="artist-list-item ' + (isActive ? 'active' : '') + '" onclick="selectArtist(' + artist.id + ')">'
         + '<div class="artist-item-top">'
@@ -304,7 +304,7 @@
       ? '<div class="wikidata-chip-group">'
           + '<a class="wikidata-link-badge" href="https://www.wikidata.org/wiki/' + encodeURIComponent(artist.wikidata_id) + '" target="_blank" rel="noopener noreferrer">'
           + '<i class="fa-solid fa-database"></i> Wikidata: ' + escapeHtml(artist.wikidata_id) + ' <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10.5px;"></i></a>'
-          + '<button type="button" class="artist-action-btn" style="padding:4px 10px; font-size:12px;" onclick="copyArtistQid()"><i class="fa-regular fa-copy"></i> 複製 QID</button>'
+          + '<button type="button" class="artist-action-btn artist-action-btn-sm" onclick="copyArtistQid()"><i class="fa-regular fa-copy"></i> 複製 QID</button>'
         + '</div>'
       : '<div class="wikidata-chip-group"><span style="font-size:12px; color:var(--text-muted);">尚未連結 Wikidata QID</span></div>';
 
@@ -370,10 +370,10 @@
             + '<div class="song-group-header">'
             + '<div class="song-group-title">'
             + '<span>' + escapeHtml(song.title_main) + '</span>'
-            + '<span class="qid-mini-badge" style="color:var(--neon-purple); border-color:rgba(167,139,250,0.35); background:rgba(167,139,250,0.12);">' + recs.length + ' 次演唱</span>'
-            + '<span class="qid-mini-badge" style="color:var(--text-muted); border-color:var(--card-border); background:var(--card-bg);">' + escapeHtml(song.song_type || 'cover') + '</span>'
+            + '<span class="chip chip-purple">' + recs.length + ' 次演唱</span>'
+            + '<span class="chip">' + escapeHtml(song.song_type || 'cover') + '</span>'
             + '</div>'
-            + '<button type="button" class="artist-action-btn" style="padding:4px 10px; font-size:12px;" onclick="copyArtistSongTitle(event, ' + song.id + ')"><i class="fa-regular fa-copy"></i> 複製歌名</button>'
+            + '<button type="button" class="artist-action-btn artist-action-btn-sm" onclick="copyArtistSongTitle(event, ' + song.id + ')"><i class="fa-regular fa-copy"></i> 複製歌名</button>'
             + '</div>'
             + '<div class="song-records-wrap">' + recPills + '</div>'
             + '</div>';

@@ -21,44 +21,44 @@
   </header>
 
   <div class="artists-stats-bar">
-    <div class="artist-stat-pill">
+    <div class="stat-pill">
       <i class="fa-solid fa-users" style="color:var(--neon-purple);"></i>
       <span>{{ _('Original Artists:') }} <strong id="stat-total-artists">0</strong> {{ _('unit_artists') }}</span>
     </div>
-    <div class="artist-stat-pill">
+    <div class="stat-pill">
       <i class="fa-solid fa-database" style="color:var(--neon-blue);"></i>
       <span>{{ _('Linked Wikidata:') }} <strong id="stat-wikidata-artists">0</strong> {{ _('unit_artists') }}</span>
     </div>
-    <div class="artist-stat-pill">
+    <div class="stat-pill">
       <i class="fa-solid fa-filter" style="color:var(--neon-gold);"></i>
       <span>{{ _('Showing:') }} <strong id="stat-filtered-artists">0</strong> {{ _('unit_artists') }}</span>
     </div>
   </div>
 
-  <div class="artists-toolbar">
+  <div class="panel artists-toolbar">
     <div class="toolbar-top-row">
-      <div class="artist-search-box">
+      <div class="search-box">
         <i class="fa-solid fa-magnifying-glass search-icon"></i>
         <input type="text" id="artist-search-input" placeholder="{{ _('Search artist names, EN/JA/ZH/Romaji, Wikidata QID, or song title...') }}" oninput="onArtistSearchInput()">
-        <button id="clear-artist-search-btn" class="artist-clear-btn" onclick="clearArtistSearch()" title="{{ _('Cancel') }}">
+        <button id="clear-artist-search-btn" class="search-clear" onclick="clearArtistSearch()" title="{{ _('Cancel') }}">
           <i class="fa-solid fa-circle-xmark"></i>
         </button>
       </div>
 
       <div class="toolbar-btn-group" id="artist-sort-group">
-        <button type="button" class="filter-pill-btn active" data-sort="records" onclick="sortArtists('records')"><i class="fa-solid fa-fire"></i> {{ _('Play Count') }}</button>
-        <button type="button" class="filter-pill-btn" data-sort="songs" onclick="sortArtists('songs')"><i class="fa-solid fa-music"></i> {{ _('Song Count') }}</button>
-        <button type="button" class="filter-pill-btn" data-sort="vtubers" onclick="sortArtists('vtubers')"><i class="fa-solid fa-user-group"></i> {{ _('Cross-VTuber') }}</button>
-        <button type="button" class="filter-pill-btn" data-sort="name" onclick="sortArtists('name')"><i class="fa-solid fa-arrow-down-a-z"></i> {{ _('Name Sort') }}</button>
+        <button type="button" class="pill-btn pill-btn-sm filter-pill-btn active" data-sort="records" onclick="sortArtists('records')"><i class="fa-solid fa-fire"></i> {{ _('Play Count') }}</button>
+        <button type="button" class="pill-btn pill-btn-sm filter-pill-btn" data-sort="songs" onclick="sortArtists('songs')"><i class="fa-solid fa-music"></i> {{ _('Song Count') }}</button>
+        <button type="button" class="pill-btn pill-btn-sm filter-pill-btn" data-sort="vtubers" onclick="sortArtists('vtubers')"><i class="fa-solid fa-user-group"></i> {{ _('Cross-VTuber') }}</button>
+        <button type="button" class="pill-btn pill-btn-sm filter-pill-btn" data-sort="name" onclick="sortArtists('name')"><i class="fa-solid fa-arrow-down-a-z"></i> {{ _('Name Sort') }}</button>
       </div>
     </div>
 
     <div class="toolbar-bottom-row">
       <div class="toolbar-btn-group" id="vtuber-filter-tabs">
-        <button type="button" class="filter-pill-btn active" data-vtuber="all" onclick="filterArtistVtuber('all')">{{ _('All VTubers') }}</button>
+        <button type="button" class="pill-btn pill-btn-sm filter-pill-btn active" data-vtuber="all" onclick="filterArtistVtuber('all')">{{ _('All VTubers') }}</button>
       </div>
       <div class="toolbar-btn-group">
-        <button type="button" id="wikidata-only-btn" class="filter-pill-btn" onclick="toggleWikidataOnly()">
+        <button type="button" id="wikidata-only-btn" class="pill-btn pill-btn-sm filter-pill-btn" onclick="toggleWikidataOnly()">
           <i class="fa-solid fa-globe"></i> {{ _('With Wikidata QID Only') }}
         </button>
       </div>
@@ -67,7 +67,7 @@
 
   <div class="artists-split-layout">
     <!-- Left Column: Artist Directory -->
-    <aside class="artists-list-panel">
+    <aside class="panel artists-list-panel">
       <div class="artists-list-scroll" id="artist-catalog-list"></div>
       <button type="button" id="load-more-artists-btn" class="load-more-btn" style="display:none;" onclick="loadMoreArtists()">
         {{ _('Load more artists...') }}
@@ -76,11 +76,11 @@
 
     <!-- Right Column: Selected Artist Detail + Player + Songlist -->
     <section class="artist-detail-panel" id="artist-detail-panel">
-      <div class="detail-card" id="artist-detail-header">
+      <div class="panel" id="artist-detail-header">
         <div style="text-align:center; padding:32px; color:var(--text-muted);">{{ _('Loading artist data...') }}</div>
       </div>
 
-      <div class="detail-card" id="artist-player-card">
+      <div class="panel" id="artist-player-card">
         <div class="artist-player-layout">
           <div class="artist-player-frame" id="artist-yt-player">
             <div class="player-placeholder-box">
@@ -109,7 +109,7 @@
         </div>
       </div>
 
-      <div class="detail-card" id="artist-songs-list"></div>
+      <div class="panel" id="artist-songs-list"></div>
     </section>
   </div>
 </div>

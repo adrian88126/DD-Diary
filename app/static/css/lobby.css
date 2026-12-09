@@ -1,5 +1,6 @@
 /* app/static/css/lobby.css
- * Colors & surface tokens are centralized in tokens.css.
+ * 大廳頁專用樣式。共用元件 (.stat-pill / .search-box / .pill-btn / 燈箱骨架) 在 base.css，
+ * 所有數值引用 tokens.css。
  */
 
 body {
@@ -12,201 +13,53 @@ body {
     max-width: 1400px;
     width: 100%;
     margin: 0 auto;
-    padding: 32px 24px;
-    box-sizing: border-box;
+    padding: var(--spacing-xl) var(--spacing-lg);
 }
 
 /* 標頭 Hero 區 */
 .lobby-hero {
     text-align: center;
-    margin-bottom: 32px;
-    animation: fadeIn 0.6s ease-out;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(15px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(167, 139, 250, 0.1);
-    border: 1px solid rgba(167, 139, 250, 0.25);
-    color: var(--neon-purple);
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-size: 12.5px;
-    font-weight: 700;
-    margin-bottom: 16px;
+    margin-bottom: var(--spacing-xl);
+    animation: fadeInUp 0.6s ease-out;
 }
 
 .lobby-hero h1 {
-    font-family: 'Outfit', sans-serif;
-    font-size: 2.8rem;
+    font-family: var(--font-heading);
+    font-size: var(--font-size-6xl);
     font-weight: 800;
     color: var(--text-bright);
     transition: color 0.3s;
-    margin: 0 0 12px 0;
+    margin: 0 0 var(--spacing-sm-plus) 0;
     letter-spacing: -1px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: var(--spacing-sm-plus);
 }
 
-.subtitle {
-    font-size: 1.05rem;
-    color: var(--text-muted);
-    margin: 0 auto 24px auto;
-    max-width: 680px;
-    line-height: 1.6;
-}
-
-/* 全站數據快照欄 */
+/* 全站數據快照欄 (.stat-pill 在 base.css) */
 .global-stats-bar {
     display: flex;
     justify-content: center;
-    gap: 16px;
+    gap: var(--spacing-md);
     flex-wrap: wrap;
-    margin-bottom: 24px;
+    margin-bottom: var(--spacing-lg);
 }
 
-.stat-pill {
-    background: var(--tab-bg);
-    transition: background-color 0.3s, border-color 0.25s, transform 0.25s;
-    border: 1px solid var(--card-border);
-    padding: 8px 18px;
-    border-radius: 20px;
-    font-size: 13px;
-    color: var(--text-bright);
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    backdrop-filter: blur(8px);
-}
-
-.stat-pill-link {
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.stat-pill-link:hover {
-    border-color: var(--neon-purple);
-    background: rgba(167, 139, 250, 0.14);
-    transform: translateY(-2px);
-    color: var(--text-bright);
-}
-
-/* 搜尋與控制列 */
+/* 搜尋與控制列 (.search-box / .pill-btn 在 base.css) */
 .lobby-toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 32px;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
     background: var(--toolbar-bg);
     border: 1px solid var(--card-border);
     transition: background-color 0.3s, border-color 0.3s;
-    padding: 12px 20px;
-    border-radius: 20px;
+    padding: var(--spacing-sm-plus) var(--spacing-md-plus);
+    border-radius: var(--radius-xl);
     backdrop-filter: blur(12px);
     flex-wrap: wrap;
-}
-
-.search-input-wrapper {
-    position: relative;
-    flex: 1;
-    min-width: 260px;
-}
-
-.search-input-wrapper input {
-    width: 100%;
-    padding: 10px 36px 10px 40px;
-    font-size: 13.5px;
-    border-radius: 24px;
-    border: 1px solid var(--card-border);
-    background: var(--input-bg);
-    color: var(--text-bright);
-    outline: none;
-    box-sizing: border-box;
-    transition: all 0.25s;
-}
-
-.search-input-wrapper input:focus {
-    border-color: var(--neon-purple);
-    box-shadow: 0 0 15px rgba(167, 139, 250, 0.25);
-}
-
-.search-input-wrapper .search-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    font-size: 14px;
-}
-
-.clear-search-btn {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    color: #94a3b8;
-    cursor: pointer;
-    display: none;
-    padding: 4px;
-}
-.clear-search-btn:hover { color: var(--text-bright); transition: color 0.3s; }
-
-.catalog-link-btn {
-    padding: 10px 20px;
-    font-size: 13px;
-    font-weight: 700;
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: var(--card-hover-bg);
-    color: var(--text-bright);
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.25s ease;
-    white-space: nowrap;
-}
-
-.catalog-link-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.3);
-    transform: translateY(-1px);
-}
-
-.view-toggle-btn {
-    padding: 10px 20px;
-    font-size: 13px;
-    font-weight: 700;
-    border-radius: 24px;
-    border: 1px solid rgba(167, 139, 250, 0.4);
-    background: rgba(167, 139, 250, 0.08);
-    color: var(--neon-purple);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.25s ease;
-    white-space: nowrap;
-    font-family: inherit;
-}
-
-.view-toggle-btn:hover {
-    background: var(--neon-purple);
-    color: #09070f;
-    box-shadow: 0 0 15px rgba(167, 139, 250, 0.4);
-    transform: translateY(-1px);
 }
 
 /* 雙欄格線系統 */
@@ -219,7 +72,7 @@ body {
 .vtuber-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 24px;
+    gap: var(--spacing-lg);
 }
 
 .lobby-split-layout.show-schedule .vtuber-grid {
@@ -228,22 +81,21 @@ body {
 
 .vtuber-card {
     --vt-color: var(--neon-purple);
-    background: rgba(18, 18, 26, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 18px;
+    background: var(--glass-card-bg);
+    border: 1px solid var(--line-subtle);
+    border-top: 1px solid var(--glass-card-border-top);
+    border-radius: var(--radius-lg);
     overflow: hidden;
     text-decoration: none;
     color: inherit;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow-float);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.3s var(--ease-standard);
     display: flex;
     flex-direction: column;
     position: relative;
-    padding: 24px;
-    box-sizing: border-box;
+    padding: var(--spacing-lg);
 }
 
 .vtuber-card::before {
@@ -258,15 +110,11 @@ body {
     transition: opacity 0.3s ease, height 0.3s ease;
 }
 
-.card-banner-overlay {
-    display: none;
-}
-
 .vtuber-card:hover {
     transform: translateY(-4px);
-    border-color: rgba(255, 255, 255, 0.14);
-    background: rgba(24, 24, 35, 0.85);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+    border-color: var(--line-strong);
+    background: var(--glass-card-hover-bg);
+    box-shadow: var(--shadow-float-hover);
 }
 
 .vtuber-card:hover::before {
@@ -283,7 +131,7 @@ body {
 .vtuber-card-header {
     display: flex;
     align-items: center;
-    padding-left: 12px;
+    padding-left: var(--spacing-sm-plus);
     border-left: 3px solid var(--vt-color);
     margin-bottom: 14px;
 }
@@ -294,11 +142,11 @@ body {
 }
 
 .vtuber-name {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.32rem;
+    font-family: var(--font-heading);
+    font-size: var(--font-size-2xl);
     font-weight: 800;
     color: var(--text-bright);
-    margin-bottom: 2px;
+    margin-bottom: var(--spacing-2xs);
     letter-spacing: -0.3px;
     transition: color 0.25s ease;
     white-space: nowrap;
@@ -311,7 +159,7 @@ body {
 }
 
 .vtuber-subname {
-    font-size: 11.5px;
+    font-size: var(--font-size-xs);
     color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -319,10 +167,10 @@ body {
 }
 
 .vtuber-desc {
-    font-size: 0.88rem;
-    color: #94a3b8;
+    font-size: var(--font-size-md);
+    color: var(--text-muted);
     line-height: 1.55;
-    margin: 0 0 20px 0;
+    margin: 0 0 var(--spacing-md-plus) 0;
     flex-grow: 1;
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -331,54 +179,48 @@ body {
     text-overflow: ellipsis;
     text-align: left;
     width: 100%;
-    box-sizing: border-box;
-    background: none;
-    border: none;
-    padding: 0;
-    -webkit-mask-image: linear-gradient(to bottom, #fff 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #fff 55%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, var(--surface-black) 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, var(--surface-black) 55%, transparent 100%);
 }
 
 .enter-btn {
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.9rem;
+    font-family: var(--font-heading);
+    font-size: var(--font-size-md);
     font-weight: 700;
-    padding: 10px 24px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
+    padding: 10px var(--spacing-lg);
+    background: var(--overlay-2);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-pill);
     color: var(--text-bright);
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     transition: all 0.3s ease;
     width: 100%;
     justify-content: center;
-    box-sizing: border-box;
     margin-top: auto;
 }
 
 .vtuber-card:hover .enter-btn {
     background: var(--vt-color);
     border-color: transparent;
-    color: #09070f;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    color: var(--text-on-accent);
+    box-shadow: var(--shadow-pop);
 }
 
 /* 全主播週表牆 */
 .schedule-sidebar {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
-    border-radius: 20px;
-    padding: 20px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-md-plus);
+    box-shadow: var(--shadow-lg);
     transition: background-color 0.3s, border-color 0.3s;
     backdrop-filter: blur(16px);
     display: none;
     flex-direction: column;
-    gap: 20px;
+    gap: var(--spacing-md-plus);
     width: 100%;
-    box-sizing: border-box;
 }
 
 .lobby-split-layout.show-schedule .schedule-sidebar {
@@ -389,63 +231,45 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
-    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line-subtle);
+    padding-bottom: var(--spacing-sm-plus);
 }
 
 .sidebar-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 15px;
+    font-family: var(--font-heading);
+    font-size: var(--font-size-lg);
     font-weight: 800;
     color: var(--text-bright);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .schedule-filter-tabs {
     display: flex;
-    gap: 6px;
+    gap: var(--spacing-xs-plus);
     overflow-x: auto;
-    padding-bottom: 4px;
+    padding-bottom: var(--spacing-xs);
     white-space: nowrap;
     -webkit-overflow-scrolling: touch;
-}
-
-.schedule-tab-btn {
-    padding: 4px 12px;
-    font-size: 11.5px;
-    font-weight: 700;
-    border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.08);
-    background: rgba(255,255,255,0.03);
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.schedule-tab-btn.active, .schedule-tab-btn:hover {
-    background: var(--neon-purple);
-    color: #09070f;
-    border-color: var(--neon-purple);
 }
 
 .schedule-list-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 20px;
+    gap: var(--spacing-md-plus);
 }
 
 .schedule-item-card {
     background: var(--schedule-card-bg);
-    border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 14px;
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--radius-md);
     padding: 14px;
     transition: all 0.25s ease;
 }
 
 .schedule-item-card:hover {
-    border-color: rgba(167, 139, 250, 0.3);
+    border-color: color-mix(in srgb, var(--neon-purple) 30%, transparent);
 }
 
 .schedule-item-header {
@@ -458,25 +282,25 @@ body {
 .schedule-vtuber-info {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     font-weight: 700;
 }
 
 .schedule-mini-avatar {
     width: 24px;
     height: 24px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     object-fit: cover;
 }
 
 .schedule-img-wrapper {
     position: relative;
     width: 100%;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.08);
+    border: 1px solid var(--card-border);
     cursor: pointer;
-    background: #000;
+    background: var(--surface-black);
 }
 
 .schedule-img-wrapper img {
@@ -496,157 +320,60 @@ body {
     justify-content: space-between;
     align-items: center;
     margin-top: 10px;
-    gap: 8px;
-}
-
-.schedule-action-btn {
-    font-size: 11px;
-    padding: 5px 10px;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.08);
-    background: rgba(255,255,255,0.04);
-    color: var(--text-bright);
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    transition: all 0.2s ease;
-}
-
-.schedule-action-btn:hover {
-    background: rgba(167, 139, 250, 0.2);
-    border-color: var(--neon-purple);
+    gap: var(--spacing-sm);
 }
 
 .no-schedule-box {
-    padding: 20px;
+    padding: var(--spacing-md-plus);
     text-align: center;
-    font-size: 12px;
-    color: #64748b;
-    background: rgba(0,0,0,0.2);
-    border-radius: 10px;
-    border: 1px dashed rgba(255,255,255,0.08);
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--surface-black) 20%, transparent);
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--card-border);
 }
 
-footer {
-    margin-top: auto;
-    padding: 24px;
-    font-size: 0.8rem;
-    color: #64748b;
-    border-top: 1px solid rgba(255,255,255,0.04);
-    width: 100%;
-    text-align: center;
-    box-sizing: border-box;
-    background: rgba(7, 5, 13, 0.8);
-}
-
-.ai-badge {
-    color: var(--neon-gold);
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: 6px;
-}
-
-/* 高清週表藝廊燈箱 */
-.lightbox-overlay {
-    position: fixed;
-    inset: 0;
-    background: var(--lightbox-bg);
-    z-index: 20000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease, background-color 0.3s;
-    backdrop-filter: blur(16px);
-}
-
-.lightbox-overlay.active {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.lightbox-content {
-    position: relative;
-    max-width: 90vw;
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
+/* 高清週表藝廊燈箱 (遮罩 / 關閉鈕 / 說明文字骨架在 base.css) */
 .lightbox-img {
     max-width: 90vw;
     max-height: 75vh;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.15);
-    box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+    border-radius: var(--radius-md);
+    border: 1px solid color-mix(in srgb, var(--text-on-dark) 15%, transparent);
+    box-shadow: var(--shadow-overlay);
     object-fit: contain;
-}
-
-.lightbox-close-btn {
-    position: absolute;
-    top: -40px;
-    right: 0;
-    background: none;
-    border: none;
-    color: var(--text-bright);
-    transition: color 0.3s;
-    font-size: 28px;
-    cursor: pointer;
 }
 
 .lightbox-nav-btn {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    background: rgba(0, 0, 0, 0.7);
+    background: color-mix(in srgb, var(--surface-black) 70%, transparent);
     border: 1px solid var(--neon-purple);
-    color: var(--text-bright);
+    color: var(--text-on-dark);
     width: 44px;
     height: 44px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: var(--font-size-xl);
     cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    transition: var(--transition-fast);
+    box-shadow: var(--shadow-pop);
 }
 .lightbox-nav-btn:hover {
     background: var(--neon-purple);
-    color: #000;
+    color: var(--text-on-accent);
 }
 .lightbox-prev-btn { left: -60px; }
 .lightbox-next-btn { right: -60px; }
 
-.lightbox-caption {
-    margin-top: 14px;
-    color: var(--text-bright);
-    font-size: 14px;
-    font-weight: 700;
-    text-align: center;
-}
-
 /* RWD 手機版自適應 */
 @media (max-width: 992px) {
-    .lobby-split-layout {
-        grid-template-columns: 1fr;
-    }
-    .schedule-sidebar {
-        position: relative !important;
-        top: 0 !important;
-    }
     .lightbox-nav-btn {
         width: 36px;
         height: 36px;
-        font-size: 14px;
+        font-size: var(--font-size-md);
     }
     .lightbox-prev-btn { left: 10px; }
     .lightbox-next-btn { right: 10px; }
@@ -654,34 +381,33 @@ footer {
 
 @media (max-width: 576px) {
     .lobby-wrapper {
-        padding: 16px 12px;
+        padding: var(--spacing-md) var(--spacing-sm-plus);
     }
     h1 {
-        font-size: 2.2rem !important;
+        font-size: var(--font-size-5xl) !important;
     }
     .global-stats-bar {
-        gap: 8px;
-        margin-bottom: 16px;
+        gap: var(--spacing-sm);
+        margin-bottom: var(--spacing-md);
     }
     .stat-pill {
-        padding: 6px 12px;
-        font-size: 12px;
+        padding: var(--spacing-xs-plus) var(--spacing-sm-plus);
+        font-size: var(--font-size-xs);
     }
     .lobby-toolbar {
-        padding: 10px 12px;
+        padding: 10px var(--spacing-sm-plus);
         gap: 10px;
-        margin-bottom: 20px;
+        margin-bottom: var(--spacing-md-plus);
     }
-    .search-input-wrapper {
+    .lobby-toolbar .search-box {
         min-width: 100%;
     }
     .view-toggle-btn {
         width: 100%;
-        justify-content: center;
     }
     .vtuber-grid {
         grid-template-columns: 1fr;
-        gap: 16px;
+        gap: var(--spacing-md);
     }
     .vtuber-card {
         padding: 18px;

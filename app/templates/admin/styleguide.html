@@ -1,0 +1,302 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}UI Style Guide - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="action-header">
+  <h2 style="margin:0;"><i class="fa-solid fa-swatchbook"></i> UI Style Guide</h2>
+  <button type="button" class="btn btn-outline btn-sm" id="sg-theme-toggle">
+    <i class="fa-solid fa-circle-half-stroke"></i>&nbsp;<span id="sg-theme-label">Light / Dark</span>
+  </button>
+</div>
+<p class="sg-note">
+  全站 design tokens 與共用元件的實際樣子。Token 清單直接讀取 <code>app/static/css/tokens.css</code> 的 <code>:root</code>，
+  新增或刪除 token 後這頁會自動更新；元件樣式來自 <code>base.css</code>（前台共用）與 <code>admin.css</code>（後台專用）。
+  只有大廳、歌手頁、主播頁才用到的版面樣式（例如主播卡片）在各自的頁面 CSS，不在這裡展示。
+  這頁只存在於本機 Flask 後台，不會被 <code>build_static.py</code> 打包。
+</p>
+
+<!-- ===================== Tokens ===================== -->
+{% for key, label, tokens in token_groups %}
+<section class="sg-section" id="sg-{{ key }}">
+  <h3>{{ label }} <span class="sg-label">({{ tokens|length }})</span></h3>
+
+  {% if key == 'color' %}
+  <div class="sg-grid">
+    {% for name, value, comment in tokens %}
+    <div class="sg-swatch">
+      <div class="sg-swatch-color" style="background: var({{ name }});"></div>
+      <div class="sg-swatch-meta">
+        <strong>{{ name }}</strong>
+        <span data-sg-computed="{{ name }}">{{ value }}</span>
+        {% if comment %}<div>{{ comment }}</div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  {% for name, value, comment in tokens %}
+  <div class="sg-token-row">
+    <code>{{ name }}</code>
+    <span class="sg-label" data-sg-computed="{{ name }}">{{ value }}</span>
+    <div>
+      {% if key == 'font-size' %}
+        <span style="font-size: var({{ name }});">DDDiary 歌唱資料庫 Aa</span>
+      {% elif key == 'spacing' %}
+        <div class="sg-space-bar" style="width: var({{ name }});"></div>
+      {% elif key == 'radius' %}
+        <div class="sg-radius-box" style="border-radius: var({{ name }});"></div>
+      {% elif key == 'shadow' %}
+        {% if name.startswith('--text-shadow') %}
+          <span style="text-shadow: var({{ name }}); font-weight:700; font-size: var(--font-size-xl);">Text on image</span>
+        {% else %}
+          <div class="sg-shadow-box" style="box-shadow: var({{ name }}); max-width: 240px;"></div>
+        {% endif %}
+      {% elif key == 'typography' and name.startswith('--font-') %}
+        <span style="font-family: var({{ name }});">DDDiary 歌唱資料庫 0123</span>
+      {% else %}
+        <span class="sg-label">{{ comment }}</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</section>
+{% endfor %}
+
+<!-- ===================== Components ===================== -->
+<section class="sg-section" id="sg-buttons">
+  <h3>按鈕 Button <span class="sg-label">.btn (base.css)</span></h3>
+  <div class="sg-row">
+    <button type="button" class="btn btn-primary">btn-primary</button>
+    <button type="button" class="btn btn-outline">btn-outline</button>
+    <button type="button" class="btn btn-secondary">btn-secondary</button>
+    <button type="button" class="btn btn-info">btn-info</button>
+    <button type="button" class="btn btn-warning">btn-warning</button>
+    <button type="button" class="btn btn-danger">btn-danger</button>
+  </div>
+  <div class="sg-row">
+    <button type="button" class="btn btn-primary btn-sm">btn-sm</button>
+    <button type="button" class="btn btn-outline btn-sm">btn-outline btn-sm</button>
+    <button type="button" class="btn btn-secondary btn-sm"><i class="fa-solid fa-pen"></i>&nbsp;with icon</button>
+  </div>
+</section>
+
+<section class="sg-section" id="sg-pill-buttons">
+  <h3>膠囊按鈕 Pill Button <span class="sg-label">.pill-btn (base.css)</span></h3>
+  <p class="sg-note">前台工具列、篩選分頁、清單內小動作共用。強調色由 <code>--pill-accent</code> 決定（主播頁會改成主播主題色）。</p>
+  <div class="sg-row">
+    <button type="button" class="pill-btn"><i class="fa-solid fa-file-csv"></i> .pill-btn</button>
+    <button type="button" class="pill-btn active">.pill-btn.active</button>
+    <button type="button" class="pill-btn pill-btn-accent"><i class="fa-regular fa-calendar-days"></i> .pill-btn-accent</button>
+  </div>
+  <div class="sg-row">
+    <button type="button" class="pill-btn pill-btn-sm"><i class="fa-solid fa-fire"></i> .pill-btn-sm</button>
+    <button type="button" class="pill-btn pill-btn-sm active">.pill-btn-sm.active</button>
+    <button type="button" class="pill-btn pill-btn-xs"><i class="fa-regular fa-copy"></i> .pill-btn-xs</button>
+    <button type="button" class="pill-btn pill-btn-xs active">.pill-btn-xs.active</button>
+  </div>
+  <div class="sg-row" style="--pill-accent: var(--neon-green);">
+    <button type="button" class="pill-btn pill-btn-accent">--pill-accent: var(--neon-green)</button>
+    <button type="button" class="pill-btn pill-btn-sm active">active</button>
+  </div>
+</section>
+
+<section class="sg-section" id="sg-chips">
+  <h3>標籤 Chip / Badge / Stat Pill</h3>
+  <div class="sg-row">
+    <span class="chip"><i class="fa-solid fa-microphone-lines"></i> .chip 12 次</span>
+    <span class="chip">cover</span>
+    <span class="chip chip-blue">.chip-blue Q12345</span>
+    <span class="chip chip-purple">.chip-purple 3 次演唱</span>
+  </div>
+  <div class="sg-row">
+    <span class="badge badge-primary">badge-primary</span>
+    <span class="badge badge-success">badge-success</span>
+    <span class="badge badge-danger">badge-danger</span>
+    <span class="badge badge-info">badge-info</span>
+    <span class="badge badge-outline">badge-outline</span>
+  </div>
+  <div class="sg-row">
+    <span class="stat-pill"><i class="fa-solid fa-microphone" style="color:var(--neon-purple);"></i> .stat-pill 1,234 首</span>
+    <a href="#sg-chips" class="stat-pill stat-pill-link"><i class="fa-solid fa-compact-disc" style="color:var(--neon-blue);"></i> .stat-pill-link <i class="fa-solid fa-arrow-right"></i></a>
+  </div>
+  <div class="sg-row">
+    <span class="clip-tag">.clip-tag</span>
+    <span class="tag-pill">.tag-pill</span>
+    <span class="tag-pill active">.tag-pill.active</span>
+    <span class="duration-badge">12:34</span>
+    <span class="filter-count-badge">顯示 <strong>12</strong> 筆 (.filter-count-badge)</span>
+  </div>
+</section>
+
+<section class="sg-section" id="sg-forms">
+  <h3>表單 Form</h3>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="sg-input">.form-input</label>
+      <input id="sg-input" type="text" class="form-input" placeholder="placeholder">
+    </div>
+    <div class="form-group">
+      <label for="sg-select">select.form-input</label>
+      <select id="sg-select" class="form-input"><option>選項 A</option><option>選項 B</option></select>
+    </div>
+  </div>
+  <div class="sg-row">
+    <label><input type="checkbox" class="admin-checkbox" checked> .admin-checkbox</label>
+  </div>
+  <p class="sg-note">前台搜尋框 <code>.search-box</code>（清除鈕 <code>.search-clear</code> 由 JS 控制顯示，這裡強制顯示）：</p>
+  <div class="sg-row" style="max-width: 480px;">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      <input type="text" placeholder="搜尋主播、歌曲…" value="Seri">
+      <button type="button" class="search-clear" style="display:block;" title="清除"><i class="fa-solid fa-circle-xmark"></i></button>
+    </div>
+  </div>
+</section>
+
+<section class="sg-section" id="sg-surfaces">
+  <h3>卡片 / 面板 Card &amp; Panel</h3>
+  <div class="grid">
+    <div class="card">
+      <h4>.card</h4>
+      <p class="text-muted">有 hover 浮起效果。</p>
+    </div>
+    <div class="panel">
+      <h4>.panel</h4>
+      <p class="text-muted">與 .card 同表面，無 hover。</p>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-music"></i></div>
+      <div class="stat-info"><h3>128</h3><p>.stat-card</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sg-section" id="sg-table">
+  <h3>表格 Table <span class="sg-label">.data-table (+ .admin-data-table)</span></h3>
+  <div class="bulk-action-bar">
+    <button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i>&nbsp;刪除選取</button>
+    <span class="text-muted">.bulk-action-bar</span>
+  </div>
+  <div class="admin-table-container">
+    <table class="data-table admin-data-table">
+      <thead>
+        <tr>
+          <th style="width:40px;"><input type="checkbox" class="admin-checkbox"></th>
+          <th class="sortable asc">歌名 (sortable.asc)</th>
+          <th class="sortable">原唱 (sortable)</th>
+          <th>狀態</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="checkbox" class="admin-checkbox"></td>
+          <td class="editable-cell">.editable-cell（hover 看看）</td>
+          <td>YOASOBI</td>
+          <td><span class="badge badge-success">public</span></td>
+        </tr>
+        <tr class="row-highlight">
+          <td><input type="checkbox" class="admin-checkbox"></td>
+          <td>tr.row-highlight</td>
+          <td>Ado</td>
+          <td><span class="badge badge-danger">private</span></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" class="admin-checkbox"></td>
+          <td><input type="text" class="inline-edit-input" value=".inline-edit-input"></td>
+          <td>Aimer</td>
+          <td><span class="badge badge-info">member</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sg-section" id="sg-tabs">
+  <h3>分頁 Tabs</h3>
+  <div class="tabs">
+    <div class="tab-item active">.tab-item.active</div>
+    <div class="tab-item">.tab-item</div>
+    <div class="tab-item">.tab-item</div>
+  </div>
+</section>
+
+<section class="sg-section" id="sg-feedback">
+  <h3>回饋 Toast / Modal / Lightbox</h3>
+  <div class="sg-row">
+    <div class="toast success" style="animation:none; opacity:1;">.toast.success</div>
+    <div class="toast error" style="animation:none; opacity:1;">.toast.error</div>
+    <div class="toast warning" style="animation:none; opacity:1;">.toast.warning</div>
+    <div class="toast info" style="animation:none; opacity:1;">.toast.info</div>
+  </div>
+  <div class="sg-row">
+    <button type="button" class="btn btn-secondary btn-sm" id="sg-toast-btn">實際觸發 showToast()</button>
+    <button type="button" class="btn btn-secondary btn-sm" id="sg-modal-btn">開啟 .modal-overlay</button>
+  </div>
+  <div class="sg-demo-surface">
+    <div class="lightbox-overlay">
+      <div class="lightbox-content">
+        <button type="button" class="lightbox-close-btn" title="close">&times;</button>
+        <div class="panel" style="min-width:220px; text-align:center;">.lightbox-overlay（框內示範）</div>
+        <div class="lightbox-caption">.lightbox-caption</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="sg-modal" class="modal-overlay">
+  <div class="modal-content">
+    <h3 class="mb-3">.modal-content</h3>
+    <p class="mb-4 text-muted">Modal 示範。點下方按鈕或遮罩關閉。</p>
+    <div class="flex justify-between gap-3">
+      <button type="button" class="btn btn-outline" id="sg-modal-close" style="flex:1;">關閉</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+(function () {
+  var html = document.documentElement;
+
+  function currentTheme() {
+    return html.getAttribute('data-theme') ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+
+  // 顯示 token 在目前主題下的實際值 (var() 解析後)
+  function refreshComputed() {
+    var styles = getComputedStyle(html);
+    document.querySelectorAll('[data-sg-computed]').forEach(function (el) {
+      var raw = styles.getPropertyValue(el.getAttribute('data-sg-computed')).trim();
+      if (raw) el.textContent = raw;
+    });
+    var label = document.getElementById('sg-theme-label');
+    if (label) label.textContent = currentTheme() === 'dark' ? 'Dark → Light' : 'Light → Dark';
+  }
+
+  document.getElementById('sg-theme-toggle').addEventListener('click', function () {
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    refreshComputed();
+  });
+
+  document.getElementById('sg-toast-btn').addEventListener('click', function () {
+    showToast('showToast() 示範訊息', 'success');
+  });
+
+  var modal = document.getElementById('sg-modal');
+  document.getElementById('sg-modal-btn').addEventListener('click', function () { modal.classList.add('active'); });
+  document.getElementById('sg-modal-close').addEventListener('click', function () { modal.classList.remove('active'); });
+  modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('active'); });
+
+  // ui.js 會在 DOMContentLoaded 套用 localStorage 的主題，之後再讀值
+  document.addEventListener('DOMContentLoaded', refreshComputed);
+  refreshComputed();
+})();
+</script>
+{% endblock %}
