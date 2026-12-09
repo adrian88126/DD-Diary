@@ -12,6 +12,36 @@ from app.models.vtuber import VTuber
 from app.models.video import Video
 from app.services.vtuber_service import get_vtuber
 
+# ── 週表 / 公告判斷 ──
+# 主播常用「排定在遙遠未來的首播待機框」張貼週表，但同樣手法也會拿來放公告
+# （周邊販售、聯名活動等）。因此只有標題含週表關鍵字才算週表；
+# 沒有關鍵字、但發布日期遠在未來的待機框歸類為公告，不會被當成週表圖片。
+SCHEDULE_KEYWORDS = ("週表", "周表", "行程表", "schedule", "スケジュール", "予定", "今週", "来週")
+# 一般直播／首播頂多提前幾週排定；超過 60 天的未來日期幾乎都是待機框
+FAR_FUTURE_DAYS = 60
+
+
+def is_schedule_title(title: str) -> bool:
+    lower = (title or "").lower()
+    return any(k in lower for k in SCHEDULE_KEYWORDS)
+
+
+def classify_placeholder(title: str, pub_date: Optional[date], today: Optional[date] = None) -> Optional[str]:
+    """回傳 'schedule'（週表）、'announcement'（遠期待機框公告）或 None（一般影片）。"""
+    if is_schedule_title(title):
+        return "schedule"
+    today = today or date.today()
+    if pub_date and (pub_date - today).days > FAR_FUTURE_DAYS:
+        return "announcement"
+    return None
+
+
+def is_misclassified_schedule(title: str, pub_date: Optional[date], today: Optional[date] = None) -> bool:
+    """已標成週表、但標題沒有週表關鍵字且日期仍在未來 → 是舊規則誤判的公告待機框。"""
+    today = today or date.today()
+    return not is_schedule_title(title) and bool(pub_date) and pub_date > today
+
+
 def _upgrade_thumb_quality(url: str) -> str:
     """將 YouTube 縮圖 URL 升級為最高畫質 maxresdefault (1280x720)"""
     if not url:
@@ -834,7 +864,6 @@ def sync_vtuber_youtube(
             
     from datetime import date as date_type
     today = date_type.today()
-    SCHEDULE_KEYWORDS = ["週表", "周表", "schedule", "予定", "今週", "来週"]
     latest_schedule_thumb = None
     latest_schedule_date = None
 
@@ -858,11 +887,9 @@ def sync_vtuber_youtube(
                 pub_date = exact_date
 
         lower_title = title.lower()
-        is_schedule = False
-        if any(k in title for k in SCHEDULE_KEYWORDS):
-            is_schedule = True
-        elif pub_date and (pub_date - today).days > 180:
-            is_schedule = True
+        placeholder = classify_placeholder(title, pub_date, today)
+        is_schedule = placeholder == "schedule"
+        is_announcement = placeholder == "announcement"
 
         # 嚴格精準判斷短影音 (Short)
         is_short = v_info.get("is_short", False)
@@ -878,6 +905,8 @@ def sync_vtuber_youtube(
         if not db_video:
             if is_schedule:
                 v_type = "schedule"
+            elif is_announcement:
+                v_type = "announcement"
             elif is_short:
                 v_type = "short"
             elif is_clip:
@@ -900,6 +929,9 @@ def sync_vtuber_youtube(
         else:
             if is_schedule and db_video.video_type != "schedule":
                 db_video.video_type = "schedule"
+            elif db_video.video_type == "schedule" and is_misclassified_schedule(title, pub_date, today):
+                # 舊規則把遠期公告誤判成週表，在此更正
+                db_video.video_type = "announcement"
             elif is_short and db_video.video_type in ["stream_singing", "stream_other", "other"]:
                 db_video.video_type = "short"
             elif is_clip and db_video.video_type in ["stream_singing", "stream_other", "other"] and len(db_video.singing_records) == 0:
@@ -934,7 +966,6 @@ def sync_vtuber_schedule(vtuber_id: int):
     if not db_vtuber:
         raise ValueError("VTuber not found")
 
-    SCHEDULE_KEYWORDS = ["週表", "周表", "schedule", "予定", "今週", "来週"]
     today = date.today()
 
     all_videos = db.session.scalars(
@@ -944,16 +975,16 @@ def sync_vtuber_schedule(vtuber_id: int):
     latest_thumb = None
     latest_date = None
     updated_count = 0
+    announcement_count = 0
 
     for v in all_videos:
-        title = v.title or ""
-        is_schedule = False
+        placeholder = classify_placeholder(v.title or "", v.published_at, today)
+        is_schedule = placeholder == "schedule"
 
-        if any(k in title for k in SCHEDULE_KEYWORDS):
-            is_schedule = True
-        elif v.published_at and (v.published_at - today).days > 180:
-            is_schedule = True
-            
+        if v.video_type == "schedule" and is_misclassified_schedule(v.title or "", v.published_at, today):
+            v.video_type = "announcement"
+            announcement_count += 1
+
         if is_schedule:
             if v.video_type != "schedule":
                 v.video_type = "schedule"
@@ -974,6 +1005,7 @@ def sync_vtuber_schedule(vtuber_id: int):
         "success": True,
         "schedule_videos_found": updated_count + (1 if schedule_updated and updated_count == 0 else 0),
         "type_corrected": updated_count,
+        "announcements_corrected": announcement_count,
         "schedule_image_updated": schedule_updated,
         "schedule_image_url": latest_thumb
     }

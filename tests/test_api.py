@@ -449,4 +449,36 @@ def run_tests():
             db.session.remove()
             db.engine.dispose()
 
+    errors.extend(_check_schedule_classification())
+    return errors
+
+
+def _check_schedule_classification():
+    """週表 / 公告判斷：只有含關鍵字才算週表，遠期無關鍵字的待機框算公告。"""
+    from datetime import date
+    from app.services.youtube_service import classify_placeholder
+
+    today = date(2026, 12, 9)
+    far = date(2027, 11, 4)
+    cases = [
+        ("⋮ 🎼; 周表 ⤷ 7/20 - 7/26 .ᐟ w9", far, "schedule"),
+        ("【週表表週表Schedule】08/03-08/09 這週", far, "schedule"),
+        ("〚周表快報〛這週...為什麼也有恐遊！", far, "schedule"),
+        ("Weekly SCHEDULE 12/8-12/14", today, "schedule"),
+        ("【-`🥯´-】香香唄狗各種各種！粉絲形象 LINE 貼圖販售中", far, "announcement"),
+        ("買咖啡就送活動限定紀念卡！11 月限定活動", far, "announcement"),
+        ("【歌回】聖誕節唱歌", date(2026, 12, 20), None),
+        ("【雜談】隨便聊聊", None, None),
+    ]
+    cases.append(("買咖啡就送活動限定紀念卡！", date(2027, 6, 7), "announcement"))  # 剛好約 180 天
+    errors = []
+    from app.services.youtube_service import is_misclassified_schedule
+    if not is_misclassified_schedule("買咖啡就送活動限定紀念卡！", date(2027, 1, 1), today):
+        errors.append("未來日期且無週表關鍵字的既有週表應判為誤判")
+    if is_misclassified_schedule("周表 7/20 - 7/26", date(2027, 1, 1), today):
+        errors.append("含週表關鍵字的待機框不應判為誤判")
+    for title, pub, expected in cases:
+        got = classify_placeholder(title, pub, today)
+        if got != expected:
+            errors.append(f"週表判斷錯誤：{title!r} 預期 {expected}，實得 {got}")
     return errors

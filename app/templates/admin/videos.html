@@ -36,6 +36,7 @@
         <option value="short">{{ _('short') }}</option>
         <option value="stream_other">{{ _('stream_other') }}</option>
         <option value="schedule">{{ _('schedule') }}</option>
+        <option value="announcement">{{ _('announcement') }}</option>
       </select>
     </div>
     <div style="width: 150px;">
@@ -167,6 +168,7 @@
             <option value="mv" {% if item and item.video_type == 'mv' %}selected{% endif %}>{{ _('MV') }}</option>
             <option value="short" {% if item and item.video_type == 'short' %}selected{% endif %}>{{ _('Shorts') }}</option>
             <option value="schedule" {% if item and item.video_type == 'schedule' %}selected{% endif %}>{{ _('Schedule') }}</option>
+            <option value="announcement" {% if item and item.video_type == 'announcement' %}selected{% endif %}>{{ _('announcement') }}</option>
           </select>
         </div>
       </div>
