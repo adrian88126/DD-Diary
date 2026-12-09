@@ -19,7 +19,8 @@ def run_tests():
     import tempfile
     from app.config import Config
 
-    src_db_path = os.path.abspath("vtuber_songs.db")
+    from tests.fixture_db import test_db_path as fixture_db_path
+    src_db_path = fixture_db_path()
     with tempfile.TemporaryDirectory() as tmpdir:
         test_db_path = os.path.join(tmpdir, "vtuber_songs_test.db")
         if os.path.exists(src_db_path):

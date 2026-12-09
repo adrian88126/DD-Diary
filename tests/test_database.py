@@ -8,7 +8,8 @@ def run_tests():
     print("🔍 [1/4] 開始資料庫與數據完整性測試...")
     errors = []
     
-    db_path = os.path.abspath("vtuber_songs.db")
+    from tests.fixture_db import test_db_path
+    db_path = test_db_path()
     if not os.path.exists(db_path):
         return [f"資料庫檔案不存在：{db_path}"]
         

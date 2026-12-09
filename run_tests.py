@@ -72,6 +72,9 @@ def run_all_suites_structured():
     """執行四大自動化測試套件並回傳結構化結果 (供 Web UI 與 CLI 共用)"""
     import io
     from contextlib import redirect_stdout
+    from tests.fixture_db import prepare_test_database
+    with redirect_stdout(io.StringIO()):
+        prepare_test_database()
     from tests import test_database, test_api, test_frontend_integrity, test_static
 
     suites = [
@@ -157,8 +160,10 @@ def main():
     
     start_time = time.time()
     
-    # 匯入各測試模組
+    # 先準備暫存測試資料庫（必須在匯入 app 之前），再匯入各測試模組
     try:
+        from tests.fixture_db import prepare_test_database
+        prepare_test_database()
         from tests import test_database
         from tests import test_api
         from tests import test_frontend_integrity

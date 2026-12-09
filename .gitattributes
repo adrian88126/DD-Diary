@@ -1,0 +1,2 @@
+# Windows 批次檔必須維持 CRLF 換行（cmd.exe 遇到 LF 會解析錯亂），在任何平台 checkout 都一樣
+*.bat text eol=crlf
