@@ -72,12 +72,8 @@ def run_tests():
                 errors.append(f"主播靜態資料檔為空：{vp}")
 
     excluded_rel_paths = [
-        os.path.join("static", "share.css"),
         os.path.join("static", "css", "admin.css"),
         os.path.join("static", "js", "admin.js"),
-        os.path.join("static", "js", "portal.js"),
-        os.path.join("static", "js", "config.js"),
-        os.path.join("static", "js", "state.js"),
         os.path.join("static", "template.csv"),
         os.path.join("static", "template.json"),
     ]

@@ -228,11 +228,11 @@ def main():
         ignored = {n for n in names if n.endswith(".bak")}
         abs_src = os.path.abspath(src)
         if abs_src == static_dir:
-            ignored |= {"share.css", "template.csv", "template.json"} & set(names)
+            ignored |= {"template.csv", "template.json"} & set(names)
         elif abs_src == static_css_dir:
             ignored |= {"admin.css"} & set(names)
         elif abs_src == static_js_dir:
-            ignored |= {"admin.js", "portal.js", "config.js", "state.js"} & set(names)
+            ignored |= {"admin.js"} & set(names)
         return list(ignored)
 
     shutil.copytree(static_dir, docs_static, dirs_exist_ok=True, ignore=_ignore_static)
