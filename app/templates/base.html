@@ -48,9 +48,8 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           </form>
         {% else %}
-          {% if is_static %}
-            <a href="javascript:showToast('{{ _("Management and login features are only available in the local Flask environment.") }}', 'warning')">{{ _('Login') }}</a>
-          {% else %}
+          {# 靜態網站沒有後台，不顯示登入連結 #}
+          {% if not is_static %}
             <a href="{{ url_for('auth.login') }}">{{ _('Login') }}</a>
           {% endif %}
         {% endif %}

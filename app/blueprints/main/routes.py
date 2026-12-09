@@ -2,6 +2,7 @@ from flask import render_template, request, redirect, make_response
 from app.blueprints.main import main_bp
 from app.services.vtuber_service import get_vtubers
 from app.services.artist_service import get_active_artist_count, get_artist_catalog_data
+from app.services.share_service import get_recent_singing_streams
 
 from app.models.song import Song
 from app.models.record import SingingRecord
@@ -20,7 +21,8 @@ def lobby():
                            total_songs=total_songs,
                            total_records=total_records,
                            total_videos=total_videos,
-                           total_artists=total_artists)
+                           total_artists=total_artists,
+                           recent_streams=get_recent_singing_streams())
 
 @main_bp.route('/artists')
 def artists_catalog():

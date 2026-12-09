@@ -95,6 +95,15 @@
     return base + slug + '?play=' + encodeURIComponent(videoId) + '&t=' + encodeURIComponent(String(timestamp || 0));
   }
 
+  // 歌名比對主標題與日文／中文／羅馬拼音標題（有填才會出現在資料中）
+  function songTitleMatches(song, q) {
+    var titles = [song.title_main, song.title_ja, song.title_zh, song.title_romaji];
+    for (var i = 0; i < titles.length; i++) {
+      if (titles[i] && titles[i].toLowerCase().indexOf(q) !== -1) return true;
+    }
+    return false;
+  }
+
   function artistMatchesSearch(artist, q) {
     if (!q) return true;
     var fields = [
@@ -112,7 +121,7 @@
     }
     var songs = artist.songs || [];
     for (var j = 0; j < songs.length; j++) {
-      if (songs[j].title_main && songs[j].title_main.toLowerCase().indexOf(q) !== -1) {
+      if (songTitleMatches(songs[j], q)) {
         return true;
       }
     }
@@ -356,7 +365,7 @@
           var recs = (song.records || []).filter(function (rec) {
             return vtFilter === null || rec.vtuber_id === vtFilter;
           });
-          var titleHighlight = q && song.title_main && song.title_main.toLowerCase().indexOf(q) !== -1
+          var titleHighlight = q && songTitleMatches(song, q)
             ? ' style="box-shadow:0 0 0 1px var(--neon-purple);"'
             : '';
 

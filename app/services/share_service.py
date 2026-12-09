@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload, joinedload
 from app.extensions import db
 from app.models.vtuber import VTuber
@@ -29,6 +29,18 @@ def serialize_activity(a: Activity) -> dict:
     }
 
 
+def song_alt_titles(song: Song) -> dict:
+    return {
+        key: value
+        for key, value in (
+            ("title_ja", song.title_ja),
+            ("title_zh", song.title_zh),
+            ("title_romaji", song.title_romaji),
+        )
+        if value
+    }
+
+
 def serialize_record(r: SingingRecord) -> dict:
     song_dict = None
     if r.song:
@@ -50,6 +62,8 @@ def serialize_record(r: SingingRecord) -> dict:
             "song_type": r.song.song_type,
             "artists": artists_data,
         }
+        # 日文／中文／羅馬拼音標題只在有填時輸出（供前台搜尋比對，避免打包檔充滿 null）
+        song_dict.update(song_alt_titles(r.song))
 
     video_dict = None
     if r.video:
@@ -154,3 +168,42 @@ def get_vtuber_profile_payload(vtuber: VTuber) -> dict:
         "clips_data": clips_data,
         "all_clip_authors": all_clip_authors,
     }
+
+
+def vtuber_share_slug(vtuber: VTuber) -> str:
+    """主播專頁的主要網址片段，與靜態打包的主要資料夾名稱一致。"""
+    if vtuber.name_romaji:
+        return vtuber.name_romaji.strip().lower().replace(" ", "_")
+    return str(vtuber.id)
+
+
+def get_recent_singing_streams(limit: int = 6) -> list:
+    """首頁「最新收錄」：最近已建立時間軸的直播（依直播日期新→舊）。"""
+    rows = db.session.execute(
+        select(
+            Video,
+            func.count(SingingRecord.id),
+            func.min(SingingRecord.timestamp_seconds),
+        )
+        .join(SingingRecord, SingingRecord.video_id == Video.video_id)
+        .where(Video.vtuber_id.is_not(None), Video.published_at.is_not(None))
+        .options(joinedload(Video.vtuber))
+        .group_by(Video.video_id)
+        .order_by(Video.published_at.desc(), Video.video_id.desc())
+        .limit(limit)
+    ).all()
+
+    return [
+        {
+            "video_id": video.video_id,
+            "title": video.title,
+            "date": video.published_at.isoformat(),
+            "thumbnail_url": video.thumbnail_url or f"https://img.youtube.com/vi/{video.video_id}/mqdefault.jpg",
+            "song_count": song_count,
+            "first_timestamp": first_ts or 0,
+            "vtuber_name": video.vtuber.name_main,
+            "vtuber_slug": vtuber_share_slug(video.vtuber),
+            "vtuber_color": video.vtuber.theme_color,
+        }
+        for video, song_count, first_ts in rows
+    ]

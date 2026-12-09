@@ -14,7 +14,7 @@ from app.models.song import Song
 from app.models.record import SingingRecord
 
 from app.services.artist_service import get_artist_catalog_data
-from app.services.share_service import get_vtuber_profile_payload
+from app.services.share_service import get_vtuber_profile_payload, get_recent_singing_streams
 
 from flask import render_template
 
@@ -134,10 +134,14 @@ def build_language_site(
             for alias_path in unique_paths[1:]:
                 alias_dir = os.path.join(share_dir, alias_path)
                 os.makedirs(alias_dir, exist_ok=True)
+                # 別名網址只做轉址：標記 canonical/noindex 避免被當成重複頁面，
+                # JS 轉址保留 ?play=…&t=… 與 #hash，讓分享的單曲連結經過別名也能直接播放
                 redirect_html = (
                     f'<!DOCTYPE html><html lang="{redirect_html_lang}"><head><meta charset="UTF-8">'
+                    f'<meta name="robots" content="noindex">'
+                    f'<link rel="canonical" href="../{primary_path}/">'
                     f'<meta http-equiv="refresh" content="0;url=../{primary_path}/">'
-                    f'<script>window.location.href="../{primary_path}/";</script>'
+                    f'<script>window.location.replace("../{primary_path}/" + window.location.search + window.location.hash);</script>'
                     f'<title>Redirecting...</title></head><body><p>Redirecting...</p></body></html>'
                 )
                 with open(os.path.join(alias_dir, "index.html"), "w", encoding="utf-8") as f:
@@ -165,6 +169,7 @@ def build_language_site(
             share_replace_old = 'href="/share/'
             share_replace_new = 'href="./share/'
 
+        recent_streams = get_recent_singing_streams()
         lobby_html = render_template(
             "main/lobby.html",
             vtubers=vtubers,
@@ -177,6 +182,8 @@ def build_language_site(
             static_link_en=static_link_en,
             lobby_url="index.html",
             artists_url="./artists/index.html",
+            recent_streams=recent_streams,
+            share_static_prefix="./share/",
         )
 
         lobby_html = lobby_html.replace(static_replace_old, static_replace_new)

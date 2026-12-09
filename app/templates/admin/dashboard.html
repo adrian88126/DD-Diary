@@ -5,6 +5,54 @@
 {% block admin_content %}
 <h2 class="mb-4">Dashboard</h2>
 
+{% if todo %}
+<div class="dashboard-todo mb-4">
+  <div class="todo-tiles">
+    <a class="card todo-tile {{ 'todo-warn' if todo.missing_count else 'todo-ok' }}" href="{{ url_for('admin.list_singing_streams') }}">
+      <div class="todo-value">{{ todo.missing_count }}</div>
+      <div class="todo-label">{{ _('Singing streams without a timeline') }}</div>
+    </a>
+    <a class="card todo-tile {{ 'todo-warn' if todo.health_score < 90 else 'todo-ok' }}" href="{{ url_for('admin.diagnostics') }}">
+      <div class="todo-value">{{ todo.health_score }}<small>/100</small></div>
+      <div class="todo-label">{{ _('Data health') }} · {{ _('{n} issues').replace('{n}', todo.health_issues|string) }}</div>
+    </a>
+    <div class="card todo-tile {{ 'todo-warn' if todo.unpublished else 'todo-ok' }}">
+      <div class="todo-value">
+        {% if todo.unpublished is none %}—{% elif todo.unpublished %}<i class="fa-solid fa-cloud-arrow-up"></i>{% else %}<i class="fa-solid fa-circle-check"></i>{% endif %}
+      </div>
+      <div class="todo-label">
+        {% if todo.unpublished is none %}{{ _('Publish status unknown') }}
+        {% elif todo.unpublished %}{{ _('Data changed since the last build — run deploy.bat to publish') }}
+        {% else %}{{ _('The public site is up to date') }}{% endif %}
+      </div>
+    </div>
+    <div class="card todo-tile">
+      <div class="todo-value todo-value-sm">{{ todo.latest_video_added.strftime('%Y-%m-%d %H:%M') if todo.latest_video_added else '—' }}</div>
+      <div class="todo-label">{{ _('Last video added (sync)') }}</div>
+    </div>
+  </div>
+
+  {% if todo.missing_streams %}
+  <div class="card todo-list-card">
+    <h3 class="todo-list-title"><i class="fa-solid fa-list-check"></i> {{ _('Next timelines to fill in') }}</h3>
+    <table class="data-table admin-data-table">
+      <thead><tr><th>{{ _('Date') }}</th><th>VTuber</th><th>{{ _('Title') }}</th><th></th></tr></thead>
+      <tbody>
+        {% for v in todo.missing_streams %}
+        <tr>
+          <td style="white-space:nowrap;">{{ v.published_at or '—' }}</td>
+          <td style="white-space:nowrap;">{{ v.vtuber.name_main if v.vtuber else '—' }}</td>
+          <td>{{ v.title }}</td>
+          <td style="white-space:nowrap;"><a class="btn btn-sm btn-primary" href="{{ url_for('admin.video_timeline', id=v.video_id) }}"><i class="fa-solid fa-clock"></i> {{ _('Fill in timeline') }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
 <div class="grid mb-4">
   <div class="card stat-card">
     <div class="stat-icon"><i class="fa-solid fa-microphone"></i></div>

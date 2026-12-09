@@ -165,6 +165,13 @@ function artistMatchesQuery(a, q) {
     );
 }
 
+// 歌名比對主標題與日文／中文／羅馬拼音標題（有填才會出現在資料中）
+function songMatchesQuery(song, q) {
+    if (!song || !q) return false;
+    return [song.title_main, song.title_ja, song.title_zh, song.title_romaji]
+        .some(t => t && t.toLowerCase().includes(q));
+}
+
 function buildPlaylistForCurrentTab() {
     let list = [];
     if (currentTab === 'history') {
@@ -184,7 +191,7 @@ function buildPlaylistForCurrentTab() {
         let songs = Array.from(uniqueSongs.values());
         if (searchQuery) {
             songs = songs.filter(s => 
-                (s.title_main && s.title_main.toLowerCase().includes(searchQuery)) ||
+                songMatchesQuery(s, searchQuery) ||
                 (s.artists && s.artists.some(a => artistMatchesQuery(a, searchQuery)))
             );
         }
@@ -832,6 +839,20 @@ function checkUrlAutoPlay() {
     }
 }
 
+// 歌單中使用者展開「全部演唱」的歌曲（重新渲染、搜尋時保留）
+const expandedRepertoireSongs = new Set();
+
+window.togglePerformances = (event, songId) => {
+    event.stopPropagation();
+    const list = document.getElementById('perf-list-' + songId);
+    if (!list) return;
+    const open = list.hidden;
+    list.hidden = !open;
+    event.currentTarget.setAttribute('aria-expanded', String(open));
+    if (open) expandedRepertoireSongs.add(songId);
+    else expandedRepertoireSongs.delete(songId);
+};
+
 function renderRepertoire() {
     const grid = document.getElementById('repertoire-list');
     if (!grid) return;
@@ -847,11 +868,13 @@ function renderRepertoire() {
                 song: r.song,
                 count: 1,
                 latestRecord: r,
-                latestDate: dateStr
+                latestDate: dateStr,
+                records: [r]
             });
         } else {
             const st = songStats.get(sid);
             st.count += 1;
+            st.records.push(r);
             if (dateStr && (!st.latestDate || dateStr > st.latestDate)) {
                 st.latestDate = dateStr;
                 st.latestRecord = r;
@@ -862,7 +885,7 @@ function renderRepertoire() {
     let items = Array.from(songStats.values());
     if (searchQuery) {
         items = items.filter(it => 
-            (it.song.title_main && it.song.title_main.toLowerCase().includes(searchQuery)) ||
+            songMatchesQuery(it.song, searchQuery) ||
             (it.song.artists && it.song.artists.some(a => artistMatchesQuery(a, searchQuery)))
         );
     }
@@ -899,7 +922,30 @@ function renderRepertoire() {
         const safeTitleJs = escapeJsInAttr(song.title_main || '');
         const safeArtistsJs = escapeJsInAttr(artists);
         
+        // 唱過多次的歌：次數膠囊可展開全部演唱，讓觀眾挑要聽哪一次（records 已依日期新→舊排序）
+        const songId = song.id;
+        const hasMany = it.records.length > 1;
+        const isExpanded = hasMany && expandedRepertoireSongs.has(songId);
+        const countLabel = escapeHtml(_f('{n} times', { n: it.count }));
+        const countChip = hasMany
+            ? `<button type="button" class="chip chip-toggle" onclick="togglePerformances(event, ${songId})" aria-expanded="${isExpanded}" aria-controls="perf-list-${songId}" title="${escapeHtml(_f('Choose from all {n} performances', { n: it.count }))}"><i class="fa-solid fa-microphone-lines" style="font-size:10px; opacity:0.8;"></i>${countLabel}<i class="fa-solid fa-chevron-down chip-toggle-caret"></i></button>`
+            : `<span class="chip" title="${escapeHtml(_f('Times sung (last sung: {date})', { date: it.latestDate || _('Unknown') }))}"><i class="fa-solid fa-microphone-lines" style="font-size:10px; margin-right:3px; opacity:0.8;"></i>${countLabel}</span>`;
+        const performances = hasMany ? it.records.map(r => {
+            const perfDate = r.video && r.video.published_at ? r.video.published_at.split('T')[0] : '';
+            const perfVideo = r.video ? r.video.title : _('Unknown');
+            return `
+                <div class="track-item performance-item" onclick="playSong('${escapeJsInAttr(r.video_id)}', ${r.timestamp_seconds || 0}, '${safeTitleJs}', '${safeArtistsJs}')">
+                    <span class="track-play-btn-inline"><i class="fa-solid fa-play"></i></span>
+                    <div class="track-info">
+                        <div class="performance-date">${escapeHtml(perfDate)}</div>
+                        <div class="performance-video">${escapeHtml(perfVideo)}</div>
+                    </div>
+                    <div class="performance-time">${formatSeconds(r.timestamp_seconds || 0)}</div>
+                </div>`;
+        }).join('') : '';
+
         return `
+          <div class="song-entry">
             <div class="track-item" onclick="playSong('${escapeJsInAttr(videoId)}', ${timestamp}, '${safeTitleJs}', '${safeArtistsJs}')">
                 <div class="track-index-wrapper">
                     <span class="track-index">${idx + 1}</span>
@@ -908,7 +954,7 @@ function renderRepertoire() {
                 <div class="track-info">
                     <div style="font-size:15px; font-weight:600; color:var(--text-bright); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span>${escapeHtml(song.title_main)}</span>
-                        <span class="chip" title="${escapeHtml(_f('Times sung (last sung: {date})', { date: it.latestDate || _('Unknown') }))}"><i class="fa-solid fa-microphone-lines" style="font-size:10px; margin-right:3px; opacity:0.8;"></i>${escapeHtml(_f('{n} times', { n: it.count }))}</span>
+                        ${countChip}
                     </div>
                     <div style="font-size:13px; color:var(--text-muted);">${artistsHtml}${it.latestDate ? ` · ${escapeHtml(_f('Last sung: {date}', { date: it.latestDate }))}` : ''}</div>
                 </div>
@@ -919,6 +965,8 @@ function renderRepertoire() {
                     <span class="chip">${escapeHtml(song.song_type || 'cover')}</span>
                 </div>
             </div>
+            ${hasMany ? `<div class="performance-list" id="perf-list-${songId}"${isExpanded ? '' : ' hidden'}>${performances}</div>` : ''}
+          </div>
         `;
     }).join('') || `<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-music fa-3x" style="margin-bottom:16px; opacity:0.5;"></i><br>${_('No related songs yet!')}</div>`;
 }
@@ -953,7 +1001,7 @@ function renderVideos(gridId, types) {
 function filterHistoryRecords() {
     if (!searchQuery) return records;
     return records.filter(r =>
-        (r.song && r.song.title_main.toLowerCase().includes(searchQuery)) ||
+        songMatchesQuery(r.song, searchQuery) ||
         (r.song && r.song.artists && r.song.artists.some(a => artistMatchesQuery(a, searchQuery))) ||
         (r.video && r.video.title.toLowerCase().includes(searchQuery))
     );
@@ -1114,7 +1162,7 @@ window.exportToExcel = () => {
     const q = (typeof searchQuery === 'string') ? searchQuery.trim().toLowerCase() : '';
     if (q) {
         exportList = recs.filter(r => {
-            const titleMatch = r.song && r.song.title_main && r.song.title_main.toLowerCase().includes(q);
+            const titleMatch = songMatchesQuery(r.song, q);
             const artistMatch = r.song && r.song.artists && r.song.artists.some(a => artistMatchesQuery(a, q));
             const videoMatch = r.video && r.video.title && r.video.title.toLowerCase().includes(q);
             const noteMatch = r.note && r.note.toLowerCase().includes(q);

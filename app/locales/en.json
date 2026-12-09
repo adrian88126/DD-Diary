@@ -127,7 +127,6 @@
     "Collaboration": "Collaboration",
     "Shorts": "Shorts",
     "All": "All",
-    "Management and login features are only available in the local Flask environment.": "Management and login features are only available in the local Flask environment.",
     "Singer": "Original Artist",
     "VTuber Singing Database": "VTuber Singing Database",
     "Recorded Songs:": "Songs:",
@@ -273,5 +272,18 @@
     "Expand All": "Expand all",
     "Collapse All": "Collapse all",
     "Play this stream": "Play this stream",
-    "Open stream on YouTube": "Open this stream on YouTube"
+    "Open stream on YouTube": "Open this stream on YouTube",
+    "Choose from all {n} performances": "Choose from all {n} performances",
+    "Recently Added Streams": "Recently Added Streams",
+    "Latest stream:": "Latest stream:",
+    "Singing streams without a timeline": "Singing streams without a timeline",
+    "Data health": "Data health",
+    "{n} issues": "{n} issues",
+    "Publish status unknown": "Publish status unknown",
+    "Data changed since the last build — run deploy.bat to publish": "Data changed since the last build — run deploy.bat to publish",
+    "The public site is up to date": "The public site is up to date",
+    "Last video added (sync)": "Last video added (sync)",
+    "Next timelines to fill in": "Next timelines to fill in (latest 10)",
+    "Fill in timeline": "Fill in timeline",
+    "Date": "Date"
 }

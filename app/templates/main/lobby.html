@@ -142,6 +142,36 @@
                 </div>
             </aside>
         </main>
+
+        {% if recent_streams %}
+        <!-- 最新收錄：最近建立時間軸的歌回，點擊直接進主播專頁從第一首開始播 -->
+        <section class="recent-streams-section">
+            <div class="recent-streams-header">
+                <h2 class="recent-streams-title"><i class="fa-solid fa-clock-rotate-left"></i> {{ _('Recently Added Streams') }}</h2>
+                <span class="recent-streams-updated">{{ _('Latest stream:') }} {{ recent_streams[0].date }}</span>
+            </div>
+            <div class="recent-streams-grid">
+                {% for s in recent_streams %}
+                {% if is_static %}
+                {% set stream_url = (share_static_prefix or './share/') ~ s.vtuber_slug ~ '/index.html?play=' ~ (s.video_id | urlencode) ~ '&t=' ~ s.first_timestamp %}
+                {% else %}
+                {% set stream_url = url_for('share.profile', identifier=s.vtuber_slug, play=s.video_id, t=s.first_timestamp) %}
+                {% endif %}
+                <a class="recent-stream-card" href="{{ stream_url }}" style="--vt-color: {{ s.vtuber_color or '#a78bfa' }};">
+                    <img class="recent-stream-thumb" src="{{ s.thumbnail_url }}" alt="" loading="lazy" decoding="async">
+                    <div class="recent-stream-body">
+                        <div class="recent-stream-vtuber">{{ s.vtuber_name }}</div>
+                        <div class="recent-stream-name">{{ s.title }}</div>
+                        <div class="recent-stream-meta">
+                            <span>{{ s.date }}</span>
+                            <span class="chip">{{ _('{n} songs').replace('{n}', s.song_count|string) }}</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
     </div>
 
     <!-- 全螢幕連貫切換週表藝廊 Modal -->

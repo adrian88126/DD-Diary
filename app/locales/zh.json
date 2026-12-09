@@ -127,7 +127,6 @@
     "Collaboration": "連動/合作",
     "Shorts": "短影音",
     "All": "全部",
-    "Management and login features are only available in the local Flask environment.": "管理與登入功能僅在本地 Flask 環境下可用。",
     "Singer": "原唱歌手",
     "VTuber Singing Database": "VTuber 歌唱資料庫",
     "Recorded Songs:": "收錄歌曲：",
@@ -273,5 +272,18 @@
     "Expand All": "全部展開",
     "Collapse All": "全部收合",
     "Play this stream": "播放本場",
-    "Open stream on YouTube": "在 YouTube 開啟這場直播"
+    "Open stream on YouTube": "在 YouTube 開啟這場直播",
+    "Choose from all {n} performances": "展開全部 {n} 次演唱，選擇要聽哪一次",
+    "Recently Added Streams": "最新收錄歌回",
+    "Latest stream:": "最新一場：",
+    "Singing streams without a timeline": "場歌回還沒有時間軸",
+    "Data health": "資料健康度",
+    "{n} issues": "{n} 個問題",
+    "Publish status unknown": "無法判斷發布狀態",
+    "Data changed since the last build — run deploy.bat to publish": "上次打包後資料有變更，執行 deploy.bat 發布",
+    "The public site is up to date": "公開網站已是最新",
+    "Last video added (sync)": "最近一次新增影片（同步）",
+    "Next timelines to fill in": "待填時間軸（最新 10 場）",
+    "Fill in timeline": "填寫時間軸",
+    "Date": "日期"
 }

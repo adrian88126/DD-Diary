@@ -706,3 +706,55 @@
   min-height: 160px;
   border-radius: var(--radius-md);
 }
+
+/* 儀表板待辦 */
+.todo-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+.todo-tile {
+  display: block;
+  padding: var(--spacing-lg);
+  text-decoration: none;
+  color: inherit;
+  border-left: 4px solid var(--card-border);
+}
+a.todo-tile:hover {
+  background: var(--card-hover-bg);
+}
+.todo-tile.todo-warn {
+  border-left-color: var(--warning);
+}
+.todo-tile.todo-ok {
+  border-left-color: var(--success);
+}
+.todo-value {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.todo-value small {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.todo-value-sm {
+  font-size: var(--font-size-lg);
+}
+.todo-warn .todo-value {
+  color: var(--warning);
+}
+.todo-label {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  margin-top: var(--spacing-xs);
+}
+.todo-list-card {
+  padding: var(--spacing-lg);
+}
+.todo-list-title {
+  font-size: var(--font-size-lg);
+  margin: 0 0 var(--spacing-md);
+}

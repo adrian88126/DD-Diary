@@ -6,6 +6,7 @@ from app.models.association import song_artists
 from app.models.record import SingingRecord
 from app.models.song import Song
 from app.models.vtuber import VTuber
+from app.services.share_service import song_alt_titles
 
 def get_artist(artist_id: int):
     return db.session.scalars(select(Artist).where(Artist.id == artist_id)).first()
@@ -153,6 +154,7 @@ def get_artist_catalog_data() -> dict:
             songs_list.append({
                 "id": song.id,
                 "title_main": song.title_main,
+                **song_alt_titles(song),
                 "song_type": song.song_type or "cover",
                 "record_count": len(records_list),
                 "records": records_list,
