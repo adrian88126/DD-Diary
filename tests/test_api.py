@@ -68,6 +68,11 @@ def run_tests():
                 except Exception as e:
                     errors.append(f"GET {ep} 執行錯誤：{e}")
 
+            # 1a. 匯出的備份必須是完整的 SQLite 檔案
+            res_bak = client.get("/admin/backup/export")
+            if not res_bak.data.startswith(b"SQLite format 3\x00"):
+                errors.append("GET /admin/backup/export 匯出的不是有效的 SQLite 檔案")
+
             # 1b. 驗證 /auth/logout 與舊 _form 路由導向不再報 500
             try:
                 res_logout_get = client.get("/auth/logout")

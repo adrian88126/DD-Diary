@@ -565,19 +565,41 @@ def _get_active_db_path():
         return p
     return None
 
+def _sqlite_backup(src_path, dest_path):
+    """用 SQLite 內建 backup API 製作一致的快照（複製途中有寫入也不會得到損壞的檔案）。"""
+    import sqlite3
+    src = sqlite3.connect(src_path)
+    try:
+        dest = sqlite3.connect(dest_path)
+        try:
+            src.backup(dest)
+        finally:
+            dest.close()
+    finally:
+        src.close()
+
+
 @admin_bp.route('/backup/export', methods=['GET'])
 def backup_export():
+    import io
     import os
+    import tempfile
     from datetime import datetime
     db_path = _get_active_db_path()
     if not db_path or not os.path.exists(db_path):
         flash('找不到 SQLite 資料庫檔案！', 'danger')
         return redirect(url_for('admin.diagnostics'))
-    
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        snapshot = os.path.join(tmpdir, 'snapshot.db')
+        _sqlite_backup(db_path, snapshot)
+        with open(snapshot, 'rb') as f:
+            data = io.BytesIO(f.read())
+
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     filename = f"vtuber_songs_backup_{timestamp}.db"
     return send_file(
-        db_path,
+        data,
         as_attachment=True,
         download_name=filename,
         mimetype='application/x-sqlite3'
@@ -586,7 +608,6 @@ def backup_export():
 @admin_bp.route('/backup/import', methods=['POST'])
 def backup_import():
     import os
-    import shutil
     import sqlite3
     from datetime import datetime
     from pathlib import Path
@@ -648,7 +669,7 @@ def backup_import():
             auto_bak = os.path.join(
                 backup_dir, f"pre_restore_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db"
             )
-            shutil.copy2(abs_db_path, auto_bak)
+            _sqlite_backup(abs_db_path, auto_bak)
 
         db.session.remove()
         db.engine.dispose()
