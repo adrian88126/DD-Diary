@@ -64,7 +64,7 @@ VTSong_Database/
 │   ├── blueprints/            # Flask 路由藍圖
 │   │   ├── main/routes.py     # 首頁大廳 (/) 與原唱歌手歌單 (/artists) 路由
 │   │   ├── share/routes.py    # 主播專頁路由
-│   │   ├── auth/routes.py     # 後台登入與登出
+│   │   ├── auth/routes.py     # 後台登入（失敗次數鎖定）與 POST 登出
 │   │   ├── admin/routes.py    # 後台管理面板路由 (含 /admin/clip_authors 與 /admin/clips)
 │   │   └── api/               # REST API 各類別 CRUD 路由
 │   │
@@ -96,7 +96,8 @@ VTSong_Database/
 │           ├── clip_authors.html # 剪輯師管理與爬取觸發
 │           ├── clips_pending.html # 待審核影片標題智慧預測與批次匯入
 │           ├── clips_playlist_import.html # 播放清單匯入頁面 (貼網址 → 抓取 → 預覽 → 匯入)
-│           └── clips.html     # 已匯入切片列表管理
+│           ├── clips.html     # 已匯入切片列表管理
+│           └── styleguide.html # UI 參考頁 (/admin/styleguide：Design Tokens 與共用元件展示，不打包)
 │
 └── docs/                      # GitHub Pages 靜態網站輸出目錄
 ```
@@ -147,7 +148,7 @@ VTSong_Database/
 
 1. **資料庫初始化**：首次執行前，請先執行 `python init_db.py` 建立 SQLite 資料庫。
 2. **啟動 Flask 服務**：執行 `python run.py`。
-3. **進入後台管理**：在瀏覽器中開啟 `http://127.0.0.1:5000/`，點選右上角 **Login** 登入（帳號／密碼讀取自 `.env` 之 `ADMIN_USERNAME` / `ADMIN_PASSWORD`，未設定時預設為 `admin` / `admin`；登入採用 `hmac.compare_digest` 比對，且全後台與寫入 API 皆已啟用 Flask-WTF `CSRFProtect` 防護，並透過 `admin/layout.html` 自動於表單與 `fetch` 請求注入 CSRF Token），即可進入後台管理面版：
+3. **進入後台管理**：在瀏覽器中開啟 `http://127.0.0.1:5000/`，點選右上角 **Login** 登入（帳號／密碼讀取自 `.env` 之 `ADMIN_USERNAME` / `ADMIN_PASSWORD`，未設定時後台登入一律拒絕，密碼過弱（少於 8 字元、常見密碼或與帳號相同）時啟動會於終端機警告；登入採用 `hmac.compare_digest` 比對，同一 IP 連續失敗 5 次鎖定 15 分鐘，登出僅接受帶 CSRF Token 的 `POST`，且全後台與寫入 API 皆已啟用 Flask-WTF `CSRFProtect` 防護，並透過 `admin/layout.html` 自動於表單與 `fetch` 請求注入 CSRF Token），即可進入後台管理面版：
    * 點選 **VTubers** 可新增主播資料（支援直接貼上 YouTube 頻道網址或 @Handle 自動抓取名稱、簡介、Channel ID、頭像與封面），並可一鍵點選「同步影片」爬取 YouTube 最新存檔。
    * 點選 **演唱紀錄** 可使用「智慧時間軸分割工具」貼上留言區文字（如 `03:40 歌曲名稱`），一鍵解析並寫入資料庫：
      * 內建 YouTube 影音即時試聽播放器，點擊各列試聽按鈕 `▶` 即可精確跳轉至該秒數試聽校驗。

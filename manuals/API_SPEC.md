@@ -5,7 +5,8 @@
 > **認證與 CSRF 安全規範**：
 > * 全後台 `/admin/*` 路由（受 `@admin_bp.before_request` `@login_required` 保護）以及所有寫入型、外部抓取代理 `/api/v1/*` 端點均要求登入驗證。
 > * 全站已啟用 Flask-WTF `CSRFProtect`；後台介面由 `admin/layout.html` 自動於表單與同源非 GET `fetch` 請求夾帶 `csrf_token` / `X-CSRFToken`。
-> * 登入介面 `/auth/login` 使用 `hmac.compare_digest` 比對環境變數帳密，並驗證 `next` 站內相對路徑防止 Open Redirect。
+> * 登入介面 `/auth/login` 使用 `hmac.compare_digest` 比對環境變數帳密（未設定則拒絕登入），並驗證 `next` 站內相對路徑防止 Open Redirect；同一 IP 連續失敗 5 次回傳 `429` 並鎖定 15 分鐘。
+> * 登出 `POST /auth/logout` 僅接受 `POST`（需 CSRF Token），`GET` 回傳 `405`。
 
 ---
 
@@ -72,6 +73,7 @@
 ## 3. 系統自檢、健康診斷與備份還原 (`/admin/diagnostics`, `/admin/backup/*`)
 
 * `GET /admin/diagnostics`：全方位系統健康評分儀表板，展示四大維度異常診斷報告。
+* `GET /admin/styleguide`：UI 參考頁，即時解析 `tokens.css` 展示全部 Design Tokens 與共用元件（僅本機後台，不打包至 `docs/`）。
 * `POST /admin/diagnostics/auto_link_duplicates`：一鍵合併所有同名重複歌曲，並自動轉移演唱紀錄與點歌關係。
 * `POST /admin/diagnostics/auto_link_duplicate_artists`：一鍵合併所有同名重複歌手，並自動更新歌曲外鍵。
 * `POST /admin/diagnostics/auto_merge_wikidata_artists`：一鍵合併共享相同 Wikidata QID 的跨語系同義歌手（如日／中／英譯名），並彙整多語名稱欄位與歌曲關聯（排除官方共用 QID，如 `Q909655`）。

@@ -46,6 +46,7 @@ with app.test_request_context(environ_base={'HTTP_COOKIE': f'lang={lang}'}):
    * **靜態資源精簡複製**：複製 `app/static/` 至 `docs/static/` 時透過 `_ignore_static` 自動排除 `*.bak`、後台匯入範本（`template.csv`、`template.json`）與純後台資源（`css/admin.css`、`js/admin.js`）。
 4. 網頁右上角的「語系切換」下拉選單，在靜態模式下（`is_static=True`）會直接指向這些靜態預渲染出的語系路徑，達到無後端雙語切換的效果。
 5. **統一樣式與主題載入順序**：所有頁面模板固定依序載入 `tokens.css` → `base.css` → 頁面專屬 CSS，確保動態 Flask 模式與 `file:///` 離線靜態模式下共享一致的色票、間距與亮／暗主題切換。
+6. **內容雜湊版本號 (Cache Busting)**：模板一律以 `{{ asset_url('css/base.css') }}` 引用靜態資源，自動附加依檔案內容計算的 `?v=<hash>`；檔案內容不變則網址不變，可放心長效快取。`tests/test_frontend_integrity.py` 會攔截直接使用 `url_for('static', ...)` 的模板。外部 CDN 資源（Font Awesome、tom-select）皆附 `integrity` (SRI) 雜湊。
 
 ---
 

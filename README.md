@@ -57,7 +57,7 @@ pip install -r requirements.txt
 python run.py
 ```
 訪問 **`http://127.0.0.1:5000/`**。
-* 點擊右上角「登入」（帳號／密碼讀取自 `.env` 中的 `ADMIN_USERNAME` / `ADMIN_PASSWORD`，未設定時預設為 `admin` / `admin`），進入後台進行主播管理、歌曲資料登錄、YouTube 影片同步與時間軸解析。
+* 點擊右上角「登入」（帳號／密碼讀取自 `.env` 中的 `ADMIN_USERNAME` / `ADMIN_PASSWORD`；首次使用請複製 `.env.example` 為 `.env` 並設定強密碼。未設定時後台登入一律拒絕，密碼過弱時啟動會顯示警告；同一 IP 連續失敗 5 次會鎖定 15 分鐘），進入後台進行主播管理、歌曲資料登錄、YouTube 影片同步與時間軸解析。
 
 ### 3. YouTube 影片與直播存檔同步 (CLI 指令)
 除了在後台介面點擊「同步影片」之外，您也可以透過終端機腳本進行背景批次同步：
