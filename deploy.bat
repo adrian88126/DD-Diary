@@ -68,7 +68,7 @@ echo.
 
 echo [4/5] 正在依白名單加入程式碼、靜態網頁與純文字 SQL 快照並提交...
 echo ------------------------------------------------------------
-git add -A -- app/ docs/ manuals/ tests/ database_dump.sql build_static.py db_sync.py init_db.py run.py run_tests.py sync_cli.py requirements.txt .gitignore .env.example README.md deploy.bat start.bat sync.bat test.bat
+git add -A -- app/ docs/ manuals/ tests/ database_dump.sql build_static.py db_sync.py init_db.py run.py run_tests.py sync_cli.py requirements.txt .gitignore .gitattributes .github/ .env.example README.md deploy.bat start.bat sync.bat test.bat
 if %ERRORLEVEL% neq 0 (
     echo.
     echo [!] 警告：Git 暫存檔案失敗！已中止提交。
