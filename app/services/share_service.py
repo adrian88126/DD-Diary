@@ -83,14 +83,22 @@ def get_vtuber_profile_payload(vtuber: VTuber) -> dict:
         .where(Activity.vtuber_id == vt_id)
         .order_by(Activity.event_date.desc())
     ).all()
+    # 時間軸依直播日期排序（最新場次在前），同一場內依秒數由前到後；
+    # 不可用 SingingRecord.id 排序，那只是資料建立的先後，補登舊歌回會插到最前面。
     vt_records = db.session.scalars(
         select(SingingRecord)
+        .outerjoin(Video, SingingRecord.video_id == Video.video_id)
         .where(SingingRecord.singers.any(id=vt_id))
         .options(
             joinedload(SingingRecord.video),
             joinedload(SingingRecord.song).selectinload(Song.artists),
         )
-        .order_by(SingingRecord.id.desc())
+        .order_by(
+            Video.published_at.desc().nulls_last(),
+            SingingRecord.video_id.desc(),
+            SingingRecord.timestamp_seconds.asc(),
+            SingingRecord.id.asc(),
+        )
     ).all()
     vt_clips = db.session.scalars(
         select(Clip)

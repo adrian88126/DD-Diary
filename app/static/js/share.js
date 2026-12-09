@@ -440,9 +440,9 @@ window.playSong = (videoId, timestamp = 0, title = '', singer = '', fromRadio = 
             container.innerHTML = `
                 <div style="background:#000; color:#fff; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding: 20px;">
                     <i class="fa-solid fa-triangle-exclamation" style="font-size:24px; color:#f87171; margin-bottom:10px;"></i>
-                    <div style="font-size:14px; margin-bottom:12px;">上傳者已停用此影片的嵌入功能</div>
+                    <div style="font-size:14px; margin-bottom:12px;">${escapeHtml(_('Embedding disabled by uploader'))}</div>
                     <a href="https://www.youtube.com/watch?v=${vid}&t=${ts}s" target="_blank" class="btn-outline btn-sm" style="color:var(--vtuber-active-theme); border-color:var(--vtuber-active-theme); font-weight:600; text-decoration:none;">
-                        <i class="fa-brands fa-youtube"></i> 在 YouTube 上完整觀看
+                        <i class="fa-brands fa-youtube"></i> ${escapeHtml(_('Watch full video on YouTube'))}
                     </a>
                 </div>
             `;
@@ -450,7 +450,7 @@ window.playSong = (videoId, timestamp = 0, title = '', singer = '', fromRadio = 
              container.innerHTML = `
                 <div style="background:#000; color:#fff; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
                     <i class="fa-solid fa-circle-exclamation" style="font-size:24px; color:#f87171; margin-bottom:10px;"></i>
-                    <div style="font-size:14px;">影片無法播放 (錯誤碼: ${event.data})</div>
+                    <div style="font-size:14px;">${escapeHtml(_f('Video unavailable (error code: {code})', { code: event.data }))}</div>
                 </div>
             `;
         }
@@ -501,7 +501,7 @@ window.toggleFloatingPlayerMinimize = () => {
         const isExpanded = wrapper.classList.toggle('mobile-video-expanded');
         wrapper.classList.remove('minimized');
         const lbl = document.querySelector('.mobile-video-toggle-label');
-        if (lbl) lbl.textContent = isExpanded ? '收合畫面' : '展開畫面';
+        if (lbl) lbl.textContent = isExpanded ? _('Collapse Video') : _('Expand Video');
     } else {
         wrapper.classList.toggle('minimized');
     }
@@ -569,7 +569,7 @@ function renderBio() {
             const safeArtistsJs = escapeJsInAttr(artists);
             const clickHandler = rec ? `onclick="playSong('${escapeJsInAttr(rec.video_id)}', ${rec.timestamp_seconds || 0}, '${safeTitleJs}', '${safeArtistsJs}')"` : '';
             return `
-                <li class="leaderboard-item ${rec ? 'clickable' : ''}" ${clickHandler} title="${rec ? '點擊直接播放此代表作' : ''}">
+                <li class="leaderboard-item ${rec ? 'clickable' : ''}" ${clickHandler} title="${rec ? escapeHtml(_('Click to play this signature song')) : ''}">
                     <div class="leaderboard-left">
                         <span class="rank-num">${numStr}</span>
                         <span class="leaderboard-title">${escapeHtml(title)}</span>
@@ -601,10 +601,10 @@ function renderBio() {
             const numStr = String(idx + 1).padStart(2, '0');
             const safeArtistJs = escapeJsInAttr(artistName);
             const catalogLink = aid
-                ? `<a href="${escapeHtml(buildArtistsCatalogUrl(aid))}" onclick="event.stopPropagation();" title="在全站原唱歌手歌單查看其他主播翻唱" style="margin-left:6px; color:var(--text-muted); text-decoration:none; font-size:11px;"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>`
+                ? `<a href="${escapeHtml(buildArtistsCatalogUrl(aid))}" onclick="event.stopPropagation();" title="${escapeHtml(_("See other VTubers' covers in the artist catalog"))}" style="margin-left:6px; color:var(--text-muted); text-decoration:none; font-size:11px;"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>`
                 : '';
             return `
-                <li class="leaderboard-item clickable" onclick="filterByArtistFromBio('${safeArtistJs}')" title="點擊查看該原唱歌手的所有翻唱歌曲">
+                <li class="leaderboard-item clickable" onclick="filterByArtistFromBio('${safeArtistJs}')" title="${escapeHtml(_('Show all covers of this artist'))}">
                     <div class="leaderboard-left">
                         <span class="rank-num">${numStr}</span>
                         <span class="leaderboard-title">${escapeHtml(artistName)}</span>
@@ -774,7 +774,7 @@ window.copySongTitle = (event, title) => {
     if (event) event.stopPropagation();
     copyTextWithFallback(title).then(() => {
         if (typeof showToast === 'function') {
-            showToast(`📋 已複製歌名：「${title}」！可直接貼至聊天室點歌`, 'success');
+            showToast(_f('toast_copied_title_request', { title: title }), 'success');
         }
     });
 };
@@ -782,7 +782,7 @@ window.copySongTitle = (event, title) => {
 window.shareCurrentSong = () => {
     if (!currentPlaying || !currentPlaying.videoId) {
         if (typeof showToast === 'function') {
-            showToast('請先點選任一首歌曲開始播放，再複製分享連結！', 'warning');
+            showToast(_('Play a song first, then copy its share link!'), 'warning');
         }
         return;
     }
@@ -792,12 +792,12 @@ window.shareCurrentSong = () => {
         url.searchParams.set('t', String(currentPlaying.timestamp || 0));
         copyTextWithFallback(url.toString()).then(() => {
             if (typeof showToast === 'function') {
-                showToast(`🔗 已複製「${currentPlaying.title || '當前歌曲'}」直達播放連結！`, 'success');
+                showToast(_f('toast_copied_song_link', { title: currentPlaying.title || _('Current song') }), 'success');
             }
         });
     } catch (e) {
         if (typeof showToast === 'function') {
-            showToast('複製連結失敗', 'error');
+            showToast(_('Failed to copy link'), 'error');
         }
     }
 };
@@ -815,7 +815,7 @@ function checkUrlAutoPlay() {
             matchedRec = records.find(r => r.video_id === playVid);
         }
 
-        let songTitle = '指定分享片段';
+        let songTitle = _('Shared clip');
         let singerName = vtuber.name_main || 'VTuber';
 
         if (matchedRec && matchedRec.song) {
@@ -879,7 +879,7 @@ function renderRepertoire() {
 
     const totalBadge = document.getElementById('repertoire-total-badge');
     if (totalBadge) {
-        totalBadge.textContent = `共 ${items.length} 首歌曲`;
+        totalBadge.textContent = _f('{n} songs total', { n: items.length });
     }
 
     grid.innerHTML = items.map((it, idx) => {
@@ -890,7 +890,7 @@ function renderRepertoire() {
         const artistsHtml = song.artists && song.artists.length > 0
             ? song.artists.map(a => {
                 if (a.id) {
-                    return `<a href="${escapeHtml(buildArtistsCatalogUrl(a.id))}" onclick="event.stopPropagation();" style="color:inherit; text-decoration:underline dotted; text-underline-offset:2px;" title="查看 ${escapeHtml(a.name_main)} 的全站歌單">${escapeHtml(a.name_main)}</a>`;
+                    return `<a href="${escapeHtml(buildArtistsCatalogUrl(a.id))}" onclick="event.stopPropagation();" style="color:inherit; text-decoration:underline dotted; text-underline-offset:2px;" title="${escapeHtml(_f("View {name}'s songs across all VTubers", { name: a.name_main }))}">${escapeHtml(a.name_main)}</a>`;
                 }
                 return escapeHtml(a.name_main);
             }).join(', ')
@@ -910,13 +910,13 @@ function renderRepertoire() {
                 <div class="track-info">
                     <div style="font-size:15px; font-weight:600; color:var(--text-bright); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span>${escapeHtml(song.title_main)}</span>
-                        <span class="chip" title="累計演唱次數 (最近演唱：${escapeHtml(it.latestDate || '未知')})"><i class="fa-solid fa-microphone-lines" style="font-size:10px; margin-right:3px; opacity:0.8;"></i>${it.count} 次</span>
+                        <span class="chip" title="${escapeHtml(_f('Times sung (last sung: {date})', { date: it.latestDate || _('Unknown') }))}"><i class="fa-solid fa-microphone-lines" style="font-size:10px; margin-right:3px; opacity:0.8;"></i>${escapeHtml(_f('{n} times', { n: it.count }))}</span>
                     </div>
-                    <div style="font-size:13px; color:var(--text-muted);">${artistsHtml}${it.latestDate ? ` · 最近演唱：${escapeHtml(it.latestDate)}` : ''}</div>
+                    <div style="font-size:13px; color:var(--text-muted);">${artistsHtml}${it.latestDate ? ` · ${escapeHtml(_f('Last sung: {date}', { date: it.latestDate }))}` : ''}</div>
                 </div>
                 <div class="track-actions">
-                    <button type="button" class="pill-btn pill-btn-xs" onclick="copySongTitle(event, '${safeTitleJs}')" title="複製歌名至剪貼簿 (方便去直播間點歌)">
-                        <i class="fa-regular fa-copy"></i> 複製歌名
+                    <button type="button" class="pill-btn pill-btn-xs" onclick="copySongTitle(event, '${safeTitleJs}')" title="${escapeHtml(_('Copy the song title (to request it in chat)'))}">
+                        <i class="fa-regular fa-copy"></i> ${escapeHtml(_('Copy Title'))}
                     </button>
                     <span class="chip">${escapeHtml(song.song_type || 'cover')}</span>
                 </div>
@@ -966,9 +966,9 @@ function renderHistory() {
     }
 
     list.innerHTML = recs.map((r, idx) => {
-        const songTitle = r.song ? r.song.title_main : 'Unknown Song';
-        const artists = r.song && r.song.artists && r.song.artists.length > 0 ? r.song.artists.map(a => a.name_main).join(', ') : 'Unknown Artist';
-        const videoTitle = r.video ? r.video.title : 'Unknown Video';
+        const songTitle = r.song ? r.song.title_main : _('Unknown');
+        const artists = r.song && r.song.artists && r.song.artists.length > 0 ? r.song.artists.map(a => a.name_main).join(', ') : _('Unknown');
+        const videoTitle = r.video ? r.video.title : _('Unknown');
         const dateStr = r.video && r.video.published_at ? r.video.published_at.split('T')[0] : '';
         
         return `
@@ -992,7 +992,7 @@ function renderHistory() {
                 </div>
             </div>
         `;
-    }).join('') || '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-clock-rotate-left fa-3x" style="margin-bottom:16px; opacity:0.5;"></i><br>還沒有任何歷史歌回紀錄呢！</div>';
+    }).join('') || '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-clock-rotate-left fa-3x" style="margin-bottom:16px; opacity:0.5;"></i><br>' + escapeHtml(_('No singing history yet!')) + '</div>';
 }
 
 // UI Helpers (Lightbox, Export)
@@ -1028,9 +1028,9 @@ window.exportToExcel = () => {
     const recs = (typeof records !== 'undefined' && records) ? records : (window.recordsData || []);
     if (!recs || recs.length === 0) {
         if (typeof showToast === 'function') {
-            showToast('目前沒有可匯出的歌單紀錄！', 'warning');
+            showToast(_('No song records to export!'), 'warning');
         } else {
-            alert('目前沒有可匯出的歌單紀錄！');
+            alert(_('No song records to export!'));
         }
         return;
     }
@@ -1049,9 +1049,9 @@ window.exportToExcel = () => {
 
     if (exportList.length === 0) {
         if (typeof showToast === 'function') {
-            showToast('目前搜尋條件下沒有符合可匯出的紀錄！', 'warning');
+            showToast(_('No records match the current search!'), 'warning');
         } else {
-            alert('目前搜尋條件下沒有符合可匯出的紀錄！');
+            alert(_('No records match the current search!'));
         }
         return;
     }
@@ -1072,7 +1072,7 @@ window.exportToExcel = () => {
         return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     };
 
-    const headers = ['歌名', '原唱歌手', '歌曲類型', '備註', '演唱日期', '歌回直播標題', '時間軸', 'YouTube播放連結'];
+    const headers = ['Song Title', 'Original Artist', 'Song Type', 'Note', 'Date Sung', 'Stream Title', 'Timestamp', 'YouTube Link'].map(k => _(k));
     const rows = [headers.map(escapeCsv).join(',')];
 
     exportList.forEach(r => {
@@ -1081,8 +1081,8 @@ window.exportToExcel = () => {
             ? r.song.artists.map(a => a.name_main).join(', ')
             : '';
         let songType = r.song ? (r.song.song_type || 'cover') : '';
-        if (songType === 'original') songType = '原創曲';
-        else if (songType === 'cover') songType = '翻唱曲';
+        if (songType === 'original') songType = _('Original Song');
+        else if (songType === 'cover') songType = _('Cover Song');
         
         const note = r.note || '';
         const dateStr = (r.video && r.video.published_at) ? r.video.published_at.split('T')[0] : '';
@@ -1110,7 +1110,7 @@ window.exportToExcel = () => {
     const vtuberName = (typeof vtuber !== 'undefined' && vtuber.name_main) ? vtuber.name_main : 'VTuber';
     const today = new Date().toISOString().split('T')[0];
     a.href = url;
-    a.download = `${vtuberName}_歌單與歌回紀錄_${today}.csv`;
+    a.download = `${vtuberName}_${_('csv_filename_part')}_${today}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1118,8 +1118,8 @@ window.exportToExcel = () => {
 
     if (typeof showToast === 'function') {
         const msg = q
-            ? `已匯出符合「${q}」的 ${exportList.length} 筆歌單紀錄！`
-            : `已成功匯出全部 ${exportList.length} 筆歌單紀錄！`;
+            ? _f('Exported {n} records matching "{q}"!', { n: exportList.length, q: q })
+            : _f('Exported all {n} records!', { n: exportList.length });
         showToast(msg, 'success');
     }
 };

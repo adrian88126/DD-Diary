@@ -112,29 +112,29 @@
                         </button>
                     </div>
                     <div class="player-controls-bar">
-                        <button id="player-prev-btn" class="player-ctrl-btn" onclick="playPrevSong()" title="上一首">
+                        <button id="player-prev-btn" class="player-ctrl-btn" onclick="playPrevSong()" title="{{ _('Previous Song') }}">
                             <i class="fa-solid fa-backward-step"></i>
                         </button>
-                        <button id="player-play-btn" class="player-ctrl-btn player-ctrl-main" onclick="togglePlayPause()" title="播放 / 暫停">
+                        <button id="player-play-btn" class="player-ctrl-btn player-ctrl-main" onclick="togglePlayPause()" title="{{ _('Play / Pause') }}">
                             <i class="fa-solid fa-play" id="player-play-icon"></i>
                         </button>
-                        <button id="player-next-btn" class="player-ctrl-btn" onclick="playNextSong()" title="下一首">
+                        <button id="player-next-btn" class="player-ctrl-btn" onclick="playNextSong()" title="{{ _('Next Song') }}">
                             <i class="fa-solid fa-forward-step"></i>
                         </button>
-                        <button id="player-shuffle-btn" class="player-ctrl-btn toggle-ctrl" onclick="toggleShuffle()" title="隨機播放 (Shuffle)">
+                        <button id="player-shuffle-btn" class="player-ctrl-btn toggle-ctrl" onclick="toggleShuffle()" title="{{ _('Shuffle (random order)') }}">
                             <i class="fa-solid fa-shuffle"></i>
                         </button>
-                        <button id="player-autoplay-btn" class="player-ctrl-btn toggle-ctrl active" onclick="toggleAutoplay()" title="連續播放 (Autoplay)">
+                        <button id="player-autoplay-btn" class="player-ctrl-btn toggle-ctrl active" onclick="toggleAutoplay()" title="{{ _('Autoplay next song') }}">
                             <i class="fa-solid fa-repeat"></i>
                         </button>
-                        <button id="player-share-btn" class="player-ctrl-btn" onclick="shareCurrentSong()" title="複製當前歌曲直達播放連結">
+                        <button id="player-share-btn" class="player-ctrl-btn" onclick="shareCurrentSong()" title="{{ _('Copy direct link to the current song') }}">
                             <i class="fa-solid fa-share-nodes"></i>
                         </button>
                     </div>
                 </div>
             </div>
             
-            <button class="sidebar-collapse-btn desktop-only" onclick="toggleDesktopSidebar()" title="收合/展開側邊欄">
+            <button class="sidebar-collapse-btn desktop-only" onclick="toggleDesktopSidebar()" title="{{ _('Collapse / expand sidebar') }}">
                 <i class="fa-solid fa-chevron-left"></i>
             </button>
         </aside>
@@ -144,11 +144,11 @@
             <div class="hero-gradient"></div>
             
             <nav class="mobile-navbar">
-                <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="開啟選單"><i class="fa-solid fa-bars"></i></button>
+                <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="{{ _('Open menu') }}"><i class="fa-solid fa-bars"></i></button>
                 <div class="mobile-nav-brand">
                     <span class="mobile-nav-title">{{ vtuber.name_main }}</span>
                 </div>
-                <a href="{{ url_for('main.lobby') }}" class="mobile-home-btn" title="返回大廳">
+                <a href="{{ url_for('main.lobby') }}" class="mobile-home-btn" title="{{ _('Back to Lobby') }}">
                     <i class="fa-solid fa-house"></i>
                 </a>
             </nav>
@@ -279,12 +279,12 @@
                         <div class="clips-filter-header" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                             <div class="tag-bar" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                                 <button class="btn btn-sm btn-outline active profile-tag-btn" onclick="filterProfileClips('all', this)">{{ _('All Tags') }}</button>
-                                <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('歌唱', this)">🎵 歌唱</button>
-                                <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('連動', this)">🤝 連動</button>
-                                <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('雜談', this)">💬 雜談</button>
-                                <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('遊戲', this)">🎮 遊戲</button>
+                                <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('歌唱', this)">{{ _('Clip tag: Singing') }}</button>
+                                <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('連動', this)">{{ _('Clip tag: Collab') }}</button>
+                                <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('雜談', this)">{{ _('Clip tag: Chat') }}</button>
+                                <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('遊戲', this)">{{ _('Clip tag: Gaming') }}</button>
                                 <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('ASMR', this)">🎧 ASMR</button>
-                                <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('迷因', this)">🤪 迷因</button>
+                                <button class="btn btn-sm btn-outline profile-tag-btn" onclick="filterProfileClips('迷因', this)">{{ _('Clip tag: Meme') }}</button>
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <label style="font-size: 13px; color: var(--text-muted); white-space: nowrap;"><i class="fa-solid fa-user-gear"></i> {{ _('Clipper:') }}</label>
@@ -328,7 +328,7 @@
             </div>
             
             <footer class="app-footer">
-                <p>本網頁為【粉絲自主建立】之非官方個人歌唱存檔展示網頁，僅供同好交流與宣傳推廣</p>
+                <p>{{ _('fan_site_disclaimer') }}</p>
                 <p class="ai-credit"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Co-Developed with Google Gemini AI (Antigravity)</p>
             </footer>
         </main>
