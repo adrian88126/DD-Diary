@@ -46,7 +46,8 @@ with app.test_request_context(environ_base={'HTTP_COOKIE': f'lang={lang}'}):
    * **靜態資源精簡複製**：複製 `app/static/` 至 `docs/static/` 時透過 `_ignore_static` 自動排除 `*.bak`、後台匯入範本（`template.csv`、`template.json`）與純後台資源（`css/admin.css`、`js/admin.js`）。
 4. 網頁右上角的「語系切換」下拉選單，在靜態模式下（`is_static=True`）會直接指向這些靜態預渲染出的語系路徑，達到無後端雙語切換的效果。
 5. **統一樣式與主題載入順序**：所有頁面模板固定依序載入 `tokens.css` → `base.css` → 頁面專屬 CSS，確保動態 Flask 模式與 `file:///` 離線靜態模式下共享一致的色票、間距與亮／暗主題切換。
-6. **內容雜湊版本號 (Cache Busting)**：模板一律以 `{{ asset_url('css/base.css') }}` 引用靜態資源，自動附加依檔案內容計算的 `?v=<hash>`；檔案內容不變則網址不變，可放心長效快取。`tests/test_frontend_integrity.py` 會攔截直接使用 `url_for('static', ...)` 的模板。外部 CDN 資源（Font Awesome、tom-select）皆附 `integrity` (SRI) 雜湊。
+6. **資料檔去重**：主播資料檔的演唱紀錄只保留 `song_id` / `video_id`，歌曲與影片另存於 `record_songs` / `record_videos` 對照表；歌手歌單的影片標題與日期另存於 `videos` 對照表。瀏覽器載入時（`share/profile.html` 與 `artists.js`）再組回原本結構，其餘前端程式不需改動，資料檔約縮小 40%。
+7. **內容雜湊版本號 (Cache Busting)**：模板一律以 `{{ asset_url('css/base.css') }}` 引用靜態資源，自動附加依檔案內容計算的 `?v=<hash>`；檔案內容不變則網址不變，可放心長效快取。`tests/test_frontend_integrity.py` 會攔截直接使用 `url_for('static', ...)` 的模板。外部 CDN 資源（Font Awesome、tom-select）皆附 `integrity` (SRI) 雜湊。
 
 ---
 
@@ -95,6 +96,7 @@ with app.test_request_context(environ_base={'HTTP_COOKIE': f'lang={lang}'}):
 ## 5. 雙擊發布流水線 (`deploy.bat`)
 
 1. **`python db_sync.py dump`**：將本機 `vtuber_songs.db` 匯出為純文字 UTF-8 快照 `database_dump.sql`（取代直接提交二進位 `.db`）。
-2. **`python run_tests.py`**：依序執行資料庫與 `db_sync` 還原驗證、API/CRUD 沙盒、前端 DOM/批次檔格式檢查，以及 `build_static.py` 靜態雙語打包（`docs/`）；任一環節失敗即中止發布。
-3. **白名單 `git add` & `git commit`**：明確只將 `app/`、`docs/`、`manuals/`、`tests/`、`database_dump.sql` 與核心根目錄腳本加入暫存區，避免誤將二進位資料庫或本機 `reports/` 推上 GitHub。
-4. **`git push`（含 3 次瞬斷重試）**：完成推送，更新 GitHub Pages 線上網站。
+2. **`python run_tests.py`**：依序執行資料庫與 `db_sync` 還原驗證、API/CRUD 沙盒、前端 DOM/批次檔格式檢查，以及打包到暫存資料夾的產物驗證（`build_static.py --out <暫存>`）；所有測試都用 `tests/fixture_db.py` 準備的暫存資料庫副本（本機無 `vtuber_songs.db` 時改從 `database_dump.sql` 還原），不會改動正式資料庫或 `docs/`。任一環節失敗即中止發布。
+3. **`python build_static.py`**：測試通過後才真正輸出 `docs/`。
+4. **白名單 `git add` & `git commit`**：明確只將 `app/`、`docs/`、`manuals/`、`tests/`、`database_dump.sql` 與核心根目錄腳本加入暫存區，避免誤將二進位資料庫或本機 `reports/` 推上 GitHub。
+5. **`git push`（含 3 次瞬斷重試）**：完成推送，更新 GitHub Pages 線上網站。

@@ -24,7 +24,7 @@ VTSong_Database/
 ├── run.py                     # Flask 應用程式進入點 (監聽 5000 端口)
 ├── build_static.py            # 靜態網站中英雙語打包腳本
 ├── db_sync.py                 # SQLite <-> database_dump.sql 純文字版控匯出/還原工具
-├── init_db.py                 # 資料庫初始化與 Schema 建立腳本
+├── init_db.py                 # 資料庫初始化（依 ORM 模型建表）與種子資料腳本
 ├── sync_cli.py                # YouTube 影片同步 CLI 工具
 ├── run_tests.py               # 系統測試套件入口
 ├── requirements.txt           # Python 依賴套件
@@ -65,7 +65,8 @@ VTSong_Database/
 │   │   ├── main/routes.py     # 首頁大廳 (/) 與原唱歌手歌單 (/artists) 路由
 │   │   ├── share/routes.py    # 主播專頁路由
 │   │   ├── auth/routes.py     # 後台登入（失敗次數鎖定）與 POST 登出
-│   │   ├── admin/routes.py    # 後台管理面板路由 (含 /admin/clip_authors 與 /admin/clips)
+│   │   ├── admin/             # 後台管理面板路由，依資源拆分：vtubers / songs / artists / videos / records /
+│   │   │                      #   activities / diagnostics / backup / bulk / clip_authors / clips / playlist_import
 │   │   └── api/               # REST API 各類別 CRUD 路由
 │   │
 │   ├── static/                # 前端靜態資源
@@ -165,12 +166,12 @@ VTSong_Database/
 4. **YouTube 影片背景同步（智慧增量省流模式）**：除了後台介面同步，亦可透過 CLI 腳本批次爬取（預設啟用本地 SQLite 已存檔快取比對，遇到已收錄影片自動停止往舊頁翻頁，且不重複下載舊片觀看頁校對日期，大幅節省流量）：
    * 智慧增量同步最新影片：`python sync_cli.py`（或搭配 `--limit 5`）
    * 強制完整重掃所有歷史影片與重新校對日期：`python sync_cli.py --full`
-   * 預設已自動排除畢業主播「星璃」（無需手動加參數）；若要額外排除其他主播：`python sync_cli.py --limit 5 --exclude 霓羊`（若需強制包含全體可加 `--include-all`）
+   * 後台主播表單的「同步狀態」設為「停止更新」的主播（如已畢業的星璃）會自動略過；臨時排除其他主播：`python sync_cli.py --limit 5 --exclude 霓羊`（連同停止更新的主播一起同步可加 `--include-all`）
    * 指定特定主播同步：`python sync_cli.py --vtuber <ID> --limit 10`
 5. **終端機系統自檢與測試**：執行 `python run_tests.py --diagnose` 可在終端機直接印出全系統資料庫健康分析報告；執行 `python run_tests.py` 可跑完整自動化測試套件。
 6. **一鍵靜態打包**：資料庫有更新後，在本機終端機中執行 `python build_static.py`。生成出的雙語靜態網頁成品將會儲存於專案根目錄的 `docs/` 下，直接推送至 GitHub 即可利用 GitHub Pages 進行公開託管。
 7. **Windows 桌面雙擊工作流腳本 (`sync.bat` / `start.bat` / `test.bat` / `deploy.bat`)**：
-   * `sync.bat`：雙擊自動抓取各活躍主播最新 5 部 YouTube 影片（預設自動排除已畢業主播星璃）。
+   * `sync.bat`：雙擊自動抓取各活躍主播最新 5 部 YouTube 影片（略過標記為停止更新的主播）。
    * `start.bat`：雙擊自動啟動本地 Flask 伺服器並開啟瀏覽器進入「歌回管理（最新排序）」頁面。
    * `test.bat`：雙擊執行全系統 4 大模組自動化功能自檢。
    * `deploy.bat`：雙擊依序匯出純文字 `database_dump.sql` 快照、執行全系統測試與雙語靜態打包（未通過自動攔截），通過後以白名單 `git add` 提交並推送至 GitHub（內建 3 次自動重試機制）。

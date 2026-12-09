@@ -28,6 +28,7 @@
 | `banner_url` | VARCHAR | 個人背景橫幅圖片網址 | 可為空 |
 | `description` | TEXT | 個人介紹 / 簡介 | 可為空 |
 | `schedule_image_url` | VARCHAR | 本週行程週表圖片網址 | 可為空 |
+| `is_active` | BOOLEAN | 同步狀態：`1` 活躍、`0` 停止更新（已畢業／暫停，同步時略過） | 預設 `1` |
 | `social_links` | TEXT | JSON 陣列格式儲存的社群連結 | 舊版相容欄位，內部轉檔後同步至 `vtuber_links` |
 
 ---
@@ -69,7 +70,7 @@
 | `vtuber_id` | INTEGER | 關聯的主播 ID | 外鍵，指向 `vtubers.id` |
 | `title` | VARCHAR | 影片標題 | 不可為空 |
 | `published_at` | DATETIME | 影片發佈 / 直播上線時間 | 不可為空 |
-| `video_type` | VARCHAR | 影片類型 (`stream_singing` 歌枠, `stream_other` 直播雜談, `cover_mv` 翻唱MV, `original_mv` 原創MV, `short` 短片) | 預設 `stream_singing` |
+| `video_type` | VARCHAR | 影片類型 (`stream_singing` 歌枠, `stream_other` 直播雜談, `cover_mv` 翻唱MV, `original_mv` 原創MV, `short` 短片, `clip` 切片, `schedule` 週表待機框, `announcement` 公告待機框（遠期日期且無週表關鍵字，前台不顯示）) | 預設 `stream_singing` |
 | `thumbnail_url` | VARCHAR | 影片縮圖網址 | 可為空 |
 
 ---
@@ -156,7 +157,7 @@
 ---
 
 ## 4. 索引與效能最佳化
-除了主鍵、外鍵與唯一約束自動建立的索引外，[`../init_db.py`](../init_db.py) 與正式環境資料庫額外維護以下查詢索引：
+除了主鍵、外鍵與唯一約束自動建立的索引外，ORM 模型（`app/models/*.py` 的 `__table_args__`）另外宣告以下查詢索引：
 * `idx_artists_name_en` (`artists.name_en`)：加速英文原唱歌手名稱查詢與 `/artists` 歌單排序。
 * `idx_artists_wikidata_id` (`artists.wikidata_id`)：加速 Wikidata QID 跨語系同義歌手偵測與合併掃描。
 
@@ -164,9 +165,9 @@
 
 ## 5. 資料庫初始化、資料遷移與純文字 Git 版控
 * **初始化腳本**：[`../init_db.py`](../init_db.py)。
-  * **功能**：檢測 `vtuber_songs.db` 是否存在，若不存在則依據 ORM 定義自動建立所有資料表、聯合主鍵、外鍵約束與索引。
+  * **功能**：依 ORM 模型建立所有資料表、聯合主鍵、外鍵約束與索引（資料表結構只在 `app/models/` 定義一次，不再另外維護 SQL）。
   * **內建種子資料**：預置了範例主播的基礎資料與大事記，方便開發環境快速呈現。
-* **資料庫升級**：專案目前主要透過 SQLite 升級腳本與 [`../init_db.py`](../init_db.py) 同步演進 Schema（亦可搭配 Flask-Migrate 擴充）。
+* **資料庫升級**：[`../app/schema.py`](../app/schema.py) 以 `PRAGMA user_version` 記錄版本，應用程式啟動時自動執行尚未套用的升級步驟。新增欄位時在 `MIGRATIONS` 末尾追加一個可重複執行的步驟（先檢查欄位是否存在再 `ALTER TABLE`），因為從 `database_dump.sql` 還原的資料庫不保留版本號，步驟可能會再跑一次。
 * **純文字 Git 同步機制（`db_sync.py` ↔ `database_dump.sql`）**：
   * 為避免二進位 `vtuber_songs.db` 造成 `.git` 歷史線性膨脹與無法 diff，`vtuber_songs.db`、`*.db` 與 `reports/` 已列入 `.gitignore`，改由 [`../db_sync.py`](../db_sync.py) 維護純文字 UTF-8 SQL 快照 [`../database_dump.sql`](../database_dump.sql)。
   * `python db_sync.py dump`：以唯讀模式連線 `vtuber_songs.db` 驗證 `PRAGMA integrity_check`，並原子性寫出完整 Schema、索引與資料至 `database_dump.sql`（`deploy.bat` 每次發布自動執行）。
