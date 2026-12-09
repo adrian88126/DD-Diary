@@ -1,8 +1,12 @@
 /* app/static/css/base.css
- * All design tokens & light/dark theme variables are centralized in tokens.css.
+ * 全站共用：Reset、版面、與所有頁面共用的元件 (按鈕、膠囊、標籤、表單、搜尋框、表格、
+ * 面板、Modal、燈箱、Toast、Navbar、Drawer)。
+ * 所有顏色 / 間距 / 圓角 / 字級 / 陰影都引用 tokens.css；元件實際樣子見後台 /admin/styleguide。
  */
 
-/* Reset & Normalize */
+/* =====================================================================
+ * Reset & Base
+ * ===================================================================== */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -37,7 +41,9 @@ a:hover {
   color: var(--primary-hover);
 }
 
-/* Layout */
+/* =====================================================================
+ * Layout
+ * ===================================================================== */
 .container {
   width: 100%;
   max-width: 1200px;
@@ -51,6 +57,12 @@ a:hover {
   gap: var(--spacing-lg);
 }
 
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-md);
+}
+
 /* Breakpoints */
 @media (min-width: 600px) { /* sm */
   :root { --grid-columns: 2; }
@@ -60,18 +72,17 @@ a:hover {
 }
 @media (min-width: 1200px) { /* lg */
   :root { --grid-columns: 4; }
-  body { font-size: 16px; }
+  body { font-size: var(--font-size-base); }
 }
 @media (max-width: 599px) { /* xs */
-  body { font-size: 15px; }
+  body { font-size: var(--font-size-lg); }
 }
 
-/* Components */
-
-/* Cards */
+/* =====================================================================
+ * Surfaces：Card / Panel
+ * ===================================================================== */
 .card {
   background: var(--card-bg);
-  /* backdrop-filter: blur(10px); */
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: var(--spacing-lg);
@@ -84,12 +95,22 @@ a:hover {
   box-shadow: var(--shadow-lg), var(--shadow-glow);
 }
 
-/* Buttons */
+/* 靜態面板：與 .card 同樣的表面，但沒有 hover 浮起 */
+.panel {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: var(--spacing-md-plus);
+}
+
+/* =====================================================================
+ * Buttons
+ * ===================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.5rem 1.25rem;
+  padding: var(--spacing-sm) 1.25rem;
   font-family: var(--font-heading);
   font-weight: 500;
   border-radius: var(--radius);
@@ -102,12 +123,12 @@ a:hover {
 
 .btn-primary {
   background: var(--primary);
-  color: white;
+  color: var(--text-on-dark);
 }
 .btn-primary:hover {
   filter: brightness(1.1);
   box-shadow: var(--shadow-glow);
-  color: white;
+  color: var(--text-on-dark);
 }
 
 .btn-outline {
@@ -117,7 +138,7 @@ a:hover {
 }
 .btn-outline:hover {
   background: var(--primary);
-  color: white;
+  color: var(--text-on-dark);
 }
 
 .btn-secondary {
@@ -126,57 +147,188 @@ a:hover {
   border: 1px solid var(--card-border);
 }
 .btn-secondary:hover {
-  background: rgba(138, 90, 219, 0.15);
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
   color: var(--primary);
   border-color: var(--primary);
 }
 
-.btn-info {
-  background: var(--info);
-  color: white;
+.btn-info,
+.btn-danger {
+  color: var(--text-on-dark);
 }
-.btn-info:hover {
-  filter: brightness(1.1);
-  color: white;
-}
-
-.btn-success {
-  background: var(--success);
-  color: white;
-}
-.btn-success:hover {
-  filter: brightness(1.1);
-  color: white;
-}
+.btn-info { background: var(--info); }
+.btn-danger { background: var(--danger); }
 
 .btn-warning {
   background: var(--warning);
-  color: #000;
-}
-.btn-warning:hover {
-  filter: brightness(1.1);
-  color: #000;
+  color: var(--surface-black);
 }
 
-.btn-danger {
-  background: var(--danger);
-  color: white;
+.btn-info:hover,
+.btn-warning:hover {
+  filter: brightness(1.1);
 }
 .btn-danger:hover {
-  background: #c82333;
+  filter: brightness(0.9);
 }
 
 .btn-sm {
   min-height: 36px;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.875rem;
+  padding: var(--spacing-xs) var(--spacing-sm-plus);
+  font-size: var(--font-size-md);
 }
 
 .btn:active {
   transform: scale(0.98);
 }
 
-/* Forms */
+/* ---------- 膠囊按鈕 (Pill Button) ----------
+ * 前台工具列 / 分頁篩選 / 小動作按鈕共用。
+ * 強調色由 --pill-accent 決定 (tokens.css 預設紫色；可在祖先元素或 inline style 覆寫，
+ * 主播頁設為主播主題色)。
+ *   .pill-btn            一般尺寸 (工具列)
+ *   .pill-btn-sm         篩選分頁
+ *   .pill-btn-xs         清單內的小動作
+ *   .pill-btn-accent     強調色描邊，hover 時填滿
+ *   .active              選取狀態：填滿強調色
+ */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--text-color);
+  background: var(--overlay-2);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.pill-btn:hover {
+  background: var(--overlay-3);
+  border-color: var(--pill-accent);
+  color: var(--text-bright);
+}
+
+.pill-btn.active {
+  background: var(--pill-accent);
+  border-color: var(--pill-accent);
+  color: var(--text-on-accent);
+}
+
+.pill-btn-sm {
+  gap: var(--spacing-xs-plus);
+  padding: var(--spacing-xs-plus) var(--spacing-sm-plus);
+}
+
+.pill-btn-xs {
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) 10px;
+  font-size: var(--font-size-xs);
+}
+
+.pill-btn-accent {
+  color: var(--pill-accent);
+  background: color-mix(in srgb, var(--pill-accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--pill-accent) 40%, transparent);
+}
+
+.pill-btn-accent:hover {
+  background: var(--pill-accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--pill-accent) 40%, transparent);
+  transform: translateY(-1px);
+}
+
+/* =====================================================================
+ * Chips & Badges
+ * ===================================================================== */
+/* 小標籤：計數、歌曲類型、QID 等 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  font-size: var(--font-size-2xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: var(--overlay-2);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-pill);
+}
+
+.chip-blue {
+  color: var(--neon-blue);
+  background: color-mix(in srgb, var(--neon-blue) 12%, transparent);
+  border-color: color-mix(in srgb, var(--neon-blue) 35%, transparent);
+}
+
+.chip-purple {
+  color: var(--neon-purple);
+  background: color-mix(in srgb, var(--neon-purple) 12%, transparent);
+  border-color: color-mix(in srgb, var(--neon-purple) 35%, transparent);
+}
+
+/* 統計膠囊 (大廳 / 歌手頁頂部數據列) */
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) 18px;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-bright);
+  background: var(--tab-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(8px);
+  transition: background-color 0.3s, border-color 0.25s, transform 0.25s;
+}
+
+.stat-pill-link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.stat-pill-link:hover {
+  border-color: var(--neon-purple);
+  background: color-mix(in srgb, var(--neon-purple) 14%, transparent);
+  transform: translateY(-2px);
+  color: var(--text-bright);
+}
+
+/* 實心徽章 (後台狀態) */
+.badge {
+  display: inline-block;
+  padding: 0.25em 0.6em;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: var(--radius-pill);
+  color: var(--text-on-dark);
+}
+.badge-primary { background-color: var(--primary); }
+.badge-success { background-color: var(--success); }
+.badge-danger { background-color: var(--danger); }
+.badge-info { background-color: var(--info); }
+.badge-outline { background-color: transparent; border: 1px solid var(--primary); color: var(--primary); }
+
+/* =====================================================================
+ * Forms
+ * ===================================================================== */
 .form-group {
   margin-bottom: var(--spacing-md);
 }
@@ -189,7 +341,7 @@ a:hover {
 
 .form-input {
   width: 100%;
-  padding: 0.75rem 1rem;
+  padding: var(--spacing-sm-plus) var(--spacing-md);
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
   background: var(--card-bg);
@@ -202,10 +354,74 @@ a:hover {
 .form-input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 20%, transparent);
 }
 
-/* Tables */
+/* ---------- 前台搜尋框 (左側放大鏡 + 右側清除鈕) ----------
+ * <div class="search-box">
+ *   <i class="fa-solid fa-magnifying-glass search-icon"></i>
+ *   <input type="text">
+ *   <button class="search-clear">…</button>   (由 JS 控制 display)
+ * </div>
+ * 強調色由 --search-accent 決定 (同上)。
+ */
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 260px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 10px 38px 10px 40px;
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  color: var(--text-bright);
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  outline: none;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.search-box input:focus {
+  border-color: var(--search-accent);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--search-accent) 25%, transparent);
+}
+
+.search-box .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: var(--font-size-md);
+  pointer-events: none;
+}
+
+.search-box .search-clear {
+  position: absolute;
+  right: var(--spacing-sm-plus);
+  top: 50%;
+  transform: translateY(-50%);
+  display: none;
+  padding: var(--spacing-xs);
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.search-box .search-clear:hover {
+  color: var(--text-bright);
+}
+
+/* =====================================================================
+ * Tables
+ * ===================================================================== */
 .table-responsive {
   overflow-x: auto;
 }
@@ -213,28 +429,38 @@ a:hover {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--card-bg);
-  border-radius: var(--radius);
-  overflow: hidden;
+  font-size: var(--font-size-lg);
+  text-align: left;
 }
 
-.data-table th, .data-table td {
-  padding: 1rem;
-  text-align: left;
+.data-table th,
+.data-table td {
+  padding: var(--spacing-sm-plus) var(--spacing-md);
   border-bottom: 1px solid var(--card-border);
 }
 
 .data-table th {
-  background: rgba(0,0,0,0.05);
-  font-family: var(--font-heading);
+  background: var(--overlay-1);
   font-weight: 600;
+  color: var(--text-color);
+  user-select: none;
+}
+
+.data-table tbody tr {
+  transition: background 0.2s;
 }
 
 .data-table tbody tr:hover {
-  background: rgba(0,0,0,0.02);
+  background: var(--overlay-2);
 }
 
-/* Tabs */
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* =====================================================================
+ * Tabs
+ * ===================================================================== */
 .tabs {
   display: flex;
   overflow-x: auto;
@@ -244,7 +470,7 @@ a:hover {
 }
 
 .tab-item {
-  padding: 1rem 1.5rem;
+  padding: var(--spacing-md) var(--spacing-lg);
   cursor: pointer;
   white-space: nowrap;
   font-weight: 500;
@@ -259,19 +485,21 @@ a:hover {
 
 .tab-item.active {
   border-bottom-color: var(--primary);
-  background: rgba(138, 90, 219, 0.05);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
 }
 
-/* Modal */
+/* =====================================================================
+ * Modal
+ * ===================================================================== */
 .modal-overlay {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.5);
+  inset: 0;
+  background: var(--overlay-scrim);
   backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: var(--z-modal);
   opacity: 0;
   visibility: hidden;
   transition: var(--transition);
@@ -297,12 +525,75 @@ a:hover {
   transform: translateY(0);
 }
 
-/* Toast */
+/* =====================================================================
+ * Lightbox (大廳週表藝廊、主播頁圖片燈箱共用骨架)
+ * 底色固定為深色，文字用 --text-on-dark，不隨主題變色。
+ * ===================================================================== */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lightbox);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-md-plus);
+  background: var(--lightbox-bg);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.lightbox-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-content {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lightbox-close-btn {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  z-index: 10;
+  background: none;
+  border: none;
+  color: var(--text-on-dark);
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+  text-shadow: var(--text-shadow-on-dark);
+  transition: color 0.2s;
+}
+
+.lightbox-close-btn:hover {
+  color: var(--danger-color);
+}
+
+.lightbox-caption {
+  margin-top: 14px;
+  color: var(--text-on-dark);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  text-align: center;
+  text-shadow: var(--text-shadow-on-dark);
+}
+
+/* =====================================================================
+ * Toast
+ * ===================================================================== */
 #toast-container {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 1050;
+  bottom: var(--spacing-md-plus);
+  right: var(--spacing-md-plus);
+  z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -310,9 +601,8 @@ a:hover {
 
 .toast {
   background: var(--card-bg);
-  /* backdrop-filter: blur(10px); */
   border-left: 4px solid var(--primary);
-  padding: 1rem;
+  padding: var(--spacing-md);
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
   color: var(--text-color);
@@ -330,15 +620,16 @@ a:hover {
   animation: fadeOut 0.3s ease forwards;
 }
 
-/* Navbar */
+/* =====================================================================
+ * Navbar
+ * ===================================================================== */
 .navbar {
   position: sticky;
   top: 0;
   background: var(--card-bg);
-  /* backdrop-filter: blur(10px); */
   border-bottom: 1px solid var(--card-border);
-  z-index: 100;
-  padding: 1rem 0;
+  z-index: var(--z-nav);
+  padding: var(--spacing-md) 0;
 }
 
 .navbar .container {
@@ -349,7 +640,7 @@ a:hover {
 
 .navbar-brand {
   font-family: var(--font-heading);
-  font-size: 1.5rem;
+  font-size: var(--font-size-3xl);
   font-weight: 700;
   color: var(--text-color);
   text-decoration: none;
@@ -374,7 +665,7 @@ a:hover {
   display: none;
   background: none;
   border: none;
-  font-size: 1.5rem;
+  font-size: var(--font-size-3xl);
   color: var(--text-color);
   cursor: pointer;
 }
@@ -399,50 +690,9 @@ a:hover {
   }
 }
 
-/* Animations */
-@keyframes slideInRight {
-  from { transform: translateX(100%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-
-@keyframes fadeOut {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.fade-in {
-  animation: fadeIn 0.5s ease forwards;
-}
-
-.stagger-1 { animation-delay: 0.1s; }
-.stagger-2 { animation-delay: 0.2s; }
-.stagger-3 { animation-delay: 0.3s; }
-
-/* Utilities */
-.text-center { text-align: center; }
-.text-right { text-align: right; }
-.text-muted { color: var(--text-muted); }
-.mt-1 { margin-top: var(--spacing-xs); }
-.mt-2 { margin-top: var(--spacing-sm); }
-.mt-3 { margin-top: var(--spacing-md); }
-.mt-4 { margin-top: var(--spacing-lg); }
-.mb-1 { margin-bottom: var(--spacing-xs); }
-.mb-2 { margin-bottom: var(--spacing-sm); }
-.mb-3 { margin-bottom: var(--spacing-md); }
-.mb-4 { margin-bottom: var(--spacing-lg); }
-.hidden { display: none !important; }
-.flex { display: flex; }
-.justify-between { justify-content: space-between; }
-.items-center { align-items: center; }
-.gap-2 { gap: var(--spacing-sm); }
-.gap-3 { gap: var(--spacing-md); }
-
-/* Drawer (Offcanvas) */
+/* =====================================================================
+ * Drawer (Offcanvas)
+ * ===================================================================== */
 .drawer {
   position: fixed;
   top: 0;
@@ -451,10 +701,10 @@ a:hover {
   max-width: 100%;
   height: 100vh;
   background: var(--bg-color);
-  box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+  box-shadow: var(--shadow-drawer-end);
   transform: translateX(100%);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 1050;
+  transition: transform 0.3s var(--ease-standard);
+  z-index: var(--z-drawer);
   display: flex;
   flex-direction: column;
 }
@@ -478,7 +728,7 @@ a:hover {
 .drawer-close {
   background: none;
   border: none;
-  font-size: 1.5rem;
+  font-size: var(--font-size-3xl);
   color: var(--text-color);
   cursor: pointer;
 }
@@ -489,37 +739,49 @@ a:hover {
   flex: 1;
 }
 
-/* Badges */
-.badge {
-  display: inline-block;
-  padding: 0.25em 0.6em;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-  vertical-align: baseline;
-  border-radius: 9999px;
-  color: #fff;
-}
-.badge-primary { background-color: var(--primary); }
-.badge-accent { background-color: var(--accent); color: #000; }
-.badge-success { background-color: var(--success); }
-.badge-warning { background-color: var(--warning); color: #000; }
-.badge-danger { background-color: var(--danger); }
-.badge-info { background-color: var(--info); }
-.badge-outline { background-color: transparent; border: 1px solid var(--primary); color: var(--primary); }
-
-/* Card Grid */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--spacing-md);
+/* =====================================================================
+ * Animations
+ * ===================================================================== */
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
 }
 
-.card-actions {
-  display: flex;
-  gap: var(--spacing-sm);
-  margin-top: var(--spacing-md);
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+
+/* =====================================================================
+ * Utilities
+ * ===================================================================== */
+.text-center { text-align: center; }
+.text-muted { color: var(--text-muted); }
+.mt-1 { margin-top: var(--spacing-xs); }
+.mt-4 { margin-top: var(--spacing-lg); }
+.mb-2 { margin-bottom: var(--spacing-sm); }
+.mb-3 { margin-bottom: var(--spacing-md); }
+.mb-4 { margin-bottom: var(--spacing-lg); }
+.hidden { display: none !important; }
+.flex { display: flex; }
+.justify-between { justify-content: space-between; }
+.items-center { align-items: center; }
+.gap-2 { gap: var(--spacing-sm); }
+.gap-3 { gap: var(--spacing-md); }
