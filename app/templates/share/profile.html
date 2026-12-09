@@ -31,11 +31,11 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- Main Theme & Share Profile Styling -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=15">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=14">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/share.css') }}?v=14">
+    <link rel="stylesheet" href="{{ asset_url('css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/base.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/share.css') }}">
     <script>
         window.I18N = {{ current_locale_dict | tojson | safe }};
     </script>
@@ -433,8 +433,8 @@
             if (e.key === 'Escape') closeProfileClipLightbox();
         });
     </script>
-    <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/share.js') }}?v=14"></script>
+    <script src="{{ asset_url('js/ui.js') }}"></script>
+    <script src="{{ asset_url('js/share.js') }}"></script>
 
     <!-- 🖼️ 高清圖片燈箱 Modal -->
     <div id="image-lightbox-modal" class="lightbox-overlay" onclick="closeLightbox()">

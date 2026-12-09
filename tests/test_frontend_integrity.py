@@ -184,4 +184,11 @@ def run_tests():
                 if missing_vars:
                     errors.append(f"{css_file} 使用了未定義於 tokens.css 的 CSS 變數：{missing_vars}")
 
+    # 8. 靜態資源一律透過 asset_url() 引用（依內容自動產生版本號），禁止手寫 url_for('static') 或 ?v=N
+    for tpl in glob.glob("app/templates/**/*.html", recursive=True):
+        with open(tpl, "r", encoding="utf-8") as f:
+            html = f.read()
+        if re.search(r"url_for\(\s*['\"]static['\"]", html):
+            errors.append(f"模板 {tpl} 直接使用 url_for('static', ...)，請改用 asset_url(...) 以自動附加版本號")
+
     return errors

@@ -10,7 +10,7 @@
 {% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/artists.css') }}">
+<link rel="stylesheet" href="{{ asset_url('css/artists.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -130,5 +130,5 @@
 </script>
 {% endif %}
 <script src="https://www.youtube.com/iframe_api"></script>
-<script src="{{ url_for('static', filename='js/artists.js') }}"></script>
+<script src="{{ asset_url('js/artists.js') }}"></script>
 {% endblock %}
