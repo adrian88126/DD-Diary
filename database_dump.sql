@@ -8906,7 +8906,7 @@ CREATE TABLE vtubers (
         youtube_channel_id TEXT UNIQUE,
         avatar_url TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    , theme_color TEXT, banner_url TEXT, social_links TEXT, schedule_image_url TEXT);
+    , theme_color TEXT, banner_url TEXT, social_links TEXT, schedule_image_url TEXT, is_active BOOLEAN NOT NULL DEFAULT 1);
 INSERT INTO "vtubers" VALUES(1,'滔滔饕餮 TaotaoTaotie Ch.','滔滔饕餮','滔滔饕餮','taotaotaotie ch','༺  滔滔・饕餮 Taotao ༻
 
 ❖──關於本王──❖
@@ -8926,7 +8926,7 @@ INSERT INTO "vtubers" VALUES(1,'滔滔饕餮 TaotaoTaotie Ch.','滔滔饕餮','�
 
 〖眾水之音 ▪︎ Music Stream 所屬〗
 ↪︎ 合作洽詢、連動｜musicstreamvt@gmail.com
-','UC1yoRL7QUKx5HF3ZgGJ8tUA',NULL,'2026-07-09 01:32:51','#00E676',NULL,'[{"platform":"YouTube","url":"https://www.youtube.com/@taotaotaotie"},{"platform":"Twitch","url":"https://www.twitch.tv/taotietaotao"},{"platform":"Twitter","url":"https://twitter.com/taotaotaotie"},{"platform":"link","url":"https://lit.link/zh-tw/taotaotaotie"}]','https://img.youtube.com/vi/y3Vyg3nOsFA/maxresdefault.jpg');
+','UC1yoRL7QUKx5HF3ZgGJ8tUA',NULL,'2026-07-09 01:32:51','#00E676',NULL,'[{"platform":"YouTube","url":"https://www.youtube.com/@taotaotaotie"},{"platform":"Twitch","url":"https://www.twitch.tv/taotietaotao"},{"platform":"Twitter","url":"https://twitter.com/taotaotaotie"},{"platform":"link","url":"https://lit.link/zh-tw/taotaotaotie"}]','https://img.youtube.com/vi/y3Vyg3nOsFA/maxresdefault.jpg',1);
 INSERT INTO "vtubers" VALUES(7,'Seri ch.星璃','星璃','星璃','seri ch','大家好~我是Reverie的星璃せリ(𝓢𝓮𝓻𝓲)。
 我來自於遙遠的霹靂星星，想來體驗地球人的生活。
 我的興趣有很多~
@@ -8935,7 +8935,7 @@ INSERT INTO "vtubers" VALUES(7,'Seri ch.星璃','星璃','星璃','seri ch','大
 家裡有養一隻外星貓，名字叫做小璃，有時候會亂入直播，還請大家不要介意~
 
 工作邀約聯絡信箱：waradondon2023@gmail.com
-','UCkiM6bCVlAGRkRm9R_CKbng',NULL,'2026-07-14 03:59:27','#a78bfa',NULL,NULL,'https://img.youtube.com/vi/7Ol8QgEfDEc/maxresdefault.jpg');
+','UCkiM6bCVlAGRkRm9R_CKbng',NULL,'2026-07-14 03:59:27','#a78bfa',NULL,NULL,'https://img.youtube.com/vi/7Ol8QgEfDEc/maxresdefault.jpg',0);
 INSERT INTO "vtubers" VALUES(8,'祿菈唄爾 LLB ch.',NULL,NULL,'llb ch','𝄞 雙聲系唱詩班少年 ᛝ 個人勢 Vtuber ₊ ⛪︎
 
 歡迎來到我的電子教堂！
@@ -8949,8 +8949,8 @@ INSERT INTO "vtubers" VALUES(8,'祿菈唄爾 LLB ch.',NULL,NULL,'llb ch','𝄞 �
 能有你陪我揮灑靈魂嗎？🥺
 
 平常的直播在 YT、Twitch 雙開中，
-關注各路社群媒體這件事也要麻煩你囉！','UCn1yfWxwtlWyXV4aqrkYGqw',NULL,'2026-07-21 06:27:32','#9f77b2',NULL,'[{"platform":"YouTube","url":"https://www.youtube.com/@lullabye_V"},{"platform":"Twitch","url":"https://www.twitch.tv/lullabye_v"},{"platform":"Twitter","url":"https://twitter.com/lullabye_v"},{"platform":"Instagram","url":"https://www.instagram.com/lullabye_v/"},{"platform":"link","url":"https://lit.link/zh-tw/lullabye_V"}]','https://img.youtube.com/vi/aod7bQXBoFk/maxresdefault.jpg');
-INSERT INTO "vtubers" VALUES(32,'Neon Ch. 霓羊','','霓羊','neon_ch','♡ 霓羊 𝑁𝐸𝑂𝑁 ⋆ ₊ ☽ ·˚𓍲  個人勢 𝑉𝑇𝑢𝑏𝑒𝑟 ✧ 來自異界裂縫的魔王大人 ✧ ','UC03HOcCi3AI5ZNV8TLjobTw','','2026-08-19 06:58:29','#8a5adb','','','');
+關注各路社群媒體這件事也要麻煩你囉！','UCn1yfWxwtlWyXV4aqrkYGqw',NULL,'2026-07-21 06:27:32','#9f77b2',NULL,'[{"platform":"YouTube","url":"https://www.youtube.com/@lullabye_V"},{"platform":"Twitch","url":"https://www.twitch.tv/lullabye_v"},{"platform":"Twitter","url":"https://twitter.com/lullabye_v"},{"platform":"Instagram","url":"https://www.instagram.com/lullabye_v/"},{"platform":"link","url":"https://lit.link/zh-tw/lullabye_V"}]','https://img.youtube.com/vi/aod7bQXBoFk/maxresdefault.jpg',1);
+INSERT INTO "vtubers" VALUES(32,'Neon Ch. 霓羊','','霓羊','neon_ch','♡ 霓羊 𝑁𝐸𝑂𝑁 ⋆ ₊ ☽ ·˚𓍲  個人勢 𝑉𝑇𝑢𝑏𝑒𝑟 ✧ 來自異界裂縫的魔王大人 ✧ ','UC03HOcCi3AI5ZNV8TLjobTw','','2026-08-19 06:58:29','#8a5adb','','','',1);
 CREATE INDEX idx_songs_romaji ON songs(title_romaji);
 CREATE INDEX idx_artists_romaji ON artists(name_romaji);
 CREATE INDEX idx_songs_title_main ON songs(title_main);

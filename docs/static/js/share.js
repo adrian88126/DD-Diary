@@ -663,7 +663,8 @@ function renderCalendar() {
     
     // Group streams by date
     window.streamDatesGlobal = new Map();
-    videos.filter(v => v.video_type === 'stream_singing' || v.video_type === 'stream_other' || v.video_type === 'schedule').forEach(v => {
+    // 週表／公告是待機框，日期為主播隨意填寫的遠期日期，不列入直播日曆
+    videos.filter(v => v.video_type === 'stream_singing' || v.video_type === 'stream_other').forEach(v => {
         if (!v.published_at) return;
         const date = v.published_at.split('T')[0];
         if (!window.streamDatesGlobal.has(date)) window.streamDatesGlobal.set(date, []);
@@ -700,7 +701,7 @@ function renderCalendar() {
         let clickAttr = '';
         if (hasStream) {
             style = `padding:6px; border-radius:4px; background:var(--vtuber-active-theme); color:#fff; cursor:pointer; font-weight:bold; display:flex; align-items:center; justify-content:center;`;
-            const titles = streams.map(v => v.title).join('&#10;');
+            const titles = streams.map(v => escapeHtml(v.title)).join('&#10;');
             titleAttr = `title="${titles}"`;
             clickAttr = `onclick="showCalendarVideos('${dateStr}')"`;
         }
@@ -718,9 +719,7 @@ window.showCalendarVideos = (dateStr) => {
     if (streams.length === 1) {
         // Just play it directly if there's only 1
         const v = streams[0];
-        const safeTitle = v.title.replace(/'/g, "\\'");
-        const safeSinger = (vtuber.name_main || '').replace(/'/g, "\\'");
-        playSong(v.video_id, 0, safeTitle, safeSinger);
+        playSong(v.video_id, 0, v.title, vtuber.name_main || '');
         return;
     }
     
@@ -730,12 +729,10 @@ window.showCalendarVideos = (dateStr) => {
     const list = document.getElementById('calendar-modal-list');
     
     list.innerHTML = streams.map(v => {
-        const safeTitle = v.title.replace(/'/g, "\\'");
-        const safeSinger = (vtuber.name_main || '').replace(/'/g, "\\'");
         return `
-            <div class="history-item" style="cursor:pointer; border-radius:8px; margin-bottom:8px; background:var(--bg-color); border:1px solid var(--border-color);" onclick="playSong('${v.video_id}', 0, '${safeTitle}', '${safeSinger}'); document.getElementById('calendar-videos-modal').style.display='none';">
+            <div class="history-item" style="cursor:pointer; border-radius:8px; margin-bottom:8px; background:var(--bg-color); border:1px solid var(--border-color);" onclick="playSong('${escapeJsInAttr(v.video_id)}', 0, '${escapeJsInAttr(v.title)}', '${escapeJsInAttr(vtuber.name_main || '')}'); document.getElementById('calendar-videos-modal').style.display='none';">
                 <div style="flex:1; min-width:0;">
-                    <div style="font-size:14px; font-weight:600; color:var(--text-bright);">${v.title}</div>
+                    <div style="font-size:14px; font-weight:600; color:var(--text-bright);">${escapeHtml(v.title)}</div>
                     <div style="font-size:12px; color:var(--text-muted);"><i class="fa-brands fa-youtube"></i> YouTube</div>
                 </div>
                 <div style="color:var(--vtuber-active-theme);"><i class="fa-solid fa-play"></i></div>
@@ -1158,13 +1155,13 @@ function renderOtherVideosFiltered() {
         const dateStr = v.published_at ? v.published_at.split('T')[0] : '';
         const thumb = v.thumbnail_url || `https://img.youtube.com/vi/${v.video_id}/mqdefault.jpg`;
         return `
-            <div class="card album-card" style="cursor:pointer; overflow:hidden; border-radius:12px; padding: 12px;" onclick="playSong('${v.video_id}', 0, '${v.title.replace(/'/g, "\\'")}', '${(vtuber.name_main || '').replace(/'/g, "\\'")}')">
+            <div class="card album-card" style="cursor:pointer; overflow:hidden; border-radius:12px; padding: 12px;" onclick="playSong('${escapeJsInAttr(v.video_id)}', 0, '${escapeJsInAttr(v.title)}', '${escapeJsInAttr(vtuber.name_main || '')}')">
                 <div class="album-img-wrapper">
-                    <img src="${thumb}" style="width:100%; aspect-ratio:16/9; object-fit:cover; display:block; border-radius: 8px;">
+                    <img src="${escapeHtml(thumb)}"style="width:100%; aspect-ratio:16/9; object-fit:cover; display:block; border-radius: 8px;">
                     <div class="album-play-btn"><i class="fa-solid fa-play"></i></div>
                 </div>
                 <div>
-                    <h4 style="margin:0 0 4px; font-size:14px; font-weight:600; color:var(--text-bright); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${v.title}</h4>
+                    <h4 style="margin:0 0 4px; font-size:14px; font-weight:600; color:var(--text-bright); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(v.title)}</h4>
                     <div style="font-size: 12px; color: var(--text-muted);">${dateStr}</div>
                 </div>
             </div>
