@@ -356,6 +356,14 @@
             window.videosData = d.videos || [];
             window.activitiesData = d.activities || [];
             window.recordsData = d.records || [];
+            // 打包時把重複的歌曲／影片抽成對照表，這裡組回每筆紀錄的 song 與 video
+            var rs = d.record_songs || {}, rv = d.record_videos || {};
+            if (d.record_songs || d.record_videos) {
+                window.recordsData.forEach(function (r) {
+                    r.song = rs[r.song_id] || null;
+                    r.video = rv[r.video_id] || null;
+                });
+            }
             window.clipsData = d.clips || [];
             window.ARTISTS_PAGE_URL = "{{ artists_page_url }}";
         })();

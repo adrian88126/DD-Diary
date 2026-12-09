@@ -19,6 +19,38 @@ from app.services.share_service import get_vtuber_profile_payload
 from flask import render_template
 
 
+def pack_profile_records(records):
+    """把每筆演唱紀錄重複夾帶的歌曲與影片抽成對照表（瀏覽器端再組回去），大幅縮小資料檔。"""
+    songs, videos, packed = {}, {}, []
+    for r in records:
+        r = dict(r)
+        song = r.pop("song", None)
+        video = r.pop("video", None)
+        if song is not None:
+            songs[str(r["song_id"])] = song
+        if video is not None:
+            videos[r["video_id"]] = video
+        packed.append(r)
+    return packed, songs, videos
+
+
+def pack_catalog(catalog):
+    """歌手歌單：把每筆紀錄重複的影片標題與日期抽成 videos 對照表。"""
+    videos = {}
+    artists = []
+    for artist in catalog.get("artists", []):
+        songs = []
+        for song in artist["songs"]:
+            records = []
+            for rec in song["records"]:
+                rec = dict(rec)
+                videos[rec["video_id"]] = [rec.pop("video_title", ""), rec.pop("date", "")]
+                records.append(rec)
+            songs.append({**song, "records": records})
+        artists.append({**artist, "songs": songs})
+    return {**catalog, "artists": artists, "videos": videos}
+
+
 def build_language_site(
     app,
     vtubers,
@@ -260,11 +292,14 @@ def main(out_dir="docs"):
             payload = get_vtuber_profile_payload(vt)
             vtuber_payloads[vt.id] = payload
             vt_js_path = os.path.join(data_dir, f"vtuber_{vt.id}.js")
+            packed_records, record_songs, record_videos = pack_profile_records(payload["records_data"])
             vt_data_bundle = {
                 "vtuber": payload["vtuber_dict"],
                 "videos": payload["videos_data"],
                 "activities": payload["activities_data"],
-                "records": payload["records_data"],
+                "records": packed_records,
+                "record_songs": record_songs,
+                "record_videos": record_videos,
                 "clips": payload["clips_data"],
             }
             with open(vt_js_path, "w", encoding="utf-8") as f:
@@ -276,7 +311,7 @@ def main(out_dir="docs"):
     catalog_js_path = os.path.join(data_dir, "artist_catalog.js")
     with open(catalog_js_path, "w", encoding="utf-8") as f:
         f.write("window.ARTIST_CATALOG_DATA = ")
-        json.dump(catalog_data, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(pack_catalog(catalog_data), f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
     print(f"📦 已輸出共用歌手歌單資料檔：{catalog_js_path} ({total_artists} 位歌手)")
 

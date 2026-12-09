@@ -3,6 +3,18 @@
 (function () {
   var PAGE_SIZE = 60;
   var catalog = window.ARTIST_CATALOG_DATA || { vtubers: [], artists: [] };
+  // 靜態打包時把重複的影片標題／日期抽成 catalog.videos 對照表，這裡組回每筆紀錄
+  if (catalog.videos) {
+    (catalog.artists || []).forEach(function (artist) {
+      (artist.songs || []).forEach(function (song) {
+        (song.records || []).forEach(function (rec) {
+          var v = catalog.videos[rec.video_id] || ['', ''];
+          rec.video_title = v[0];
+          rec.date = v[1];
+        });
+      });
+    });
+  }
   var allArtists = Array.isArray(catalog.artists) ? catalog.artists : [];
   var allVtubers = Array.isArray(catalog.vtubers) ? catalog.vtubers : [];
 
