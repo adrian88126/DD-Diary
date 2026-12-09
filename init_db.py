@@ -16,205 +16,21 @@ def get_db_connection(db_file=DB_FILE):
     return conn
 
 def init_database(db_file=DB_FILE):
-    """初始化最新版資料表與索引 (不會刪除既有檔案)"""
+    """建立或升級資料表與索引（不會刪除既有資料）。
+
+    資料表結構以 app/models/ 的 ORM 模型為唯一來源，升級步驟見 app/schema.py。
+    """
     print(f"正在檢查與初始化 SQLite 資料庫資料表 ({db_file})...")
+    from app import create_app
+    from app.config import Config
 
-    conn = get_db_connection(db_file)
-    cursor = conn.cursor()
+    db_uri = "sqlite:///" + os.path.abspath(db_file).replace("\\", "/")
 
-    # 1. 建立 vtubers 表
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS vtubers (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name_main TEXT NOT NULL,
-        name_ja TEXT,
-        name_zh TEXT,
-        name_romaji TEXT,
-        description TEXT,
-        youtube_channel_id TEXT UNIQUE,
-        avatar_url TEXT,
-        theme_color TEXT,
-        banner_url TEXT,
-        social_links TEXT,
-        schedule_image_url TEXT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    """)
+    class _InitConfig(Config):
+        SQLALCHEMY_DATABASE_URI = db_uri
+        TESTING = True  # 略過後台帳密警告
 
-    # 2. 建立 vtuber_links 表
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS vtuber_links (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        vtuber_id INTEGER NOT NULL,
-        platform TEXT NOT NULL,
-        url TEXT NOT NULL,
-        FOREIGN KEY (vtuber_id) REFERENCES vtubers(id) ON DELETE CASCADE
-    );
-    """)
-
-    # 3. 建立 activities 表
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS activities (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        vtuber_id INTEGER,
-        title TEXT NOT NULL,
-        description TEXT,
-        event_date DATE NOT NULL,
-        link_url TEXT,
-        activity_type TEXT CHECK(activity_type IN ('milestone', 'announcement', 'x_post', 'other')),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (vtuber_id) REFERENCES vtubers(id) ON DELETE CASCADE
-    );
-    """)
-
-    # 4. 建立 videos 表
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS videos (
-        video_id VARCHAR NOT NULL PRIMARY KEY,
-        title VARCHAR NOT NULL,
-        published_at DATE,
-        video_type VARCHAR NOT NULL,
-        thumbnail_url VARCHAR,
-        vtuber_id INTEGER,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (vtuber_id) REFERENCES vtubers(id) ON DELETE SET NULL
-    );
-    """)
-
-    # 5. 建立 songs 表
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS songs (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title_main TEXT NOT NULL,
-        title_ja TEXT,
-        title_zh TEXT,
-        title_romaji TEXT,
-        song_type TEXT CHECK(song_type IN ('original', 'cover')) DEFAULT 'cover',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    """)
-
-    # 6. 建立 artists 表
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS artists (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name_main TEXT NOT NULL,
-        name_en TEXT,
-        name_ja TEXT,
-        name_zh TEXT,
-        name_romaji TEXT,
-        wikidata_id TEXT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    """)
-
-    # 7. 建立 song_artists 多對多聯結表
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS song_artists (
-        song_id INTEGER NOT NULL,
-        artist_id INTEGER NOT NULL,
-        PRIMARY KEY (song_id, artist_id),
-        FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE,
-        FOREIGN KEY (artist_id) REFERENCES artists(id) ON DELETE CASCADE
-    );
-    """)
-
-    # 8. 建立 vtuber_songs 多對多聯結表
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS vtuber_songs (
-        vtuber_id INTEGER NOT NULL,
-        song_id INTEGER NOT NULL,
-        association_type TEXT NOT NULL CHECK(association_type IN ('signature', 'requestable')) DEFAULT 'signature',
-        PRIMARY KEY (vtuber_id, song_id, association_type),
-        FOREIGN KEY (vtuber_id) REFERENCES vtubers(id) ON DELETE CASCADE,
-        FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
-    );
-    """)
-
-    # 9. 建立 singing_records 表
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS singing_records (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        song_id INTEGER NOT NULL,
-        video_id TEXT NOT NULL,
-        timestamp_seconds INTEGER NOT NULL CHECK(timestamp_seconds >= 0),
-        note TEXT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE,
-        FOREIGN KEY (video_id) REFERENCES videos(video_id) ON DELETE CASCADE
-    );
-    """)
-
-    # 10. 建立 record_vtubers 多對多聯結表 (Feat. 合唱)
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS record_vtubers (
-        record_id INTEGER NOT NULL,
-        vtuber_id INTEGER NOT NULL,
-        PRIMARY KEY (record_id, vtuber_id),
-        FOREIGN KEY (record_id) REFERENCES singing_records(id) ON DELETE CASCADE,
-        FOREIGN KEY (vtuber_id) REFERENCES vtubers(id) ON DELETE CASCADE
-    );
-    """)
-
-    # 11. 建立 clip_authors 表 (剪輯作者/Clipper)
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS clip_authors (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL UNIQUE,
-        youtube_channel_id TEXT,
-        channel_url TEXT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    """)
-
-    # 12. 建立 clips 表 (切片精華)
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS clips (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        video_id TEXT NOT NULL UNIQUE,
-        title TEXT NOT NULL,
-        tags TEXT,
-        published_at DATE,
-        author_id INTEGER,
-        song_id INTEGER,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (author_id) REFERENCES clip_authors(id) ON DELETE SET NULL,
-        FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE SET NULL
-    );
-    """)
-
-    # 13. 建立 clip_vtubers 多對多聯結表
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS clip_vtubers (
-        clip_id INTEGER NOT NULL,
-        vtuber_id INTEGER NOT NULL,
-        PRIMARY KEY (clip_id, vtuber_id),
-        FOREIGN KEY (clip_id) REFERENCES clips(id) ON DELETE CASCADE,
-        FOREIGN KEY (vtuber_id) REFERENCES vtubers(id) ON DELETE CASCADE
-    );
-    """)
-
-    # 建立高效能索引
-    print("正在建立資料庫優化索引...")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_songs_romaji ON songs(title_romaji);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_artists_romaji ON artists(name_romaji);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_songs_title_main ON songs(title_main);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_artists_name_main ON artists(name_main);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_artists_name_en ON artists(name_en);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_artists_wikidata_id ON artists(wikidata_id);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_activities_event_date ON activities(event_date);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_videos_published_at ON videos(published_at);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_records_song_id ON singing_records(song_id);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_records_video_id ON singing_records(video_id);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_activities_vtuber_id ON activities(vtuber_id);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_videos_vtuber_id ON videos(vtuber_id);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_clips_video_id ON clips(video_id);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_clips_author_id ON clips(author_id);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_clips_song_id ON clips(song_id);")
-
-    conn.commit()
-    conn.close()
+    create_app(_InitConfig)  # create_app 會自動執行 upgrade_schema()
     print("資料庫表與索引檢查及升級完成！")
 
 def seed_data(db_file=DB_FILE, force=False):

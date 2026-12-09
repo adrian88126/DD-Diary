@@ -313,7 +313,7 @@ def videos_sync_all():
     success_count = 0
     failures = []
     for v in vtubers:
-        if "星璃" in (v.name_main or "") or "星璃" in (v.name_zh or ""):
+        if not v.is_active:
             continue
         if v.youtube_channel_id:
             try:

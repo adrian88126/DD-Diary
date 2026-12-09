@@ -36,6 +36,8 @@ def create_app(config_class=Config):
     # ── 匯入 ORM Models（確保 SQLAlchemy 註冊） ──
     with app.app_context():
         from app import models  # noqa: F401
+        from app.schema import upgrade_schema
+        upgrade_schema()
 
     # ── 註冊 Blueprints ──
     from app.blueprints.main import main_bp

@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title DDDiary - 自動抓取最新 YouTube 影片 (預設排除星璃)
+title DDDiary - 自動抓取最新 YouTube 影片 (略過已停止更新的主播)
 
 echo ============================================================
 echo   DDDiary 主播 YouTube 最新影片同步工具 (sync.bat)
@@ -28,7 +28,7 @@ if not exist "vtuber_songs.db" (
 )
 
 echo.
-echo [*] 正在抓取各活躍主播最新 5 部 YouTube 影片 (預設自動排除：星璃)...
+echo [*] 正在抓取各活躍主播最新 5 部 YouTube 影片 (後台標記為停止更新的主播會自動略過)...
 echo ------------------------------------------------------------
 "%PY_BIN%" sync_cli.py --limit 5
 echo.

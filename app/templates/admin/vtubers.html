@@ -57,7 +57,8 @@
               'avatar_url': v.avatar_url,
               'banner_url': v.banner_url,
               'schedule_image_url': v.schedule_image_url,
-              'social_links': v.social_links
+              'social_links': v.social_links,
+              'is_active': v.is_active
             } %}
             <button class="btn btn-sm btn-outline" onclick="openVtuberForm(this)" data-vtuber="{{ v_data | tojson | forceescape }}">
               <i class="fa-solid fa-pen"></i>
@@ -156,6 +157,14 @@
       </div>
       
       <div class="form-group">
+        <label for="is_active">{{ _('Sync Status') }}</label>
+        <select id="is_active" name="is_active" class="form-input">
+          <option value="1">{{ _('Active (sync new videos)') }}</option>
+          <option value="0">{{ _('Inactive (graduated / paused, skip sync)') }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
         <label>{{ _('Social Links (JSON)') }}</label>
         <textarea id="social_links" name="social_links" class="form-input" rows="2" placeholder='{"twitter": "https://x.com/...", "youtube": "..."}'>{{ item.social_links | tojson if item and item.social_links else '' }}</textarea>
       </div>
@@ -220,6 +229,7 @@ function openVtuberForm(btn) {
   document.getElementById('avatar_url').value = data.avatar_url || '';
   document.getElementById('banner_url').value = data.banner_url || '';
   document.getElementById('schedule_image_url').value = data.schedule_image_url || '';
+  document.getElementById('is_active').value = data.is_active === false ? '0' : '1';
   document.getElementById('fetch_channel_url').value = '';
   
   if (data.social_links && data.social_links !== 'None') {

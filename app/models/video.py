@@ -1,12 +1,17 @@
 from typing import List, Optional
 from datetime import date, datetime
-from sqlalchemy import String, Date, DateTime, func, Integer, ForeignKey
+from sqlalchemy import String, Date, DateTime, func, Integer, ForeignKey, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.extensions import db
 
 
 class Video(db.Model):
     __tablename__ = "videos"
+    # 索引名稱與既有資料庫一致（資料表結構以 ORM 模型為唯一來源，見 app/schema.py）
+    __table_args__ = (
+        Index("idx_videos_published_at", "published_at"),
+        Index("idx_videos_vtuber_id", "vtuber_id"),
+    )
 
     video_id: Mapped[str] = mapped_column(String, primary_key=True)
     title: Mapped[str] = mapped_column(String, nullable=False)

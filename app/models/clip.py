@@ -1,6 +1,6 @@
 from typing import List, Optional
 from datetime import datetime, date
-from sqlalchemy import String, DateTime, Date, Text, ForeignKey, func
+from sqlalchemy import String, DateTime, Date, Text, ForeignKey, func, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.extensions import db
 from app.models.association import clip_vtubers
@@ -18,6 +18,11 @@ class ClipAuthor(db.Model):
 
 class Clip(db.Model):
     __tablename__ = "clips"
+    __table_args__ = (
+        Index("idx_clips_video_id", "video_id"),
+        Index("idx_clips_author_id", "author_id"),
+        Index("idx_clips_song_id", "song_id"),
+    )
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     video_id: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     title: Mapped[str] = mapped_column(String, nullable=False)

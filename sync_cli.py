@@ -45,9 +45,6 @@ def should_exclude(vtuber: VTuber, exclude_ids: set, exclude_names: list) -> boo
                 
     return False
 
-# 預設排除已畢業主播 (不再有新影片更新)
-DEFAULT_EXCLUDED_VTUBERS = "星璃"
-
 def main():
     parser = argparse.ArgumentParser(description="Sync VTubers YouTube Channels from CLI.")
     parser.add_argument("--limit", type=str, default="ALL", help="Number of latest videos to fetch per VTuber. Default is ALL.")
@@ -55,13 +52,13 @@ def main():
     parser.add_argument(
         "--exclude", "-x",
         type=str,
-        default=DEFAULT_EXCLUDED_VTUBERS,
-        help="Exclude specific VTuber(s) by ID or name keyword (default: '星璃')."
+        default="",
+        help="Exclude specific VTuber(s) by ID or name keyword, comma separated."
     )
     parser.add_argument(
         "--include-all",
         action="store_true",
-        help="Include all VTubers without default exclusions."
+        help="Also sync VTubers marked as inactive (graduated / paused) in the admin panel."
     )
     parser.add_argument(
         "--full",
@@ -79,13 +76,7 @@ def main():
             print("Error: Limit must be 'ALL' or an integer.")
             sys.exit(1)
             
-    # 若未指定 --include-all 且未單獨指定 --vtuber，預設自動合併排除「星璃」
-    if args.include_all or args.vtuber:
-        raw_exclude = "" if args.include_all else (args.exclude if args.exclude != DEFAULT_EXCLUDED_VTUBERS else "")
-    else:
-        raw_exclude = f"{DEFAULT_EXCLUDED_VTUBERS},{args.exclude}" if args.exclude else DEFAULT_EXCLUDED_VTUBERS
-        
-    exclude_ids, exclude_names = parse_exclude_targets(raw_exclude)
+    exclude_ids, exclude_names = parse_exclude_targets(args.exclude)
             
     app = create_app()
     with app.app_context():
@@ -98,10 +89,12 @@ def main():
             print("No VTubers found to sync.")
             sys.exit(0)
             
-        # 排除目標過濾
+        # 排除目標過濾：後台標記為「停止更新」的主播預設略過（--vtuber 指定或 --include-all 時不略過）
         active_vtubers = []
         for v in vtubers:
-            if should_exclude(v, exclude_ids, exclude_names):
+            if not v.is_active and not (args.include_all or args.vtuber):
+                print(f"[i] Skipped inactive VTuber: {v.name_main} (ID: {v.id})")
+            elif should_exclude(v, exclude_ids, exclude_names):
                 print(f"[i] Excluded VTuber: {v.name_main} (ID: {v.id})")
             else:
                 active_vtubers.append(v)

@@ -1,6 +1,6 @@
 from typing import List, Optional
 from datetime import datetime
-from sqlalchemy import String, DateTime, func
+from sqlalchemy import String, DateTime, Boolean, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.extensions import db
 from app.models.association import vtuber_songs, record_vtubers, clip_vtubers
@@ -22,6 +22,8 @@ class VTuber(db.Model):
     banner_url: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     social_links: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     schedule_image_url: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    # False = 已畢業／停止更新：同步 YouTube 時預設略過
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="1")
 
     # 關聯關係
     links: Mapped[List["VTuberLink"]] = relationship(

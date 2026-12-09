@@ -28,11 +28,16 @@ VTUBER_ALLOWED_FIELDS = {
     "banner_url",
     "social_links",
     "schedule_image_url",
+    "is_active",
 }
 
 
 def _filter_vtuber_fields(data: dict) -> dict:
-    return {k: v for k, v in (data or {}).items() if k in VTUBER_ALLOWED_FIELDS}
+    filtered = {k: v for k, v in (data or {}).items() if k in VTUBER_ALLOWED_FIELDS}
+    if "is_active" in filtered:
+        # 表單送來的是字串 "1" / "0"
+        filtered["is_active"] = str(filtered["is_active"]).strip().lower() not in ("0", "false", "off", "")
+    return filtered
 
 def sync_vtuber_links_from_social_links(db_vtuber: VTuber):
     # 先清除該主播現有的所有 VTuberLink

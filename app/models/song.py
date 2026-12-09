@@ -1,6 +1,6 @@
 from typing import List, Optional
 from datetime import datetime
-from sqlalchemy import String, DateTime, func
+from sqlalchemy import String, DateTime, func, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.extensions import db
 from app.models.association import song_artists, vtuber_songs
@@ -8,6 +8,11 @@ from app.models.association import song_artists, vtuber_songs
 
 class Song(db.Model):
     __tablename__ = "songs"
+    # 索引名稱與既有資料庫一致（資料表結構以 ORM 模型為唯一來源，見 app/schema.py）
+    __table_args__ = (
+        Index("idx_songs_romaji", "title_romaji"),
+        Index("idx_songs_title_main", "title_main"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     title_main: Mapped[str] = mapped_column(String, nullable=False)

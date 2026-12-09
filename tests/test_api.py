@@ -451,6 +451,52 @@ def run_tests():
 
     errors.extend(_check_schedule_classification())
     errors.extend(_check_youtube_scrape_errors())
+    errors.extend(_check_schema_migration())
+    return errors
+
+
+def _check_schema_migration():
+    """舊版資料庫（無 is_active、無索引、user_version=0）升級後結構正確，且可重複執行。"""
+    import os
+    import sqlite3
+    import tempfile
+    from sqlalchemy import create_engine, text
+    from app.config import Config
+    from app.schema import upgrade_schema, LATEST_VERSION
+
+    class MigrationTestConfig(Config):
+        TESTING = True
+        SQLALCHEMY_DATABASE_URI = "sqlite://"
+
+    errors = []
+    app = create_app(MigrationTestConfig)
+    with app.app_context(), tempfile.TemporaryDirectory() as tmpdir:
+        path = os.path.join(tmpdir, "old.db")
+        conn = sqlite3.connect(path)
+        conn.execute("CREATE TABLE vtubers (id INTEGER PRIMARY KEY, name_main TEXT NOT NULL, name_zh TEXT)")
+        conn.executemany("INSERT INTO vtubers (id, name_main, name_zh) VALUES (?, ?, ?)",
+                         [(1, "Active VT", None), (7, "Seri ch.星璃", "星璃")])
+        conn.commit()
+        conn.close()
+
+        engine = create_engine("sqlite:///" + path.replace("\\", "/"))
+        try:
+            upgrade_schema(engine)
+            upgrade_schema(engine)  # 第二次不可報錯
+            with engine.connect() as c:
+                version = c.execute(text("PRAGMA user_version")).scalar()
+                rows = dict(c.execute(text("SELECT id, is_active FROM vtubers")).all())
+                indexes = {r[0] for r in c.execute(text("SELECT name FROM sqlite_master WHERE type='index'"))}
+            if version != LATEST_VERSION:
+                errors.append(f"資料庫升級後 user_version 應為 {LATEST_VERSION}，實得 {version}")
+            if rows != {1: 1, 7: 0}:
+                errors.append(f"is_active 遷移結果錯誤：{rows}")
+            if "idx_videos_vtuber_id" not in indexes:
+                errors.append("資料庫升級後缺少 ORM 定義的索引 idx_videos_vtuber_id")
+        except Exception as e:
+            errors.append(f"資料庫升級失敗：{e}")
+        finally:
+            engine.dispose()
     return errors
 
 
