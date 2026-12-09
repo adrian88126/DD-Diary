@@ -11,6 +11,13 @@ from app.extensions import db
 from app.models.vtuber import VTuber
 from app.models.video import Video
 from app.services.vtuber_service import get_vtuber
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+class YouTubeScrapeError(Exception):
+    """抓取或解析 YouTube 頁面失敗（網路錯誤、YouTube 改版等），與「真的沒有影片」區分開來。"""
 
 # ── 週表 / 公告判斷 ──
 # 主播常用「排定在遙遠未來的首播待機框」張貼週表，但同樣手法也會拿來放公告
@@ -288,8 +295,8 @@ def fetch_single_video_info(video_url_or_id: str) -> Optional[dict]:
                 "channel_id": channel_id,
                 "channel_name": channel_name
             }
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("抓取 YouTube 影片資訊失敗 (%s): %s", video_url_or_id, e)
     return None
 
 def fetch_single_channel_info(url_or_id: str) -> Optional[dict]:
@@ -353,8 +360,8 @@ def fetch_single_channel_info(url_or_id: str) -> Optional[dict]:
                 "name": cname,
                 "channel_url": f"https://www.youtube.com/channel/{cid}" if cid else target_url
             }
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("抓取 YouTube 頻道資訊失敗 (%s): %s", url_or_id, e)
     return None
 
 def scrape_youtube_channel_videos(
@@ -374,9 +381,8 @@ def scrape_youtube_channel_videos(
         with urllib.request.urlopen(req, timeout=15) as response:
             html = response.read().decode('utf-8', errors='ignore')
     except Exception as e:
-        print(f"Error fetching channel tab page {tab} for {channel_id}: {e}")
-        return []
-        
+        raise YouTubeScrapeError(f"無法取得頻道 {channel_id} 的 {tab} 分頁：{e}") from e
+
     api_key_match = re.search(r'"INNERTUBE_API_KEY"\s*:\s*"([^"]+)"', html)
     api_key = api_key_match.group(1) if api_key_match else None
     
@@ -385,13 +391,13 @@ def scrape_youtube_channel_videos(
         data_match = re.search(r'window\["ytInitialData"\]\s*=\s*(\{.*?\});', html)
         
     if not data_match:
-        return []
-        
+        raise YouTubeScrapeError(f"頻道 {channel_id} 的 {tab} 分頁找不到 ytInitialData，YouTube 頁面結構可能已改版")
+
     try:
         yt_data = json.loads(data_match.group(1))
-    except Exception:
-        return []
-        
+    except Exception as e:
+        raise YouTubeScrapeError(f"頻道 {channel_id} 的 {tab} 分頁 ytInitialData 解析失敗：{e}") from e
+
     videos = []
     seen_video_ids = set()
     continuation_token = None
@@ -775,6 +781,7 @@ def sync_vtuber_youtube(
     rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={db_vtuber.youtube_channel_id}"
     
     rss_videos = []
+    source_errors = []
     try:
         headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
         req = urllib.request.Request(rss_url, headers=headers)
@@ -825,15 +832,22 @@ def sync_vtuber_youtube(
                     "published_at": pub_date
                 })
     except Exception as e:
-        print(f"RSS sync warning for {db_vtuber.name_main}: {e}")
+        source_errors.append(f"RSS：{e}")
 
     scraped_videos = []
-    if tab == "all":
-        scraped_videos.extend(scrape_youtube_channel_videos(db_vtuber.youtube_channel_id, "streams", limit, known_video_ids=known_video_ids))
-        scraped_videos.extend(scrape_youtube_channel_videos(db_vtuber.youtube_channel_id, "videos", limit, known_video_ids=known_video_ids))
-        scraped_videos.extend(scrape_youtube_channel_videos(db_vtuber.youtube_channel_id, "shorts", limit, known_video_ids=known_video_ids))
-    else:
-        scraped_videos.extend(scrape_youtube_channel_videos(db_vtuber.youtube_channel_id, tab, limit, known_video_ids=known_video_ids))
+    tabs_to_scrape = ["streams", "videos", "shorts"] if tab == "all" else [tab]
+    for t in tabs_to_scrape:
+        try:
+            scraped_videos.extend(scrape_youtube_channel_videos(db_vtuber.youtube_channel_id, t, limit, known_video_ids=known_video_ids))
+        except YouTubeScrapeError as e:
+            source_errors.append(str(e))
+
+    attempted_sources = len(tabs_to_scrape) + 1  # 各分頁 + RSS
+    if len(source_errors) >= attempted_sources:
+        # 所有來源都失敗：明確報錯，而不是回報「0 部影片」
+        raise YouTubeScrapeError(f"{db_vtuber.name_main} 同步失敗：" + "；".join(source_errors))
+    for err in source_errors:
+        logger.warning("%s 部分來源抓取失敗：%s", db_vtuber.name_main, err)
         
     all_videos_map = {}
     

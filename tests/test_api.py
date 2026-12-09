@@ -450,6 +450,40 @@ def run_tests():
             db.engine.dispose()
 
     errors.extend(_check_schedule_classification())
+    errors.extend(_check_youtube_scrape_errors())
+    return errors
+
+
+def _check_youtube_scrape_errors():
+    """抓取失敗（斷線、YouTube 改版）必須丟出 YouTubeScrapeError，不能默默回傳空清單。"""
+    import io
+    from unittest import mock
+    from app.services import youtube_service
+    from app.services.youtube_service import YouTubeScrapeError, scrape_youtube_channel_videos
+
+    errors = []
+
+    def _network_down(*args, **kwargs):
+        raise OSError("network down")
+
+    class _FakeResponse(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    scenarios = [
+        ("斷線", _network_down),
+        ("頁面改版（無 ytInitialData）", lambda *a, **k: _FakeResponse(b"<html>no data</html>")),
+    ]
+    for label, fake_urlopen in scenarios:
+        with mock.patch.object(youtube_service.urllib.request, "urlopen", fake_urlopen):
+            try:
+                scrape_youtube_channel_videos("UC_TEST_CHANNEL_ID_000000", "streams")
+                errors.append(f"YouTube 抓取在「{label}」時未丟出 YouTubeScrapeError")
+            except YouTubeScrapeError:
+                pass
     return errors
 
 

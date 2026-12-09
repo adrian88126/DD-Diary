@@ -311,6 +311,7 @@ def videos_sync_all():
         
     vtubers = vtuber_service.get_vtubers(skip=0, limit=1000)
     success_count = 0
+    failures = []
     for v in vtubers:
         if "星璃" in (v.name_main or "") or "星璃" in (v.name_zh or ""):
             continue
@@ -318,10 +319,13 @@ def videos_sync_all():
             try:
                 youtube_service.sync_vtuber_youtube(v.id, limit=limit)
                 success_count += 1
-            except Exception:
-                pass
+            except Exception as e:
+                current_app.logger.warning('同步 %s 失敗：%s', v.name_main, e)
+                failures.append(f'{v.name_main}（{e}）')
     msg = f'Successfully synced {success_count} VTubers from YouTube (latest {limit} videos each)' if limit else f'Successfully synced {success_count} VTubers from YouTube (ALL videos)'
-    flash(msg, 'success')
+    flash(msg, 'success' if not failures else 'warning')
+    if failures:
+        flash('以下主播同步失敗：' + '、'.join(failures), 'error')
     return redirect_with_args('admin.list_videos')
 
 @admin_bp.route('/videos/<id>/timeline', methods=['GET'])
