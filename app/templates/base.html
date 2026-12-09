@@ -16,10 +16,10 @@
   <title>{% block title %}DDDiary{% endblock %}</title>
   
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" referrerpolicy="no-referrer">
   
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/base.css') }}">
   <script>
     window.I18N = {{ current_locale_dict | tojson | safe }};
   </script>
@@ -43,7 +43,10 @@
         <a href="{{ artists_url or url_for('main.artists_catalog') }}">{{ _('Artist Songlist') }}</a>
         {% if current_user and current_user.is_authenticated %}
           <a href="{{ url_for('admin.dashboard') }}">{{ _('Admin') }}</a>
-          <a href="{{ url_for('auth.logout') }}">{{ _('Logout') }}</a>
+          <a href="#" onclick="document.getElementById('logout-form').submit(); return false;">{{ _('Logout') }}</a>
+          <form id="logout-form" method="post" action="{{ url_for('auth.logout') }}" hidden>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          </form>
         {% else %}
           {% if is_static %}
             <a href="javascript:showToast('{{ _("Management and login features are only available in the local Flask environment.") }}', 'warning')">{{ _('Login') }}</a>
@@ -89,7 +92,7 @@
     {% endwith %}
   </div>
 
-  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+  <script src="{{ asset_url('js/ui.js') }}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

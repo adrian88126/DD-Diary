@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v=14">
-<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset_url('css/admin.css') }}">
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" integrity="sha384-aH9BC/JisdA+AHAMbjnqD0wnDKDIZOCW7blbgOc2449Opm2h2FL/MkqS/fp2u1gi" crossorigin="anonymous" rel="stylesheet">
 <style>
   /* TomSelect Custom Overrides for Premium feel */
   .ts-control {
@@ -88,9 +88,12 @@
       <a href="{{ url_for('main.lobby') }}">
         <i class="fa-solid fa-house"></i> <span class="sidebar-text">{{ _('Home') }}</span>
       </a>
-      <a href="{{ url_for('auth.logout') }}">
+      <a href="#" onclick="document.getElementById('admin-logout-form').submit(); return false;">
         <i class="fa-solid fa-right-from-bracket"></i> <span class="sidebar-text">{{ _('Logout') }}</span>
       </a>
+      <form id="admin-logout-form" method="post" action="{{ url_for('auth.logout') }}" hidden>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      </form>
       <a href="{{ url_for('main.set_language', lang='zh' if current_lang == 'en' else 'en') }}">
         <i class="fa-solid fa-globe"></i> <span class="sidebar-text">EN / 中文</span>
       </a>
@@ -162,8 +165,8 @@
   }
 })();
 </script>
-<script src="{{ url_for('static', filename='js/ui.js') }}?v=13"></script>
-<script src="{{ url_for('static', filename='js/admin.js') }}?v=14"></script>
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+<script src="{{ asset_url('js/ui.js') }}"></script>
+<script src="{{ asset_url('js/admin.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js" integrity="sha384-DZEVpSJ4pM9MDuXkgydQD2RzczjPKUOeRgRpYNZ5fyMlf14Pn/3dZbgIpdtH2YRb" crossorigin="anonymous"></script>
 {% block admin_js %}{% endblock %}
 {% endblock %}
