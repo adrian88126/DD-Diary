@@ -70,9 +70,12 @@ def run_tests():
 
             # 1b. 驗證 /auth/logout 與舊 _form 路由導向不再報 500
             try:
-                res_logout = client.get("/auth/logout")
+                res_logout_get = client.get("/auth/logout")
+                if res_logout_get.status_code != 405:
+                    errors.append(f"GET /auth/logout 應拒絕（405），實得：{res_logout_get.status_code}")
+                res_logout = client.post("/auth/logout")
                 if res_logout.status_code != 302 or not (res_logout.headers.get("Location", "").endswith("/")):
-                    errors.append(f"GET /auth/logout 導向異常：{res_logout.status_code} -> {res_logout.headers.get('Location')}")
+                    errors.append(f"POST /auth/logout 導向異常：{res_logout.status_code} -> {res_logout.headers.get('Location')}")
                 res_vt_create = client.get("/admin/vtubers/create")
                 if res_vt_create.status_code != 302:
                     errors.append(f"GET /admin/vtubers/create 響應異常：{res_vt_create.status_code}")
@@ -275,6 +278,32 @@ def run_tests():
             LOGIN_DISABLED = False
             WTF_CSRF_ENABLED = True
             SQLALCHEMY_DATABASE_URI = "sqlite:///" + test_db_path.replace("\\", "/")
+            ADMIN_USERNAME = "__test_admin__"
+            ADMIN_PASSWORD = "__test_password_123__"
+
+        # 6z. 登入防護：未設定帳密時一律拒絕；連續失敗達上限後鎖定（即使帳密正確）
+        class NoCredsConfig(CsrfTestConfig):
+            WTF_CSRF_ENABLED = False
+            ADMIN_USERNAME = ""
+            ADMIN_PASSWORD = ""
+
+        nocreds_client = create_app(NoCredsConfig).test_client()
+        res_empty = nocreds_client.post("/auth/login", data={"username": "", "password": ""})
+        if res_empty.status_code == 302:
+            errors.append("未設定 ADMIN_USERNAME / ADMIN_PASSWORD 時，空白帳密竟可登入！")
+
+        class LockoutConfig(CsrfTestConfig):
+            WTF_CSRF_ENABLED = False
+
+        lock_client = create_app(LockoutConfig).test_client()
+        for _ in range(LockoutConfig.LOGIN_MAX_ATTEMPTS):
+            lock_client.post("/auth/login", data={"username": "x", "password": "wrong"})
+        res_locked = lock_client.post(
+            "/auth/login",
+            data={"username": LockoutConfig.ADMIN_USERNAME, "password": LockoutConfig.ADMIN_PASSWORD},
+        )
+        if res_locked.status_code != 429:
+            errors.append(f"連續登入失敗後未鎖定，實得：{res_locked.status_code}")
 
         csrf_app = create_app(CsrfTestConfig)
         with csrf_app.app_context():
@@ -318,8 +347,8 @@ def run_tests():
                 res_login = csrf_client.post(
                     "/auth/login",
                     data={
-                        "username": Config.ADMIN_USERNAME,
-                        "password": Config.ADMIN_PASSWORD,
+                        "username": CsrfTestConfig.ADMIN_USERNAME,
+                        "password": CsrfTestConfig.ADMIN_PASSWORD,
                         "csrf_token": token_val,
                     },
                 )
