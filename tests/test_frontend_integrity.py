@@ -191,4 +191,40 @@ def run_tests():
         if re.search(r"url_for\(\s*['\"]static['\"]", html):
             errors.append(f"模板 {tpl} 直接使用 url_for('static', ...)，請改用 asset_url(...) 以自動附加版本號")
 
+    # 9. 隱私防護：受 Git 追蹤的檔案不得含本機絕對路徑（會洩漏使用者名稱）
+    errors.extend(_find_local_absolute_paths())
+
     return errors
+
+
+_LOCAL_PATH_RE = re.compile(
+    r"(?i)(?:[a-z]:[\\/]+Users[\\/]+|(?<![\w.:/])/(?:c/Users|home|Users)/[^/\s\"'<>]+/)"
+)
+
+
+def _find_local_absolute_paths():
+    """掃描 git ls-files 列出的文字檔，回報含本機絕對路徑的位置。"""
+    import subprocess
+
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "-z"], capture_output=True, check=True
+        ).stdout.decode("utf-8")
+    except Exception:
+        return []  # 非 Git 環境時略過
+
+    found = []
+    for path in filter(None, out.split("\0")):
+        try:
+            with open(path, "rb") as f:
+                data = f.read()
+        except OSError:
+            continue
+        if b"\0" in data[:8000]:
+            continue  # 二進位檔
+        text = data.decode("utf-8", errors="ignore")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if _LOCAL_PATH_RE.search(line):
+                found.append(f"{path}:{lineno} 含本機絕對路徑（可能洩漏使用者名稱），請改用相對路徑")
+                break
+    return found
