@@ -168,15 +168,7 @@ function artistMatchesQuery(a, q) {
 function buildPlaylistForCurrentTab() {
     let list = [];
     if (currentTab === 'history') {
-        let recs = records;
-        if (searchQuery) {
-            recs = recs.filter(r => 
-                (r.song && r.song.title_main.toLowerCase().includes(searchQuery)) ||
-                (r.song && r.song.artists && r.song.artists.some(a => artistMatchesQuery(a, searchQuery))) ||
-                (r.video && r.video.title.toLowerCase().includes(searchQuery))
-            );
-        }
-        list = recs.map((r, i) => ({
+        list = filterHistoryRecords().map((r, i) => ({
             id: r.id || ('hist_' + i),
             videoId: r.video_id,
             timestamp: r.timestamp_seconds || 0,
@@ -250,6 +242,12 @@ function updatePlayingTrackHighlight(videoId, timestamp) {
         const onclickAttr = el.getAttribute('onclick') || '';
         if (onclickAttr.includes(`'${videoId}'`) && (onclickAttr.includes(`, ${timestamp},`) || onclickAttr.includes(`, ${timestamp})`))) {
             el.classList.add('is-playing');
+            // 連續播放進入已收合的場次時，自動展開讓播放中的歌曲看得到
+            const group = el.closest('details.stream-group');
+            if (group && !group.open) {
+                group.open = true;
+                historyGroupOpenState.set(group.dataset.videoId, true);
+            }
         }
     });
 }
@@ -952,47 +950,124 @@ function renderVideos(gridId, types) {
     }).join('') || `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-video-slash fa-3x" style="margin-bottom:16px; opacity:0.5;"></i><br>${_('No videos here yet!')}</div>`;
 }
 
+function filterHistoryRecords() {
+    if (!searchQuery) return records;
+    return records.filter(r =>
+        (r.song && r.song.title_main.toLowerCase().includes(searchQuery)) ||
+        (r.song && r.song.artists && r.song.artists.some(a => artistMatchesQuery(a, searchQuery))) ||
+        (r.video && r.video.title.toLowerCase().includes(searchQuery))
+    );
+}
+
+// 依場次分組：records 已由後端依直播日期（新→舊）、場內秒數（前→後）排好，
+// 相鄰且同一支影片的紀錄即為同一場。
+function groupRecordsByStream(recs) {
+    const groups = [];
+    recs.forEach(r => {
+        const last = groups[groups.length - 1];
+        if (last && last.videoId === r.video_id) {
+            last.records.push(r);
+        } else {
+            groups.push({ videoId: r.video_id, video: r.video, records: [r] });
+        }
+    });
+    return groups;
+}
+
+// 使用者手動展開／收合過的場次；沒動過的場次預設只展開最新幾場
+const HISTORY_DEFAULT_OPEN = 3;
+const historyGroupOpenState = new Map();
+
+window.onHistoryGroupToggle = (el) => {
+    historyGroupOpenState.set(el.dataset.videoId, el.open);
+};
+
+window.setAllHistoryGroups = (open) => {
+    document.querySelectorAll('#history-list details.stream-group').forEach(d => {
+        d.open = open;
+        historyGroupOpenState.set(d.dataset.videoId, open);
+    });
+};
+
+window.playHistoryStream = (event, videoId) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const first = filterHistoryRecords().find(r => r.video_id === videoId);
+    if (!first) return;
+    const songTitle = first.song ? first.song.title_main : _('Unknown');
+    const artists = first.song && first.song.artists && first.song.artists.length > 0 ? first.song.artists.map(a => a.name_main).join(', ') : _('Unknown');
+    playSong(first.video_id, first.timestamp_seconds, songTitle, artists);
+};
+
 function renderHistory() {
     const list = document.getElementById('history-list');
     if (!list) return;
 
-    let recs = records;
-    if (searchQuery) {
-        recs = recs.filter(r => 
-            (r.song && r.song.title_main.toLowerCase().includes(searchQuery)) ||
-            (r.song && r.song.artists && r.song.artists.some(a => artistMatchesQuery(a, searchQuery))) ||
-            (r.video && r.video.title.toLowerCase().includes(searchQuery))
-        );
+    const groups = groupRecordsByStream(filterHistoryRecords());
+    if (groups.length === 0) {
+        list.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-clock-rotate-left fa-3x" style="margin-bottom:16px; opacity:0.5;"></i><br>' + escapeHtml(_('No singing history yet!')) + '</div>';
+        return;
     }
 
-    list.innerHTML = recs.map((r, idx) => {
-        const songTitle = r.song ? r.song.title_main : _('Unknown');
-        const artists = r.song && r.song.artists && r.song.artists.length > 0 ? r.song.artists.map(a => a.name_main).join(', ') : _('Unknown');
-        const videoTitle = r.video ? r.video.title : _('Unknown');
-        const dateStr = r.video && r.video.published_at ? r.video.published_at.split('T')[0] : '';
-        
-        return `
-            <div class="track-item" onclick="playSong('${escapeJsInAttr(r.video_id)}', ${r.timestamp_seconds}, '${escapeJsInAttr(songTitle)}', '${escapeJsInAttr(artists)}')">
-                <div class="track-index-wrapper">
-                    <span class="track-index">${idx + 1}</span>
-                    <span class="track-play-btn"><i class="fa-solid fa-play"></i></span>
-                </div>
-                <div class="track-info">
-                    <div style="font-size:15px; font-weight:500; color:var(--text-bright); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(songTitle)}</div>
-                    <div style="font-size:13px; color:var(--text-muted); display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                        <span>${escapeHtml(artists)}</span>
-                        <span>•</span>
-                        <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px;">${escapeHtml(videoTitle)}</span>
-                        <span>•</span>
-                        <span>${escapeHtml(dateStr)}</span>
-                    </div>
-                </div>
-                <div style="color: var(--text-muted); font-variant-numeric: tabular-nums;">
-                    ${formatSeconds(r.timestamp_seconds)}
-                </div>
+    const totalSongs = groups.reduce((n, g) => n + g.records.length, 0);
+    const toolbar = `
+        <div class="history-toolbar">
+            <span class="history-summary">${escapeHtml(_f('{n} streams · {m} songs', { n: groups.length, m: totalSongs }))}</span>
+            <div class="history-toolbar-actions">
+                <button type="button" class="pill-btn pill-btn-xs" onclick="setAllHistoryGroups(true)"><i class="fa-solid fa-angles-down"></i> ${escapeHtml(_('Expand All'))}</button>
+                <button type="button" class="pill-btn pill-btn-xs" onclick="setAllHistoryGroups(false)"><i class="fa-solid fa-angles-up"></i> ${escapeHtml(_('Collapse All'))}</button>
             </div>
-        `;
-    }).join('') || '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-clock-rotate-left fa-3x" style="margin-bottom:16px; opacity:0.5;"></i><br>' + escapeHtml(_('No singing history yet!')) + '</div>';
+        </div>`;
+
+    const groupsHtml = groups.map((g, gIdx) => {
+        const videoTitle = g.video ? g.video.title : _('Unknown');
+        const dateStr = g.video && g.video.published_at ? g.video.published_at.split('T')[0] : '';
+        // 搜尋時展開所有符合的場次；否則依使用者操作，沒動過的預設展開最新幾場
+        const isOpen = searchQuery
+            ? true
+            : (historyGroupOpenState.has(g.videoId) ? historyGroupOpenState.get(g.videoId) : gIdx < HISTORY_DEFAULT_OPEN);
+        const safeVid = escapeJsInAttr(g.videoId);
+
+        const tracks = g.records.map((r, idx) => {
+            const songTitle = r.song ? r.song.title_main : _('Unknown');
+            const artists = r.song && r.song.artists && r.song.artists.length > 0 ? r.song.artists.map(a => a.name_main).join(', ') : _('Unknown');
+            return `
+                <div class="track-item" onclick="playSong('${safeVid}', ${r.timestamp_seconds}, '${escapeJsInAttr(songTitle)}', '${escapeJsInAttr(artists)}')">
+                    <div class="track-index-wrapper">
+                        <span class="track-index">${idx + 1}</span>
+                        <span class="track-play-btn"><i class="fa-solid fa-play"></i></span>
+                    </div>
+                    <div class="track-info">
+                        <div style="font-size:15px; font-weight:500; color:var(--text-bright); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(songTitle)}</div>
+                        <div style="font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(artists)}</div>
+                    </div>
+                    <div style="color: var(--text-muted); font-variant-numeric: tabular-nums;">
+                        ${formatSeconds(r.timestamp_seconds)}
+                    </div>
+                </div>`;
+        }).join('');
+
+        return `
+            <details class="stream-group" data-video-id="${escapeHtml(g.videoId)}"${isOpen ? ' open' : ''} ontoggle="onHistoryGroupToggle(this)">
+                <summary class="stream-group-header">
+                    <i class="fa-solid fa-chevron-right stream-group-caret"></i>
+                    <div class="stream-group-info">
+                        <div class="stream-group-title">${escapeHtml(videoTitle)}</div>
+                        <div class="stream-group-meta">
+                            <span>${escapeHtml(dateStr)}</span>
+                            <span class="chip">${escapeHtml(_f('{n} songs', { n: g.records.length }))}</span>
+                        </div>
+                    </div>
+                    <div class="stream-group-actions">
+                        <button type="button" class="pill-btn pill-btn-xs" onclick="playHistoryStream(event, '${safeVid}')" title="${escapeHtml(_('Play this stream'))}"><i class="fa-solid fa-play"></i> <span class="stream-group-btn-label">${escapeHtml(_('Play this stream'))}</span></button>
+                        <a class="stream-group-yt" href="https://www.youtube.com/watch?v=${encodeURIComponent(g.videoId)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="${escapeHtml(_('Open stream on YouTube'))}" aria-label="${escapeHtml(_('Open stream on YouTube'))}"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </summary>
+                <div class="stream-group-tracks">${tracks}</div>
+            </details>`;
+    }).join('');
+
+    list.innerHTML = toolbar + groupsHtml;
 }
 
 // UI Helpers (Lightbox, Export)

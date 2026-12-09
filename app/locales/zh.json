@@ -268,5 +268,10 @@
     "Clip tag: Chat": "💬 雜談",
     "Clip tag: Gaming": "🎮 遊戲",
     "Clip tag: Meme": "🤪 迷因",
-    "fan_site_disclaimer": "本網頁為【粉絲自主建立】之非官方個人歌唱存檔展示網頁，僅供同好交流與宣傳推廣"
+    "fan_site_disclaimer": "本網頁為【粉絲自主建立】之非官方個人歌唱存檔展示網頁，僅供同好交流與宣傳推廣",
+    "{n} streams · {m} songs": "共 {n} 場歌回 · {m} 首",
+    "Expand All": "全部展開",
+    "Collapse All": "全部收合",
+    "Play this stream": "播放本場",
+    "Open stream on YouTube": "在 YouTube 開啟這場直播"
 }

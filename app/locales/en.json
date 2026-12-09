@@ -268,5 +268,10 @@
     "Clip tag: Chat": "💬 Chatting",
     "Clip tag: Gaming": "🎮 Gaming",
     "Clip tag: Meme": "🤪 Memes",
-    "fan_site_disclaimer": "This is an unofficial, fan-made singing archive, created only for fans to share and promote the VTuber."
+    "fan_site_disclaimer": "This is an unofficial, fan-made singing archive, created only for fans to share and promote the VTuber.",
+    "{n} streams · {m} songs": "{n} streams · {m} songs",
+    "Expand All": "Expand all",
+    "Collapse All": "Collapse all",
+    "Play this stream": "Play this stream",
+    "Open stream on YouTube": "Open this stream on YouTube"
 }
