@@ -441,6 +441,51 @@ def diagnostics():
     report = diagnostics_service.get_system_health_report()
     return render_template('admin/diagnostics.html', report=report)
 
+
+# --- UI Style Guide (僅本機後台，不會被 build_static.py 打包) ---
+def _load_design_tokens():
+    """解析 tokens.css 的 :root 區塊，依前綴分組回傳 [(group, [(name, value, comment)])]。
+
+    頁面直接讀 tokens.css，因此新增或刪除 token 後 style guide 會自動同步。
+    """
+    import os
+    import re
+
+    path = os.path.join(current_app.static_folder, 'css', 'tokens.css')
+    with open(path, encoding='utf-8') as f:
+        css = f.read()
+
+    root_match = re.search(r':root\s*\{(.*?)\n\}', css, flags=re.S)
+    body = root_match.group(1) if root_match else ''
+
+    groups = [
+        ('font-size', '字級 Font Size', lambda n: n.startswith('--font-size-')),
+        ('spacing', '間距 Spacing', lambda n: n.startswith('--spacing-')),
+        ('radius', '圓角 Radius', lambda n: n.startswith('--radius')),
+        ('shadow', '陰影 Shadow', lambda n: n.startswith('--shadow-') or n.startswith('--text-shadow')),
+        ('typography', '字體 Typography', lambda n: n.startswith('--font-') or n in ('--base-size', '--line-height')),
+        ('motion', '動態 Motion', lambda n: n.startswith('--transition') or n.startswith('--ease')),
+        ('z', '層級 Z-index', lambda n: n.startswith('--z-')),
+        ('layout', '版面 Layout', lambda n: n in ('--sidebar-width', '--header-height', '--grid-columns')),
+        ('color', '顏色 Color', lambda n: True),
+    ]
+    buckets = {key: [] for key, _, _ in groups}
+
+    pattern = re.compile(r'(--[\w-]+)\s*:\s*([^;]+);[ \t]*(?:/\*\s*(.*?)\s*\*/)?')
+    for name, value, comment in pattern.findall(body):
+        for key, _, match in groups:
+            if match(name):
+                buckets[key].append((name, value.strip(), comment or ''))
+                break
+
+    return [(key, label, buckets[key]) for key, label, _ in groups if buckets[key]]
+
+
+@admin_bp.route('/styleguide')
+@login_required
+def styleguide():
+    return render_template('admin/styleguide.html', token_groups=_load_design_tokens())
+
 @admin_bp.route('/diagnostics/auto_link_duplicates', methods=['POST'])
 def diagnostics_auto_link_duplicates():
     res = diagnostics_service.auto_link_duplicates()

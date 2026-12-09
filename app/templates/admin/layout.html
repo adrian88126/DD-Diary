@@ -84,6 +84,9 @@
       <a href="{{ url_for('admin.diagnostics') }}" class="{{ 'active' if 'diagnostic' in request.endpoint else '' }}">
         <i class="fa-solid fa-wrench"></i> <span class="sidebar-text">{{ _('Diagnostics') }}</span>
       </a>
+      <a href="{{ url_for('admin.styleguide') }}" class="{{ 'active' if request.endpoint == 'admin.styleguide' else '' }}">
+        <i class="fa-solid fa-swatchbook"></i> <span class="sidebar-text">UI Style Guide</span>
+      </a>
       <hr style="border: 1px solid var(--card-border); margin: var(--spacing-sm) 0;" />
       <a href="{{ url_for('main.lobby') }}">
         <i class="fa-solid fa-house"></i> <span class="sidebar-text">{{ _('Home') }}</span>

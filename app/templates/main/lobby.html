@@ -33,7 +33,7 @@
                 <span>{{ _('Linked Videos:') }} {{ total_videos or '0' }} {{ _('unit_videos') }}</span>
             </div>
             <a href="{{ artists_url or url_for('main.artists_catalog') }}" class="stat-pill stat-pill-link" title="{{ _('Artist Songlist') }}">
-                <i class="fa-solid fa-compact-disc" style="color:#38bdf8;"></i>
+                <i class="fa-solid fa-compact-disc" style="color:var(--neon-blue);"></i>
                 <span>{{ _('Original Artists:') }} {{ total_artists or '0' }} {{ _('unit_artists') }}</span>
                 <i class="fa-solid fa-arrow-right" style="font-size:11px; color:var(--neon-purple);"></i>
             </a>
@@ -41,15 +41,15 @@
 
         <!-- 搜尋工具列 -->
         <div class="lobby-toolbar">
-            <div class="search-input-wrapper">
+            <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass search-icon"></i>
                 <input type="text" id="lobby-search-input" placeholder="{{ _('Search VTubers, JP/ZH names, or bio...') }}" oninput="onLobbySearchInput()">
-                <button id="clear-lobby-search-btn" class="clear-search-btn" onclick="clearLobbySearch()" title="{{ _('Cancel') }}">
+                <button id="clear-lobby-search-btn" class="search-clear" onclick="clearLobbySearch()" title="{{ _('Cancel') }}">
                     <i class="fa-solid fa-circle-xmark"></i>
                 </button>
             </div>
             <!-- 切換檢視按鈕 -->
-            <button id="view-toggle-btn" class="view-toggle-btn" onclick="toggleLobbyView()" title="{{ _('View Schedule') }}">
+            <button id="view-toggle-btn" class="pill-btn pill-btn-accent view-toggle-btn" onclick="toggleLobbyView()" title="{{ _('View Schedule') }}">
                 <i class="fa-regular fa-calendar-days"></i> <span>{{ _('View Schedule') }}</span>
             </button>
         </div>
@@ -95,9 +95,9 @@
 
                 <!-- 週表篩選按鈕列 -->
                 <div class="schedule-filter-tabs">
-                    <button class="schedule-tab-btn active" onclick="filterScheduleTab('all', this)">{{ _('All') }}</button>
+                    <button class="pill-btn pill-btn-xs schedule-tab-btn active" onclick="filterScheduleTab('all', this)">{{ _('All') }}</button>
                     {% for vt in vtubers %}
-                    <button class="schedule-tab-btn" onclick="filterScheduleTab('{{ vt.id }}', this)">{{ vt.name_main.split(' ')[0] }}</button>
+                    <button class="pill-btn pill-btn-xs schedule-tab-btn" onclick="filterScheduleTab('{{ vt.id }}', this)">{{ vt.name_main.split(' ')[0] }}</button>
                     {% endfor %}
                 </div>
 
@@ -124,10 +124,10 @@
                             <img src="{{ vt.schedule_image_url }}" alt="{{ vt.name_main }}" loading="lazy" decoding="async">
                         </div>
                         <div class="schedule-actions">
-                            <button class="schedule-action-btn" onclick="openScheduleGalleryByVtuberId({{ vt.id }})">
+                            <button class="pill-btn pill-btn-xs" onclick="openScheduleGalleryByVtuberId({{ vt.id }})">
                                 <i class="fa-solid fa-magnifying-glass-plus" style="color:var(--neon-purple);"></i> {{ _('Enlarge') }}
                             </button>
-                            <a href="{{ vt.schedule_image_url }}" target="_blank" class="schedule-action-btn" title="{{ _('Original Link') }}">
+                            <a href="{{ vt.schedule_image_url }}" target="_blank" class="pill-btn pill-btn-xs" title="{{ _('Original Link') }}">
                                 <i class="fa-solid fa-arrow-up-right-from-square" style="opacity:0.7;"></i> {{ _('Original Link') }}
                             </a>
                         </div>

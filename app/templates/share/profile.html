@@ -107,7 +107,7 @@
                             <div class="player-song-title" id="current-song-title">{{ _('Not playing') }}</div>
                             <div class="player-singer-name" id="current-singer-name"><i class="fa-solid fa-user"></i> {{ _('Click a track or Random Radio to listen') }}</div>
                         </div>
-                        <button type="button" class="mobile-video-toggle-btn" onclick="toggleFloatingPlayerMinimize()" title="Expand / Collapse">
+                        <button type="button" class="pill-btn pill-btn-xs mobile-video-toggle-btn" onclick="toggleFloatingPlayerMinimize()" title="Expand / Collapse">
                             <i class="fa-solid fa-tv"></i> <span class="mobile-video-toggle-label">{{ _('Expand Video') }}</span>
                         </button>
                     </div>
@@ -155,14 +155,14 @@
 
             <!-- 手機版專屬：快速滑動分頁膠囊列 -->
             <div class="mobile-tabs-bar" id="mobile-tabs-bar">
-                <button type="button" class="mobile-tab-pill active" data-tab="bio" onclick="switchTab('bio')"><i class="fa-solid fa-user"></i> {{ _('Overview') }}</button>
-                <button type="button" class="mobile-tab-pill" data-tab="requestable" onclick="switchTab('requestable')"><i class="fa-solid fa-list"></i> {{ _('Song List') }}</button>
-                <button type="button" class="mobile-tab-pill" data-tab="singing" onclick="switchTab('singing')"><i class="fa-solid fa-microphone"></i> {{ _('Singing Streams') }}</button>
-                <button type="button" class="mobile-tab-pill" data-tab="history" onclick="switchTab('history')"><i class="fa-solid fa-clock-rotate-left"></i> {{ _('Singing History') }}</button>
-                <button type="button" class="mobile-tab-pill" data-tab="live" onclick="switchTab('live')"><i class="fa-solid fa-video"></i> {{ _('Other Streams') }}</button>
-                <button type="button" class="mobile-tab-pill" data-tab="mv" onclick="switchTab('mv')"><i class="fa-solid fa-film"></i> {{ _('MV') }}</button>
+                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill active" data-tab="bio" onclick="switchTab('bio')"><i class="fa-solid fa-user"></i> {{ _('Overview') }}</button>
+                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="requestable" onclick="switchTab('requestable')"><i class="fa-solid fa-list"></i> {{ _('Song List') }}</button>
+                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="singing" onclick="switchTab('singing')"><i class="fa-solid fa-microphone"></i> {{ _('Singing Streams') }}</button>
+                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="history" onclick="switchTab('history')"><i class="fa-solid fa-clock-rotate-left"></i> {{ _('Singing History') }}</button>
+                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="live" onclick="switchTab('live')"><i class="fa-solid fa-video"></i> {{ _('Other Streams') }}</button>
+                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="mv" onclick="switchTab('mv')"><i class="fa-solid fa-film"></i> {{ _('MV') }}</button>
                 {% if clips and clips|length > 0 %}
-                <button type="button" class="mobile-tab-pill" data-tab="clips" onclick="switchTab('clips')"><i class="fa-solid fa-scissors"></i> {{ _('Featured Clips') }}</button>
+                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="clips" onclick="switchTab('clips')"><i class="fa-solid fa-scissors"></i> {{ _('Featured Clips') }}</button>
                 {% endif %}
             </div>
 
@@ -173,16 +173,16 @@
 
             <div class="main-content-inner main-content-scroll container fade-in stagger-2">
                 <div class="toolbar">
-                    <div class="search-input-wrapper">
-                        <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 16px; color: var(--text-muted);"></i>
-                        <input type="text" id="share-search-input" placeholder="{{ _('Search song title or artist...') }}" style="padding-left: 40px;">
-                        <button id="clear-search-btn" onclick="clearSearchInput()" title="{{ _('Cancel') }}"><i class="fa-solid fa-times"></i></button>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="share-search-input" placeholder="{{ _('Search song title or artist...') }}">
+                        <button id="clear-search-btn" class="search-clear" onclick="clearSearchInput()" title="{{ _('Cancel') }}"><i class="fa-solid fa-times"></i></button>
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <button id="radio-mode-btn" onclick="startRadioMode()" class="btn-radio-mode" title="{{ _('Random Radio') }}">
+                        <button id="radio-mode-btn" onclick="startRadioMode()" class="pill-btn btn-radio-mode" title="{{ _('Random Radio') }}">
                             <i class="fa-solid fa-radio"></i> {{ _('Random Radio') }}
                         </button>
-                        <button id="export-excel-btn" onclick="exportToExcel()" class="btn-export">
+                        <button id="export-excel-btn" onclick="exportToExcel()" class="pill-btn btn-export">
                             <i class="fa-solid fa-file-csv"></i> {{ _('Export Excel') }}
                         </button>
                     </div>

@@ -169,7 +169,7 @@
         </div>
         {% if report.songs.duplicate_songs %}
         <div class="admin-table-container" style="max-height: 180px; overflow-y: auto; margin-bottom: 0;">
-          <table class="admin-data-table" style="font-size: 0.85rem;">
+          <table class="data-table admin-data-table" style="font-size: 0.85rem;">
             <thead>
               <tr><th>標題</th><th>重複 ID 清單</th><th>歌手</th></tr>
             </thead>
@@ -197,7 +197,7 @@
         </div>
         {% if report.songs.duplicate_artists %}
         <div class="admin-table-container" style="max-height: 180px; overflow-y: auto; margin-bottom: 0;">
-          <table class="admin-data-table" style="font-size: 0.85rem;">
+          <table class="data-table admin-data-table" style="font-size: 0.85rem;">
             <thead>
               <tr><th>歌手名</th><th>重複 ID</th></tr>
             </thead>
@@ -224,7 +224,7 @@
         </div>
         {% if report.songs.wikidata_duplicate_artists %}
         <div class="admin-table-container" style="max-height: 180px; overflow-y: auto; margin-bottom: 0;">
-          <table class="admin-data-table" style="font-size: 0.85rem;">
+          <table class="data-table admin-data-table" style="font-size: 0.85rem;">
             <thead>
               <tr><th>Wikidata QID</th><th>重複歌手</th></tr>
             </thead>
@@ -282,7 +282,7 @@
         </div>
         {% if report.clips.unassociated_vtuber_clips %}
         <div class="admin-table-container" style="max-height: 160px; overflow-y: auto; margin-bottom: 0;">
-          <table class="admin-data-table" style="font-size: 0.85rem;">
+          <table class="data-table admin-data-table" style="font-size: 0.85rem;">
             <thead><tr><th>標題</th><th>操作</th></tr></thead>
             <tbody>
               {% for c in report.clips.unassociated_vtuber_clips[:10] %}
@@ -345,7 +345,7 @@
         </div>
         {% if report.records.duplicate_records %}
         <div class="admin-table-container" style="max-height: 160px; overflow-y: auto; margin-bottom: 0;">
-          <table class="admin-data-table" style="font-size: 0.85rem;">
+          <table class="data-table admin-data-table" style="font-size: 0.85rem;">
             <thead><tr><th>影片 ID</th><th>秒數</th><th>重複筆數</th></tr></thead>
             <tbody>
               {% for d in report.records.duplicate_records %}
@@ -397,7 +397,7 @@
         </div>
         {% if report.vtubers_videos.incomplete_vtubers %}
         <div class="admin-table-container" style="max-height: 160px; overflow-y: auto; margin-bottom: 0;">
-          <table class="admin-data-table" style="font-size: 0.85rem;">
+          <table class="data-table admin-data-table" style="font-size: 0.85rem;">
             <thead><tr><th>主播</th><th>缺少項目</th><th>操作</th></tr></thead>
             <tbody>
               {% for v in report.vtubers_videos.incomplete_vtubers %}

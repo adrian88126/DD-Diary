@@ -25,14 +25,10 @@
     var isScheduleMode = layout.classList.toggle('show-schedule');
     if (isScheduleMode) {
       btn.innerHTML = '<i class="fa-solid fa-users"></i> <span>' + escapeHtml(t('View VTubers')) + '</span>';
-      btn.style.borderColor = 'rgba(52, 211, 153, 0.4)';
-      btn.style.background = 'rgba(52, 211, 153, 0.08)';
-      btn.style.color = 'var(--neon-green)';
+      btn.style.setProperty('--pill-accent', 'var(--neon-green)');
     } else {
       btn.innerHTML = '<i class="fa-regular fa-calendar-days"></i> <span>' + escapeHtml(t('View Schedule')) + '</span>';
-      btn.style.borderColor = 'rgba(167, 139, 250, 0.4)';
-      btn.style.background = 'rgba(167, 139, 250, 0.08)';
-      btn.style.color = 'var(--neon-purple)';
+      btn.style.removeProperty('--pill-accent');
     }
   }
 
