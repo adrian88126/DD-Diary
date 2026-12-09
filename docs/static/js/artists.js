@@ -95,6 +95,15 @@
     return base + slug + '?play=' + encodeURIComponent(videoId) + '&t=' + encodeURIComponent(String(timestamp || 0));
   }
 
+  // 歌名比對主標題與日文／中文／羅馬拼音標題（有填才會出現在資料中）
+  function songTitleMatches(song, q) {
+    var titles = [song.title_main, song.title_ja, song.title_zh, song.title_romaji];
+    for (var i = 0; i < titles.length; i++) {
+      if (titles[i] && titles[i].toLowerCase().indexOf(q) !== -1) return true;
+    }
+    return false;
+  }
+
   function artistMatchesSearch(artist, q) {
     if (!q) return true;
     var fields = [
@@ -112,7 +121,7 @@
     }
     var songs = artist.songs || [];
     for (var j = 0; j < songs.length; j++) {
-      if (songs[j].title_main && songs[j].title_main.toLowerCase().indexOf(q) !== -1) {
+      if (songTitleMatches(songs[j], q)) {
         return true;
       }
     }
@@ -200,7 +209,7 @@
   function renderVtuberFilterTabs() {
     var container = document.getElementById('vtuber-filter-tabs');
     if (!container) return;
-    var html = '<button type="button" class="pill-btn pill-btn-sm filter-pill-btn ' + (currentVtuberFilter === 'all' ? 'active' : '') + '" data-vtuber="all" onclick="filterArtistVtuber(\'all\')">全部主播</button>';
+    var html = '<button type="button" class="pill-btn pill-btn-sm filter-pill-btn ' + (currentVtuberFilter === 'all' ? 'active' : '') + '" data-vtuber="all" onclick="filterArtistVtuber(\'all\')">' + escapeHtml(_('All VTubers')) + '</button>';
     allVtubers.forEach(function (vt) {
       var shortName = (vt.name_main || '').split(' ')[0];
       var isAct = String(currentVtuberFilter) === String(vt.id);
@@ -217,7 +226,7 @@
     if (!listEl) return;
 
     if (filteredArtists.length === 0) {
-      listEl.innerHTML = '<div style="text-align:center; padding:28px; color:var(--text-muted); font-size:13px;">找不到符合條件的原唱歌手</div>';
+      listEl.innerHTML = '<div style="text-align:center; padding:28px; color:var(--text-muted); font-size:13px;">' + escapeHtml(_('No matching artists found')) + '</div>';
       if (loadBtn) loadBtn.style.display = 'none';
       return;
     }
@@ -238,9 +247,9 @@
         + '</div>'
         + (aliases ? '<div class="artist-item-aliases">' + escapeHtml(aliases) + '</div>' : '')
         + '<div class="artist-item-meta">'
-        + '<span><i class="fa-solid fa-music"></i> ' + st.songCount + ' 首</span>'
-        + '<span><i class="fa-solid fa-microphone-lines"></i> ' + st.recordCount + ' 次</span>'
-        + '<span><i class="fa-solid fa-user-group"></i> ' + st.vtuberCount + ' 位主播</span>'
+        + '<span><i class="fa-solid fa-music"></i> ' + escapeHtml(_f('{n} songs', { n: st.songCount })) + '</span>'
+        + '<span><i class="fa-solid fa-microphone-lines"></i> ' + escapeHtml(_f('{n} times', { n: st.recordCount })) + '</span>'
+        + '<span><i class="fa-solid fa-user-group"></i> ' + escapeHtml(_f('{n} VTubers', { n: st.vtuberCount })) + '</span>'
         + '</div>'
         + '</div>';
     }).join('');
@@ -248,7 +257,7 @@
     if (loadBtn) {
       if (filteredArtists.length > visibleLimit) {
         loadBtn.style.display = 'block';
-        loadBtn.textContent = '載入更多歌手 (尚餘 ' + (filteredArtists.length - visibleLimit) + ' 位)';
+        loadBtn.textContent = _f('Load more artists ({n} left)', { n: filteredArtists.length - visibleLimit });
       } else {
         loadBtn.style.display = 'none';
       }
@@ -259,7 +268,7 @@
     var headerEl = document.getElementById('artist-detail-header');
     var songsEl = document.getElementById('artist-songs-list');
     if (headerEl) {
-      headerEl.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted);">目前篩選條件下沒有歌手資料，請試著清空搜尋條件</div>';
+      headerEl.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted);">' + escapeHtml(_('No artists under the current filters. Try clearing the search.')) + '</div>';
     }
     if (songsEl) {
       songsEl.innerHTML = '';
@@ -310,15 +319,15 @@
       ? '<div class="artist-names-grid">' + langChips.map(function (c) {
           return '<span class="lang-chip"><span class="lang-chip-label">' + escapeHtml(c.label) + '</span>' + escapeHtml(c.val) + '</span>';
         }).join('') + '</div>'
-      : '<div style="font-size:12.5px; color:var(--text-muted); margin-top:6px;">尚未填寫其他語言別名</div>';
+      : '<div style="font-size:12.5px; color:var(--text-muted); margin-top:6px;">' + escapeHtml(_('No aliases in other languages yet')) + '</div>';
 
     var wikidataHtml = artist.wikidata_id
       ? '<div class="wikidata-chip-group">'
           + '<a class="wikidata-link-badge" href="https://www.wikidata.org/wiki/' + encodeURIComponent(artist.wikidata_id) + '" target="_blank" rel="noopener noreferrer">'
           + '<i class="fa-solid fa-database"></i> Wikidata: ' + escapeHtml(artist.wikidata_id) + ' <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10.5px;"></i></a>'
-          + '<button type="button" class="artist-action-btn artist-action-btn-sm" onclick="copyArtistQid()"><i class="fa-regular fa-copy"></i> 複製 QID</button>'
+          + '<button type="button" class="artist-action-btn artist-action-btn-sm" onclick="copyArtistQid()"><i class="fa-regular fa-copy"></i> ' + escapeHtml(_('Copy QID')) + '</button>'
         + '</div>'
-      : '<div class="wikidata-chip-group"><span style="font-size:12px; color:var(--text-muted);">尚未連結 Wikidata QID</span></div>';
+      : '<div class="wikidata-chip-group"><span style="font-size:12px; color:var(--text-muted);">' + escapeHtml(_('Not linked to a Wikidata QID yet')) + '</span></div>';
 
     if (headerEl) {
       headerEl.innerHTML =
@@ -326,18 +335,18 @@
         + '<div>'
         + '<h2 class="artist-detail-title">' + escapeHtml(artist.name_main) + '</h2>'
         + '<div style="font-size:13px; color:var(--text-muted); display:flex; gap:12px; flex-wrap:wrap;">'
-        + '<span><i class="fa-solid fa-music"></i> 收錄 <strong>' + st.songCount + '</strong> 首歌曲</span>'
-        + '<span><i class="fa-solid fa-microphone-lines"></i> 全站演唱 <strong>' + st.recordCount + '</strong> 次</span>'
-        + '<span><i class="fa-solid fa-user-group"></i> 跨 <strong>' + st.vtuberCount + '</strong> 位主播</span>'
+        + '<span><i class="fa-solid fa-music"></i> ' + _f('Songs collected: {n}', { n: '<strong>' + st.songCount + '</strong>' }) + '</span>'
+        + '<span><i class="fa-solid fa-microphone-lines"></i> ' + _f('Performances site-wide: {n}', { n: '<strong>' + st.recordCount + '</strong>' }) + '</span>'
+        + '<span><i class="fa-solid fa-user-group"></i> ' + _f('Across {n} VTubers', { n: '<strong>' + st.vtuberCount + '</strong>' }) + '</span>'
         + '</div>'
         + langHtml
         + wikidataHtml
         + '</div>'
         + '</div>'
         + '<div class="action-btn-row">'
-        + '<button type="button" class="artist-action-btn primary" onclick="playArtistAll(false)"><i class="fa-solid fa-play"></i> 播放此歌手全部</button>'
-        + '<button type="button" class="artist-action-btn" onclick="playArtistAll(true)"><i class="fa-solid fa-shuffle"></i> 隨機連播</button>'
-        + '<button type="button" class="artist-action-btn" onclick="shareSelectedArtist()"><i class="fa-solid fa-share-nodes"></i> 分享此歌手歌單</button>'
+        + '<button type="button" class="artist-action-btn primary" onclick="playArtistAll(false)"><i class="fa-solid fa-play"></i> ' + escapeHtml(_('Play all by this artist')) + '</button>'
+        + '<button type="button" class="artist-action-btn" onclick="playArtistAll(true)"><i class="fa-solid fa-shuffle"></i> ' + escapeHtml(_('Shuffle play')) + '</button>'
+        + '<button type="button" class="artist-action-btn" onclick="shareSelectedArtist()"><i class="fa-solid fa-share-nodes"></i> ' + escapeHtml(_("Share this artist's songlist")) + '</button>'
         + '</div>';
     }
 
@@ -350,13 +359,13 @@
       });
 
       if (songs.length === 0) {
-        songsEl.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted);">此篩選條件下尚無演唱紀錄</div>';
+        songsEl.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted);">' + escapeHtml(_('No records under this filter yet')) + '</div>';
       } else {
         songsEl.innerHTML = songs.map(function (song) {
           var recs = (song.records || []).filter(function (rec) {
             return vtFilter === null || rec.vtuber_id === vtFilter;
           });
-          var titleHighlight = q && song.title_main && song.title_main.toLowerCase().indexOf(q) !== -1
+          var titleHighlight = q && songTitleMatches(song, q)
             ? ' style="box-shadow:0 0 0 1px var(--neon-purple);"'
             : '';
 
@@ -374,7 +383,7 @@
               + '<span class="record-vt-dot"></span>'
               + '<span><strong>' + escapeHtml(vtName) + '</strong>' + (rec.date ? ' · ' + escapeHtml(rec.date) : '') + ' · ' + escapeHtml(timeStr) + escapeHtml(noteText) + '</span>'
               + '</button>'
-              + '<a href="' + escapeHtml(jumpUrl) + '" class="record-jump-link" title="前往主播專頁並跳轉至此時間軸"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>'
+              + '<a href="' + escapeHtml(jumpUrl) + '" class="record-jump-link" title="' + escapeHtml(_('Open the VTuber page at this timestamp')) + '"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>'
               + '</div>';
           }).join('');
 
@@ -382,10 +391,10 @@
             + '<div class="song-group-header">'
             + '<div class="song-group-title">'
             + '<span>' + escapeHtml(song.title_main) + '</span>'
-            + '<span class="chip chip-purple">' + recs.length + ' 次演唱</span>'
+            + '<span class="chip chip-purple">' + escapeHtml(_f('{n} performances', { n: recs.length })) + '</span>'
             + '<span class="chip">' + escapeHtml(song.song_type || 'cover') + '</span>'
             + '</div>'
-            + '<button type="button" class="artist-action-btn artist-action-btn-sm" onclick="copyArtistSongTitle(event, ' + song.id + ')"><i class="fa-regular fa-copy"></i> 複製歌名</button>'
+            + '<button type="button" class="artist-action-btn artist-action-btn-sm" onclick="copyArtistSongTitle(event, ' + song.id + ')"><i class="fa-regular fa-copy"></i> ' + escapeHtml(_('Copy Title')) + '</button>'
             + '</div>'
             + '<div class="song-records-wrap">' + recPills + '</div>'
             + '</div>';
@@ -440,9 +449,9 @@
     var btn = document.getElementById('artist-play-pause-btn');
     if (!btn) return;
     if (isPlaying) {
-      btn.innerHTML = '<i class="fa-solid fa-pause"></i> 暫停';
+      btn.innerHTML = '<i class="fa-solid fa-pause"></i> ' + escapeHtml(_('Pause'));
     } else {
-      btn.innerHTML = '<i class="fa-solid fa-play"></i> 播放';
+      btn.innerHTML = '<i class="fa-solid fa-play"></i> ' + escapeHtml(_('Play'));
     }
   }
 
@@ -538,8 +547,8 @@
       container.innerHTML =
         '<div class="player-placeholder-box" style="color:#fff;">'
         + '<i class="fa-solid fa-triangle-exclamation" style="font-size:24px; color:#f87171; margin-bottom:8px; display:block;"></i>'
-        + '<div style="margin-bottom:10px;">此影片無法嵌入播放 (代碼: ' + escapeHtml(event.data) + ')</div>'
-        + '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(item.videoId) + '&t=' + encodeURIComponent(String(item.timestamp || 0)) + 's" target="_blank" rel="noopener noreferrer" class="artist-action-btn primary">在 YouTube 開啟</a>'
+        + '<div style="margin-bottom:10px;">' + escapeHtml(_f("This video can't be embedded (code: {code})", { code: event.data })) + '</div>'
+        + '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(item.videoId) + '&t=' + encodeURIComponent(String(item.timestamp || 0)) + 's" target="_blank" rel="noopener noreferrer" class="artist-action-btn primary">' + escapeHtml(_('Open on YouTube')) + '</a>'
         + '</div>';
     };
 
@@ -679,7 +688,7 @@
     syncPlayerControlsUI();
     playlist = buildArtistPlaylist(artist);
     if (playlist.length === 0) {
-      if (typeof showToast === 'function') showToast('此條件下尚無可播放紀錄', 'warning');
+      if (typeof showToast === 'function') showToast(_('No playable records under this filter'), 'warning');
       return;
     }
     shuffleHistory = [];
@@ -749,7 +758,7 @@
     if (!artist || !artist.wikidata_id) return;
     copyText(artist.wikidata_id).then(function () {
       if (typeof showToast === 'function') {
-        showToast('已複製 Wikidata QID：' + artist.wikidata_id, 'success');
+        showToast(_f('Copied Wikidata QID: {qid}', { qid: artist.wikidata_id }), 'success');
       }
     });
   }
@@ -762,7 +771,7 @@
       url.searchParams.set('artist', String(artist.id));
       copyText(url.toString()).then(function () {
         if (typeof showToast === 'function') {
-          showToast('🔗 已複製「' + artist.name_main + '」歌單專屬連結！', 'success');
+          showToast(_f('toast_copied_artist_link', { name: artist.name_main }), 'success');
         }
       });
     } catch (e) {}
@@ -774,7 +783,7 @@
     if (!song) return;
     copyText(song.title_main).then(function () {
       if (typeof showToast === 'function') {
-        showToast('📋 已複製歌名：「' + song.title_main + '」', 'success');
+        showToast(_f('toast_copied_title', { title: song.title_main }), 'success');
       }
     });
   }

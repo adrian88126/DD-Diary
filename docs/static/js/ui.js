@@ -124,6 +124,20 @@ function _(key) {
     return key;
 }
 
+/**
+ * Translate, then fill {placeholders}: _f('{n} songs total', { n: 5 })
+ * Values are inserted as-is; escape them first when the result goes into HTML.
+ */
+function _f(key, params) {
+    let text = _(key);
+    if (params) {
+        Object.keys(params).forEach(name => {
+            text = text.split('{' + name + '}').join(String(params[name]));
+        });
+    }
+    return text;
+}
+
 // Keyboard activation for accessible role="button" and role="tab" elements
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -137,6 +151,7 @@ document.addEventListener('keydown', (e) => {
 
 // Make it global for easy access in other scripts or inline handlers if needed
 window._ = _;
+window._f = _f;
 window.showToast = showToast;
 window.formatSeconds = formatSeconds;
 window.openDrawer = openDrawer;

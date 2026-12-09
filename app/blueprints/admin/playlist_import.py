@@ -4,7 +4,7 @@ import json
 from flask import render_template, request, redirect, url_for, flash, jsonify, send_file, current_app
 
 from app.blueprints.admin import admin_bp
-from app.blueprints.admin._common import redirect_with_args, VALID_VIDEO_TYPES
+from app.blueprints.admin._common import redirect_with_args, VALID_VIDEO_TYPES, ADMIN_LIST_LIMIT
 from app.services import (
     vtuber_service, song_service, artist_service, video_service,
     record_service, activity_service, youtube_service, diagnostics_service,
@@ -15,7 +15,7 @@ from app.extensions import db
 # --- Playlist Import (播放清單匯入) ---
 @admin_bp.route('/clips/playlist_import')
 def playlist_import():
-    all_authors = clip_service.get_clip_authors(skip=0, limit=1000)
+    all_authors = clip_service.get_clip_authors(skip=0, limit=ADMIN_LIST_LIMIT)
     return render_template('admin/clips_playlist_import.html',
                            all_authors=all_authors,
                            playlist_result=None)
@@ -33,8 +33,8 @@ def playlist_import_fetch():
         result = clip_service.fetch_and_tag_playlist_clips(playlist_url, author_id=author_id, limit=200)
         pending_clips = result.get('clips', [])
 
-        all_authors = clip_service.get_clip_authors(skip=0, limit=1000)
-        all_vtubers = vtuber_service.get_vtubers(skip=0, limit=1000)
+        all_authors = clip_service.get_clip_authors(skip=0, limit=ADMIN_LIST_LIMIT)
+        all_vtubers = vtuber_service.get_vtubers(skip=0, limit=ADMIN_LIST_LIMIT)
         all_songs = song_service.get_songs(skip=0, limit=2000)
 
         if not pending_clips:

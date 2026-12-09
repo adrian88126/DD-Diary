@@ -495,3 +495,80 @@ body {
     font-size: var(--font-size-xs);
     font-variant-numeric: tabular-nums;
 }
+
+/* 首頁跨主播搜歌結果 */
+.lobby-song-results {
+    background: var(--glass-card-bg);
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+.lobby-song-results[hidden] {
+    display: none;
+}
+.song-results-header {
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--spacing-sm);
+}
+.song-results-header i {
+    color: var(--neon-purple);
+}
+.song-result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) 0;
+    border-top: 1px solid var(--line-subtle);
+}
+.song-result-info {
+    min-width: 0;
+    flex: 1 1 200px;
+}
+.song-result-title {
+    color: var(--text-bright);
+    font-weight: 600;
+}
+.song-result-artist {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+}
+.song-result-vts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+}
+.song-result-vt {
+    --vt-color: var(--neon-purple);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-2xs) var(--spacing-sm);
+    border-radius: var(--radius-pill);
+    border: 1px solid color-mix(in srgb, var(--vt-color) 45%, transparent);
+    background: color-mix(in srgb, var(--vt-color) 12%, transparent);
+    color: var(--text-bright);
+    font-size: var(--font-size-xs);
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+.song-result-vt:hover {
+    background: color-mix(in srgb, var(--vt-color) 25%, transparent);
+}
+.song-result-vt i {
+    color: var(--vt-color);
+    font-size: 9px;
+}
+.song-result-count {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+.song-results-empty,
+.song-results-more {
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    padding-top: var(--spacing-sm);
+}

@@ -1,5 +1,6 @@
 import os
 import sys
+import re
 import shutil
 import json
 
@@ -14,7 +15,7 @@ from app.models.song import Song
 from app.models.record import SingingRecord
 
 from app.services.artist_service import get_artist_catalog_data
-from app.services.share_service import get_vtuber_profile_payload, get_recent_singing_streams
+from app.services.share_service import get_vtuber_profile_payload, get_recent_singing_streams, get_song_search_index
 
 from flask import render_template
 
@@ -184,11 +185,14 @@ def build_language_site(
             artists_url="./artists/index.html",
             recent_streams=recent_streams,
             share_static_prefix="./share/",
+            song_index_url=("../" if is_sub_lang else "./") + "static/data/song_index.js",
         )
 
         lobby_html = lobby_html.replace(static_replace_old, static_replace_new)
         lobby_html = lobby_html.replace(static_src_old, static_src_new)
         lobby_html = lobby_html.replace(share_replace_old, share_replace_new)
+        # 主播卡片連結補上 /index.html，直接雙擊開啟（file://）時才找得到頁面
+        lobby_html = re.sub(r'href="\./share/([^"/?#]+)"', r'href="./share/\1/index.html"', lobby_html)
 
         with open(os.path.join(base_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(lobby_html)
@@ -293,6 +297,7 @@ def main(out_dir="docs"):
         records_count = db.session.query(SingingRecord).count()
         videos_count = db.session.query(Video).count()
         catalog_data = get_artist_catalog_data()
+        song_search_index = get_song_search_index()
         total_artists = len(catalog_data.get("artists", []))
 
         for vt in vtubers:
@@ -321,6 +326,13 @@ def main(out_dir="docs"):
         json.dump(pack_catalog(catalog_data), f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
     print(f"📦 已輸出共用歌手歌單資料檔：{catalog_js_path} ({total_artists} 位歌手)")
+
+    song_index_path = os.path.join(data_dir, "song_index.js")
+    with open(song_index_path, "w", encoding="utf-8") as f:
+        f.write("window.SONG_SEARCH_INDEX = ")
+        json.dump(song_search_index, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
+    print(f"📦 已輸出首頁搜歌索引：{song_index_path} ({len(song_search_index['songs'])} 首)")
 
     build_language_site(
         app, vtubers, vtuber_payloads, songs_count, records_count, videos_count, total_artists,

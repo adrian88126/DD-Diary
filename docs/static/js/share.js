@@ -31,15 +31,22 @@ function buildArtistsCatalogUrl(artistId) {
 }
 
 // Active states
-let currentTab = 'bio'; // 'bio' is default from HTML
+let currentTab = 'requestable'; // 預設分頁是「歌單」，與 profile.html 的 active 標記一致
 let searchQuery = '';
 let currentOtherVideoFilter = 'all';
 let currentRepertoireSort = 'count';
 
 function startShareApp() {
     initTabs();
+    // ?tab=history 之類的網址可直接開指定分頁
+    const tabParam = new URLSearchParams(window.location.search).get('tab');
+    if (tabParam && tabParam !== currentTab && document.getElementById(`tab-link-${tabParam}`)) {
+        currentTab = tabParam;
+        window.switchTab(tabParam);
+    }
     initSearch();
     if (typeof syncPlayerControlsUI === 'function') syncPlayerControlsUI();
+    updateFavoritesCount();
     renderAll();
     checkUrlAutoPlay();
 }
@@ -165,23 +172,30 @@ function artistMatchesQuery(a, q) {
     );
 }
 
+// 歌名比對主標題與日文／中文／羅馬拼音標題（有填才會出現在資料中）
+function songMatchesQuery(song, q) {
+    if (!song || !q) return false;
+    return [song.title_main, song.title_ja, song.title_zh, song.title_romaji]
+        .some(t => t && t.toLowerCase().includes(q));
+}
+
 function buildPlaylistForCurrentTab() {
     let list = [];
     if (currentTab === 'history') {
-        let recs = records;
-        if (searchQuery) {
-            recs = recs.filter(r => 
-                (r.song && r.song.title_main.toLowerCase().includes(searchQuery)) ||
-                (r.song && r.song.artists && r.song.artists.some(a => artistMatchesQuery(a, searchQuery))) ||
-                (r.video && r.video.title.toLowerCase().includes(searchQuery))
-            );
-        }
-        list = recs.map((r, i) => ({
+        list = filterHistoryRecords().map((r, i) => ({
             id: r.id || ('hist_' + i),
             videoId: r.video_id,
             timestamp: r.timestamp_seconds || 0,
             title: r.song ? r.song.title_main : 'Unknown Song',
             singer: (r.song && r.song.artists && r.song.artists.length > 0) ? r.song.artists.map(a => a.name_main).join(', ') : (vtuber.name_main || '')
+        }));
+    } else if (currentTab === 'favorites') {
+        list = filterFavorites().map(f => ({
+            id: f.key,
+            videoId: f.videoId,
+            timestamp: f.t || 0,
+            title: f.title,
+            singer: f.singer || (vtuber.name_main || '')
         }));
     } else if (currentTab === 'requestable') {
         const uniqueSongs = new Map();
@@ -192,7 +206,7 @@ function buildPlaylistForCurrentTab() {
         let songs = Array.from(uniqueSongs.values());
         if (searchQuery) {
             songs = songs.filter(s => 
-                (s.title_main && s.title_main.toLowerCase().includes(searchQuery)) ||
+                songMatchesQuery(s, searchQuery) ||
                 (s.artists && s.artists.some(a => artistMatchesQuery(a, searchQuery)))
             );
         }
@@ -250,6 +264,12 @@ function updatePlayingTrackHighlight(videoId, timestamp) {
         const onclickAttr = el.getAttribute('onclick') || '';
         if (onclickAttr.includes(`'${videoId}'`) && (onclickAttr.includes(`, ${timestamp},`) || onclickAttr.includes(`, ${timestamp})`))) {
             el.classList.add('is-playing');
+            // 連續播放進入已收合的場次時，自動展開讓播放中的歌曲看得到
+            const group = el.closest('details.stream-group');
+            if (group && !group.open) {
+                group.open = true;
+                historyGroupOpenState.set(group.dataset.videoId, true);
+            }
         }
     });
 }
@@ -440,9 +460,9 @@ window.playSong = (videoId, timestamp = 0, title = '', singer = '', fromRadio = 
             container.innerHTML = `
                 <div style="background:#000; color:#fff; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding: 20px;">
                     <i class="fa-solid fa-triangle-exclamation" style="font-size:24px; color:#f87171; margin-bottom:10px;"></i>
-                    <div style="font-size:14px; margin-bottom:12px;">上傳者已停用此影片的嵌入功能</div>
+                    <div style="font-size:14px; margin-bottom:12px;">${escapeHtml(_('Embedding disabled by uploader'))}</div>
                     <a href="https://www.youtube.com/watch?v=${vid}&t=${ts}s" target="_blank" class="btn-outline btn-sm" style="color:var(--vtuber-active-theme); border-color:var(--vtuber-active-theme); font-weight:600; text-decoration:none;">
-                        <i class="fa-brands fa-youtube"></i> 在 YouTube 上完整觀看
+                        <i class="fa-brands fa-youtube"></i> ${escapeHtml(_('Watch full video on YouTube'))}
                     </a>
                 </div>
             `;
@@ -450,7 +470,7 @@ window.playSong = (videoId, timestamp = 0, title = '', singer = '', fromRadio = 
              container.innerHTML = `
                 <div style="background:#000; color:#fff; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
                     <i class="fa-solid fa-circle-exclamation" style="font-size:24px; color:#f87171; margin-bottom:10px;"></i>
-                    <div style="font-size:14px;">影片無法播放 (錯誤碼: ${event.data})</div>
+                    <div style="font-size:14px;">${escapeHtml(_f('Video unavailable (error code: {code})', { code: event.data }))}</div>
                 </div>
             `;
         }
@@ -501,7 +521,7 @@ window.toggleFloatingPlayerMinimize = () => {
         const isExpanded = wrapper.classList.toggle('mobile-video-expanded');
         wrapper.classList.remove('minimized');
         const lbl = document.querySelector('.mobile-video-toggle-label');
-        if (lbl) lbl.textContent = isExpanded ? '收合畫面' : '展開畫面';
+        if (lbl) lbl.textContent = isExpanded ? _('Collapse Video') : _('Expand Video');
     } else {
         wrapper.classList.toggle('minimized');
     }
@@ -534,6 +554,7 @@ function renderCurrentTab() {
     switch(currentTab) {
         case 'bio': renderBio(); break;
         case 'requestable': renderRepertoire(); break;
+        case 'favorites': renderFavorites(); break;
         case 'singing': renderVideos('singing-grid', ['stream_singing']); break;
         case 'live': renderOtherVideosFiltered(); break;
         case 'history': renderHistory(); break;
@@ -569,7 +590,7 @@ function renderBio() {
             const safeArtistsJs = escapeJsInAttr(artists);
             const clickHandler = rec ? `onclick="playSong('${escapeJsInAttr(rec.video_id)}', ${rec.timestamp_seconds || 0}, '${safeTitleJs}', '${safeArtistsJs}')"` : '';
             return `
-                <li class="leaderboard-item ${rec ? 'clickable' : ''}" ${clickHandler} title="${rec ? '點擊直接播放此代表作' : ''}">
+                <li class="leaderboard-item ${rec ? 'clickable' : ''}" ${clickHandler} title="${rec ? escapeHtml(_('Click to play this signature song')) : ''}">
                     <div class="leaderboard-left">
                         <span class="rank-num">${numStr}</span>
                         <span class="leaderboard-title">${escapeHtml(title)}</span>
@@ -601,10 +622,10 @@ function renderBio() {
             const numStr = String(idx + 1).padStart(2, '0');
             const safeArtistJs = escapeJsInAttr(artistName);
             const catalogLink = aid
-                ? `<a href="${escapeHtml(buildArtistsCatalogUrl(aid))}" onclick="event.stopPropagation();" title="在全站原唱歌手歌單查看其他主播翻唱" style="margin-left:6px; color:var(--text-muted); text-decoration:none; font-size:11px;"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>`
+                ? `<a href="${escapeHtml(buildArtistsCatalogUrl(aid))}" onclick="event.stopPropagation();" title="${escapeHtml(_("See other VTubers' covers in the artist catalog"))}" style="margin-left:6px; color:var(--text-muted); text-decoration:none; font-size:11px;"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>`
                 : '';
             return `
-                <li class="leaderboard-item clickable" onclick="filterByArtistFromBio('${safeArtistJs}')" title="點擊查看該原唱歌手的所有翻唱歌曲">
+                <li class="leaderboard-item clickable" onclick="filterByArtistFromBio('${safeArtistJs}')" title="${escapeHtml(_('Show all covers of this artist'))}">
                     <div class="leaderboard-left">
                         <span class="rank-num">${numStr}</span>
                         <span class="leaderboard-title">${escapeHtml(artistName)}</span>
@@ -774,7 +795,7 @@ window.copySongTitle = (event, title) => {
     if (event) event.stopPropagation();
     copyTextWithFallback(title).then(() => {
         if (typeof showToast === 'function') {
-            showToast(`📋 已複製歌名：「${title}」！可直接貼至聊天室點歌`, 'success');
+            showToast(_f('toast_copied_title_request', { title: title }), 'success');
         }
     });
 };
@@ -782,7 +803,7 @@ window.copySongTitle = (event, title) => {
 window.shareCurrentSong = () => {
     if (!currentPlaying || !currentPlaying.videoId) {
         if (typeof showToast === 'function') {
-            showToast('請先點選任一首歌曲開始播放，再複製分享連結！', 'warning');
+            showToast(_('Play a song first, then copy its share link!'), 'warning');
         }
         return;
     }
@@ -792,12 +813,12 @@ window.shareCurrentSong = () => {
         url.searchParams.set('t', String(currentPlaying.timestamp || 0));
         copyTextWithFallback(url.toString()).then(() => {
             if (typeof showToast === 'function') {
-                showToast(`🔗 已複製「${currentPlaying.title || '當前歌曲'}」直達播放連結！`, 'success');
+                showToast(_f('toast_copied_song_link', { title: currentPlaying.title || _('Current song') }), 'success');
             }
         });
     } catch (e) {
         if (typeof showToast === 'function') {
-            showToast('複製連結失敗', 'error');
+            showToast(_('Failed to copy link'), 'error');
         }
     }
 };
@@ -805,8 +826,9 @@ window.shareCurrentSong = () => {
 function checkUrlAutoPlay() {
     try {
         const params = new URLSearchParams(window.location.search);
-        const playVid = params.get('play') || params.get('v');
-        if (!playVid) return;
+        // 只認 ?play=；且必須是 YouTube 影片 ID 格式，避免其他網址參數被誤當成影片
+        const playVid = params.get('play');
+        if (!playVid || !/^[A-Za-z0-9_-]{11}$/.test(playVid)) return;
         const playTs = parseInt(params.get('t') || '0', 10) || 0;
 
         // Find matching record or video for title & artist display
@@ -815,7 +837,7 @@ function checkUrlAutoPlay() {
             matchedRec = records.find(r => r.video_id === playVid);
         }
 
-        let songTitle = '指定分享片段';
+        let songTitle = _('Shared clip');
         let singerName = vtuber.name_main || 'VTuber';
 
         if (matchedRec && matchedRec.song) {
@@ -834,6 +856,193 @@ function checkUrlAutoPlay() {
     }
 }
 
+// ==========================================================================
+// 我的收藏：觀眾把喜歡的「某一次演唱」（影片＋秒數）存在自己的瀏覽器
+// localStorage，跨主播共用同一份清單，各主播頁只顯示該主播的收藏。
+// ==========================================================================
+const FAVORITES_KEY = 'vtsong_favorites';
+
+function loadFavorites() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter(f => f && f.videoId) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+let favorites = loadFavorites();
+
+function saveFavorites() {
+    try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+    } catch (e) {
+        if (typeof showToast === 'function') showToast(_('Could not save favorites in this browser'), 'error');
+    }
+}
+
+function favKey(videoId, ts) {
+    return `${videoId}@${ts || 0}`;
+}
+
+function isFavorite(videoId, ts) {
+    const key = favKey(videoId, ts);
+    return favorites.some(f => f.key === key);
+}
+
+function myFavorites() {
+    return favorites.filter(f => f.vtuberId === vtuber.id);
+}
+
+function favButtonHtml(videoId, ts, title, singer) {
+    if (!videoId) return '';
+    const fav = isFavorite(videoId, ts);
+    const label = escapeHtml(_(fav ? 'Remove from favorites' : 'Add to favorites'));
+    return `<button type="button" class="fav-btn${fav ? ' is-fav' : ''}" data-fav-key="${escapeHtml(favKey(videoId, ts))}" aria-pressed="${fav}" title="${label}" aria-label="${label}" onclick="toggleFavorite(event, '${escapeJsInAttr(videoId)}', ${ts || 0}, '${escapeJsInAttr(title)}', '${escapeJsInAttr(singer)}')"><i class="fa-${fav ? 'solid' : 'regular'} fa-heart"></i></button>`;
+}
+
+function syncFavButtons(key, fav) {
+    const label = _(fav ? 'Remove from favorites' : 'Add to favorites');
+    document.querySelectorAll('.fav-btn').forEach(btn => {
+        if (btn.dataset.favKey !== key) return;
+        btn.classList.toggle('is-fav', fav);
+        btn.setAttribute('aria-pressed', String(fav));
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+        const icon = btn.querySelector('i');
+        if (icon) icon.className = `fa-${fav ? 'solid' : 'regular'} fa-heart`;
+    });
+}
+
+function updateFavoritesCount() {
+    const n = myFavorites().length;
+    document.querySelectorAll('.fav-count-badge').forEach(el => {
+        el.textContent = n ? String(n) : '';
+    });
+}
+
+window.toggleFavorite = (event, videoId, ts, title, singer) => {
+    if (event) event.stopPropagation();
+    const key = favKey(videoId, ts);
+    const idx = favorites.findIndex(f => f.key === key);
+    const nowFav = idx < 0;
+    if (nowFav) {
+        favorites.unshift({
+            key,
+            videoId,
+            t: ts || 0,
+            title: title || '',
+            singer: singer || '',
+            vtuberId: vtuber.id,
+            vtuberName: vtuber.name_main || '',
+            addedAt: Date.now(),
+        });
+    } else {
+        favorites.splice(idx, 1);
+    }
+    saveFavorites();
+    syncFavButtons(key, nowFav);
+    updateFavoritesCount();
+    if (currentTab === 'favorites') renderFavorites();
+    if (typeof showToast === 'function') {
+        showToast(_f(nowFav ? 'Added "{title}" to favorites' : 'Removed "{title}" from favorites', { title: title || _('Unknown') }), 'success');
+    }
+};
+
+window.playAllFavorites = () => {
+    currentPlaylist = buildPlaylistForCurrentTab();
+    if (currentPlaylist.length === 0) return;
+    currentPlayIndex = isShuffleEnabled ? Math.floor(Math.random() * currentPlaylist.length) : 0;
+    const item = currentPlaylist[currentPlayIndex];
+    window.playSong(item.videoId, item.timestamp, item.title, item.singer, true);
+};
+
+window.clearFavorites = () => {
+    const mine = myFavorites();
+    if (mine.length === 0) return;
+    if (!window.confirm(_f('Remove all {n} favorites for this VTuber?', { n: mine.length }))) return;
+    favorites = favorites.filter(f => f.vtuberId !== vtuber.id);
+    saveFavorites();
+    updateFavoritesCount();
+    renderFavorites();
+};
+
+function filterFavorites() {
+    let list = myFavorites();
+    if (searchQuery) {
+        list = list.filter(f =>
+            (f.title && f.title.toLowerCase().includes(searchQuery)) ||
+            (f.singer && f.singer.toLowerCase().includes(searchQuery))
+        );
+    }
+    return list;
+}
+
+function renderFavorites() {
+    const container = document.getElementById('favorites-list');
+    if (!container) return;
+    const list = filterFavorites();
+
+    if (myFavorites().length === 0) {
+        container.innerHTML = `<div class="favorites-empty"><i class="fa-regular fa-heart fa-3x"></i><p>${escapeHtml(_('No favorites yet'))}</p><p class="favorites-empty-hint">${escapeHtml(_('Tap the heart next to any performance in the songlist or timeline to save it here. Favorites are stored only in this browser.'))}</p></div>`;
+        return;
+    }
+
+    // 收藏時存下歌名與原唱；日期與直播標題從目前資料查回（找不到就留白）
+    const recordByKey = new Map(records.map(r => [favKey(r.video_id, r.timestamp_seconds), r]));
+
+    const rows = list.map((f, idx) => {
+        const rec = recordByKey.get(f.key);
+        const dateStr = rec && rec.video && rec.video.published_at ? rec.video.published_at.split('T')[0] : '';
+        const videoTitle = rec && rec.video ? rec.video.title : '';
+        return `
+            <div class="track-item" onclick="playSong('${escapeJsInAttr(f.videoId)}', ${f.t || 0}, '${escapeJsInAttr(f.title)}', '${escapeJsInAttr(f.singer)}')">
+                <div class="track-index-wrapper">
+                    <span class="track-index">${idx + 1}</span>
+                    <span class="track-play-btn"><i class="fa-solid fa-play"></i></span>
+                </div>
+                <div class="track-info">
+                    <div style="font-size:15px; font-weight:500; color:var(--text-bright); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.title || _('Unknown'))}</div>
+                    <div style="font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml([f.singer, dateStr, videoTitle].filter(Boolean).join(' · '))}</div>
+                </div>
+                ${favButtonHtml(f.videoId, f.t, f.title, f.singer)}
+                <div class="performance-time">${formatSeconds(f.t || 0)}</div>
+            </div>`;
+    }).join('');
+
+    container.innerHTML = `
+        <div class="history-toolbar">
+            <span class="history-summary">${escapeHtml(_f('{n} songs', { n: list.length }))}</span>
+            <div class="history-toolbar-actions">
+                <button type="button" class="pill-btn pill-btn-xs" onclick="playAllFavorites()"><i class="fa-solid fa-play"></i> ${escapeHtml(_('Play all'))}</button>
+                <button type="button" class="pill-btn pill-btn-xs" onclick="clearFavorites()"><i class="fa-solid fa-trash-can"></i> ${escapeHtml(_('Clear'))}</button>
+            </div>
+        </div>
+        <div class="favorites-tracks">${rows || `<div class="favorites-empty"><p>${escapeHtml(_('No favorites match the search'))}</p></div>`}</div>`;
+}
+
+// 其他分頁（或其他主播頁）改了收藏時同步
+window.addEventListener('storage', (e) => {
+    if (e.key !== FAVORITES_KEY) return;
+    favorites = loadFavorites();
+    updateFavoritesCount();
+    renderCurrentTab();
+});
+
+// 歌單中使用者展開「全部演唱」的歌曲（重新渲染、搜尋時保留）
+const expandedRepertoireSongs = new Set();
+
+window.togglePerformances = (event, songId) => {
+    event.stopPropagation();
+    const list = document.getElementById('perf-list-' + songId);
+    if (!list) return;
+    const open = list.hidden;
+    list.hidden = !open;
+    event.currentTarget.setAttribute('aria-expanded', String(open));
+    if (open) expandedRepertoireSongs.add(songId);
+    else expandedRepertoireSongs.delete(songId);
+};
+
 function renderRepertoire() {
     const grid = document.getElementById('repertoire-list');
     if (!grid) return;
@@ -849,11 +1058,13 @@ function renderRepertoire() {
                 song: r.song,
                 count: 1,
                 latestRecord: r,
-                latestDate: dateStr
+                latestDate: dateStr,
+                records: [r]
             });
         } else {
             const st = songStats.get(sid);
             st.count += 1;
+            st.records.push(r);
             if (dateStr && (!st.latestDate || dateStr > st.latestDate)) {
                 st.latestDate = dateStr;
                 st.latestRecord = r;
@@ -864,7 +1075,7 @@ function renderRepertoire() {
     let items = Array.from(songStats.values());
     if (searchQuery) {
         items = items.filter(it => 
-            (it.song.title_main && it.song.title_main.toLowerCase().includes(searchQuery)) ||
+            songMatchesQuery(it.song, searchQuery) ||
             (it.song.artists && it.song.artists.some(a => artistMatchesQuery(a, searchQuery)))
         );
     }
@@ -879,7 +1090,7 @@ function renderRepertoire() {
 
     const totalBadge = document.getElementById('repertoire-total-badge');
     if (totalBadge) {
-        totalBadge.textContent = `共 ${items.length} 首歌曲`;
+        totalBadge.textContent = _f('{n} songs total', { n: items.length });
     }
 
     grid.innerHTML = items.map((it, idx) => {
@@ -890,7 +1101,7 @@ function renderRepertoire() {
         const artistsHtml = song.artists && song.artists.length > 0
             ? song.artists.map(a => {
                 if (a.id) {
-                    return `<a href="${escapeHtml(buildArtistsCatalogUrl(a.id))}" onclick="event.stopPropagation();" style="color:inherit; text-decoration:underline dotted; text-underline-offset:2px;" title="查看 ${escapeHtml(a.name_main)} 的全站歌單">${escapeHtml(a.name_main)}</a>`;
+                    return `<a href="${escapeHtml(buildArtistsCatalogUrl(a.id))}" onclick="event.stopPropagation();" style="color:inherit; text-decoration:underline dotted; text-underline-offset:2px;" title="${escapeHtml(_f("View {name}'s songs across all VTubers", { name: a.name_main }))}">${escapeHtml(a.name_main)}</a>`;
                 }
                 return escapeHtml(a.name_main);
             }).join(', ')
@@ -901,7 +1112,31 @@ function renderRepertoire() {
         const safeTitleJs = escapeJsInAttr(song.title_main || '');
         const safeArtistsJs = escapeJsInAttr(artists);
         
+        // 唱過多次的歌：次數膠囊可展開全部演唱，讓觀眾挑要聽哪一次（records 已依日期新→舊排序）
+        const songId = song.id;
+        const hasMany = it.records.length > 1;
+        const isExpanded = hasMany && expandedRepertoireSongs.has(songId);
+        const countLabel = escapeHtml(_f('{n} times', { n: it.count }));
+        const countChip = hasMany
+            ? `<button type="button" class="chip chip-toggle" onclick="togglePerformances(event, ${songId})" aria-expanded="${isExpanded}" aria-controls="perf-list-${songId}" title="${escapeHtml(_f('Choose from all {n} performances', { n: it.count }))}"><i class="fa-solid fa-microphone-lines" style="font-size:10px; opacity:0.8;"></i>${countLabel}<i class="fa-solid fa-chevron-down chip-toggle-caret"></i></button>`
+            : `<span class="chip" title="${escapeHtml(_f('Times sung (last sung: {date})', { date: it.latestDate || _('Unknown') }))}"><i class="fa-solid fa-microphone-lines" style="font-size:10px; margin-right:3px; opacity:0.8;"></i>${countLabel}</span>`;
+        const performances = hasMany ? it.records.map(r => {
+            const perfDate = r.video && r.video.published_at ? r.video.published_at.split('T')[0] : '';
+            const perfVideo = r.video ? r.video.title : _('Unknown');
+            return `
+                <div class="track-item performance-item" onclick="playSong('${escapeJsInAttr(r.video_id)}', ${r.timestamp_seconds || 0}, '${safeTitleJs}', '${safeArtistsJs}')">
+                    <span class="track-play-btn-inline"><i class="fa-solid fa-play"></i></span>
+                    <div class="track-info">
+                        <div class="performance-date">${escapeHtml(perfDate)}</div>
+                        <div class="performance-video">${escapeHtml(perfVideo)}</div>
+                    </div>
+                    ${favButtonHtml(r.video_id, r.timestamp_seconds || 0, song.title_main, artists)}
+                    <div class="performance-time">${formatSeconds(r.timestamp_seconds || 0)}</div>
+                </div>`;
+        }).join('') : '';
+
         return `
+          <div class="song-entry">
             <div class="track-item" onclick="playSong('${escapeJsInAttr(videoId)}', ${timestamp}, '${safeTitleJs}', '${safeArtistsJs}')">
                 <div class="track-index-wrapper">
                     <span class="track-index">${idx + 1}</span>
@@ -910,17 +1145,20 @@ function renderRepertoire() {
                 <div class="track-info">
                     <div style="font-size:15px; font-weight:600; color:var(--text-bright); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span>${escapeHtml(song.title_main)}</span>
-                        <span class="chip" title="累計演唱次數 (最近演唱：${escapeHtml(it.latestDate || '未知')})"><i class="fa-solid fa-microphone-lines" style="font-size:10px; margin-right:3px; opacity:0.8;"></i>${it.count} 次</span>
+                        ${countChip}
                     </div>
-                    <div style="font-size:13px; color:var(--text-muted);">${artistsHtml}${it.latestDate ? ` · 最近演唱：${escapeHtml(it.latestDate)}` : ''}</div>
+                    <div style="font-size:13px; color:var(--text-muted);">${artistsHtml}${it.latestDate ? ` · ${escapeHtml(_f('Last sung: {date}', { date: it.latestDate }))}` : ''}</div>
                 </div>
                 <div class="track-actions">
-                    <button type="button" class="pill-btn pill-btn-xs" onclick="copySongTitle(event, '${safeTitleJs}')" title="複製歌名至剪貼簿 (方便去直播間點歌)">
-                        <i class="fa-regular fa-copy"></i> 複製歌名
+                    ${favButtonHtml(videoId, timestamp, song.title_main, artists)}
+                    <button type="button" class="pill-btn pill-btn-xs" onclick="copySongTitle(event, '${safeTitleJs}')" title="${escapeHtml(_('Copy the song title (to request it in chat)'))}">
+                        <i class="fa-regular fa-copy"></i> ${escapeHtml(_('Copy Title'))}
                     </button>
                     <span class="chip">${escapeHtml(song.song_type || 'cover')}</span>
                 </div>
             </div>
+            ${hasMany ? `<div class="performance-list" id="perf-list-${songId}"${isExpanded ? '' : ' hidden'}>${performances}</div>` : ''}
+          </div>
         `;
     }).join('') || `<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-music fa-3x" style="margin-bottom:16px; opacity:0.5;"></i><br>${_('No related songs yet!')}</div>`;
 }
@@ -952,47 +1190,125 @@ function renderVideos(gridId, types) {
     }).join('') || `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-video-slash fa-3x" style="margin-bottom:16px; opacity:0.5;"></i><br>${_('No videos here yet!')}</div>`;
 }
 
+function filterHistoryRecords() {
+    if (!searchQuery) return records;
+    return records.filter(r =>
+        songMatchesQuery(r.song, searchQuery) ||
+        (r.song && r.song.artists && r.song.artists.some(a => artistMatchesQuery(a, searchQuery))) ||
+        (r.video && r.video.title.toLowerCase().includes(searchQuery))
+    );
+}
+
+// 依場次分組：records 已由後端依直播日期（新→舊）、場內秒數（前→後）排好，
+// 相鄰且同一支影片的紀錄即為同一場。
+function groupRecordsByStream(recs) {
+    const groups = [];
+    recs.forEach(r => {
+        const last = groups[groups.length - 1];
+        if (last && last.videoId === r.video_id) {
+            last.records.push(r);
+        } else {
+            groups.push({ videoId: r.video_id, video: r.video, records: [r] });
+        }
+    });
+    return groups;
+}
+
+// 使用者手動展開／收合過的場次；沒動過的場次預設只展開最新幾場
+const HISTORY_DEFAULT_OPEN = 3;
+const historyGroupOpenState = new Map();
+
+window.onHistoryGroupToggle = (el) => {
+    historyGroupOpenState.set(el.dataset.videoId, el.open);
+};
+
+window.setAllHistoryGroups = (open) => {
+    document.querySelectorAll('#history-list details.stream-group').forEach(d => {
+        d.open = open;
+        historyGroupOpenState.set(d.dataset.videoId, open);
+    });
+};
+
+window.playHistoryStream = (event, videoId) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const first = filterHistoryRecords().find(r => r.video_id === videoId);
+    if (!first) return;
+    const songTitle = first.song ? first.song.title_main : _('Unknown');
+    const artists = first.song && first.song.artists && first.song.artists.length > 0 ? first.song.artists.map(a => a.name_main).join(', ') : _('Unknown');
+    playSong(first.video_id, first.timestamp_seconds, songTitle, artists);
+};
+
 function renderHistory() {
     const list = document.getElementById('history-list');
     if (!list) return;
 
-    let recs = records;
-    if (searchQuery) {
-        recs = recs.filter(r => 
-            (r.song && r.song.title_main.toLowerCase().includes(searchQuery)) ||
-            (r.song && r.song.artists && r.song.artists.some(a => artistMatchesQuery(a, searchQuery))) ||
-            (r.video && r.video.title.toLowerCase().includes(searchQuery))
-        );
+    const groups = groupRecordsByStream(filterHistoryRecords());
+    if (groups.length === 0) {
+        list.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-clock-rotate-left fa-3x" style="margin-bottom:16px; opacity:0.5;"></i><br>' + escapeHtml(_('No singing history yet!')) + '</div>';
+        return;
     }
 
-    list.innerHTML = recs.map((r, idx) => {
-        const songTitle = r.song ? r.song.title_main : 'Unknown Song';
-        const artists = r.song && r.song.artists && r.song.artists.length > 0 ? r.song.artists.map(a => a.name_main).join(', ') : 'Unknown Artist';
-        const videoTitle = r.video ? r.video.title : 'Unknown Video';
-        const dateStr = r.video && r.video.published_at ? r.video.published_at.split('T')[0] : '';
-        
-        return `
-            <div class="track-item" onclick="playSong('${escapeJsInAttr(r.video_id)}', ${r.timestamp_seconds}, '${escapeJsInAttr(songTitle)}', '${escapeJsInAttr(artists)}')">
-                <div class="track-index-wrapper">
-                    <span class="track-index">${idx + 1}</span>
-                    <span class="track-play-btn"><i class="fa-solid fa-play"></i></span>
-                </div>
-                <div class="track-info">
-                    <div style="font-size:15px; font-weight:500; color:var(--text-bright); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(songTitle)}</div>
-                    <div style="font-size:13px; color:var(--text-muted); display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                        <span>${escapeHtml(artists)}</span>
-                        <span>•</span>
-                        <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px;">${escapeHtml(videoTitle)}</span>
-                        <span>•</span>
-                        <span>${escapeHtml(dateStr)}</span>
-                    </div>
-                </div>
-                <div style="color: var(--text-muted); font-variant-numeric: tabular-nums;">
-                    ${formatSeconds(r.timestamp_seconds)}
-                </div>
+    const totalSongs = groups.reduce((n, g) => n + g.records.length, 0);
+    const toolbar = `
+        <div class="history-toolbar">
+            <span class="history-summary">${escapeHtml(_f('{n} streams · {m} songs', { n: groups.length, m: totalSongs }))}</span>
+            <div class="history-toolbar-actions">
+                <button type="button" class="pill-btn pill-btn-xs" onclick="setAllHistoryGroups(true)"><i class="fa-solid fa-angles-down"></i> ${escapeHtml(_('Expand All'))}</button>
+                <button type="button" class="pill-btn pill-btn-xs" onclick="setAllHistoryGroups(false)"><i class="fa-solid fa-angles-up"></i> ${escapeHtml(_('Collapse All'))}</button>
             </div>
-        `;
-    }).join('') || '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-clock-rotate-left fa-3x" style="margin-bottom:16px; opacity:0.5;"></i><br>還沒有任何歷史歌回紀錄呢！</div>';
+        </div>`;
+
+    const groupsHtml = groups.map((g, gIdx) => {
+        const videoTitle = g.video ? g.video.title : _('Unknown');
+        const dateStr = g.video && g.video.published_at ? g.video.published_at.split('T')[0] : '';
+        // 搜尋時展開所有符合的場次；否則依使用者操作，沒動過的預設展開最新幾場
+        const isOpen = searchQuery
+            ? true
+            : (historyGroupOpenState.has(g.videoId) ? historyGroupOpenState.get(g.videoId) : gIdx < HISTORY_DEFAULT_OPEN);
+        const safeVid = escapeJsInAttr(g.videoId);
+
+        const tracks = g.records.map((r, idx) => {
+            const songTitle = r.song ? r.song.title_main : _('Unknown');
+            const artists = r.song && r.song.artists && r.song.artists.length > 0 ? r.song.artists.map(a => a.name_main).join(', ') : _('Unknown');
+            return `
+                <div class="track-item" onclick="playSong('${safeVid}', ${r.timestamp_seconds}, '${escapeJsInAttr(songTitle)}', '${escapeJsInAttr(artists)}')">
+                    <div class="track-index-wrapper">
+                        <span class="track-index">${idx + 1}</span>
+                        <span class="track-play-btn"><i class="fa-solid fa-play"></i></span>
+                    </div>
+                    <div class="track-info">
+                        <div style="font-size:15px; font-weight:500; color:var(--text-bright); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(songTitle)}</div>
+                        <div style="font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(artists)}</div>
+                    </div>
+                    ${favButtonHtml(g.videoId, r.timestamp_seconds, songTitle, artists)}
+                    <div style="color: var(--text-muted); font-variant-numeric: tabular-nums;">
+                        ${formatSeconds(r.timestamp_seconds)}
+                    </div>
+                </div>`;
+        }).join('');
+
+        return `
+            <details class="stream-group" data-video-id="${escapeHtml(g.videoId)}"${isOpen ? ' open' : ''} ontoggle="onHistoryGroupToggle(this)">
+                <summary class="stream-group-header">
+                    <i class="fa-solid fa-chevron-right stream-group-caret"></i>
+                    <div class="stream-group-info">
+                        <div class="stream-group-title">${escapeHtml(videoTitle)}</div>
+                        <div class="stream-group-meta">
+                            <span>${escapeHtml(dateStr)}</span>
+                            <span class="chip">${escapeHtml(_f('{n} songs', { n: g.records.length }))}</span>
+                        </div>
+                    </div>
+                    <div class="stream-group-actions">
+                        <button type="button" class="pill-btn pill-btn-xs" onclick="playHistoryStream(event, '${safeVid}')" title="${escapeHtml(_('Play this stream'))}"><i class="fa-solid fa-play"></i> <span class="stream-group-btn-label">${escapeHtml(_('Play this stream'))}</span></button>
+                        <a class="stream-group-yt" href="https://www.youtube.com/watch?v=${encodeURIComponent(g.videoId)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="${escapeHtml(_('Open stream on YouTube'))}" aria-label="${escapeHtml(_('Open stream on YouTube'))}"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </summary>
+                <div class="stream-group-tracks">${tracks}</div>
+            </details>`;
+    }).join('');
+
+    list.innerHTML = toolbar + groupsHtml;
 }
 
 // UI Helpers (Lightbox, Export)
@@ -1028,9 +1344,9 @@ window.exportToExcel = () => {
     const recs = (typeof records !== 'undefined' && records) ? records : (window.recordsData || []);
     if (!recs || recs.length === 0) {
         if (typeof showToast === 'function') {
-            showToast('目前沒有可匯出的歌單紀錄！', 'warning');
+            showToast(_('No song records to export!'), 'warning');
         } else {
-            alert('目前沒有可匯出的歌單紀錄！');
+            alert(_('No song records to export!'));
         }
         return;
     }
@@ -1039,7 +1355,7 @@ window.exportToExcel = () => {
     const q = (typeof searchQuery === 'string') ? searchQuery.trim().toLowerCase() : '';
     if (q) {
         exportList = recs.filter(r => {
-            const titleMatch = r.song && r.song.title_main && r.song.title_main.toLowerCase().includes(q);
+            const titleMatch = songMatchesQuery(r.song, q);
             const artistMatch = r.song && r.song.artists && r.song.artists.some(a => artistMatchesQuery(a, q));
             const videoMatch = r.video && r.video.title && r.video.title.toLowerCase().includes(q);
             const noteMatch = r.note && r.note.toLowerCase().includes(q);
@@ -1049,9 +1365,9 @@ window.exportToExcel = () => {
 
     if (exportList.length === 0) {
         if (typeof showToast === 'function') {
-            showToast('目前搜尋條件下沒有符合可匯出的紀錄！', 'warning');
+            showToast(_('No records match the current search!'), 'warning');
         } else {
-            alert('目前搜尋條件下沒有符合可匯出的紀錄！');
+            alert(_('No records match the current search!'));
         }
         return;
     }
@@ -1072,7 +1388,7 @@ window.exportToExcel = () => {
         return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     };
 
-    const headers = ['歌名', '原唱歌手', '歌曲類型', '備註', '演唱日期', '歌回直播標題', '時間軸', 'YouTube播放連結'];
+    const headers = ['Song Title', 'Original Artist', 'Song Type', 'Note', 'Date Sung', 'Stream Title', 'Timestamp', 'YouTube Link'].map(k => _(k));
     const rows = [headers.map(escapeCsv).join(',')];
 
     exportList.forEach(r => {
@@ -1081,8 +1397,8 @@ window.exportToExcel = () => {
             ? r.song.artists.map(a => a.name_main).join(', ')
             : '';
         let songType = r.song ? (r.song.song_type || 'cover') : '';
-        if (songType === 'original') songType = '原創曲';
-        else if (songType === 'cover') songType = '翻唱曲';
+        if (songType === 'original') songType = _('Original Song');
+        else if (songType === 'cover') songType = _('Cover Song');
         
         const note = r.note || '';
         const dateStr = (r.video && r.video.published_at) ? r.video.published_at.split('T')[0] : '';
@@ -1110,7 +1426,7 @@ window.exportToExcel = () => {
     const vtuberName = (typeof vtuber !== 'undefined' && vtuber.name_main) ? vtuber.name_main : 'VTuber';
     const today = new Date().toISOString().split('T')[0];
     a.href = url;
-    a.download = `${vtuberName}_歌單與歌回紀錄_${today}.csv`;
+    a.download = `${vtuberName}_${_('csv_filename_part')}_${today}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1118,8 +1434,8 @@ window.exportToExcel = () => {
 
     if (typeof showToast === 'function') {
         const msg = q
-            ? `已匯出符合「${q}」的 ${exportList.length} 筆歌單紀錄！`
-            : `已成功匯出全部 ${exportList.length} 筆歌單紀錄！`;
+            ? _f('Exported {n} records matching "{q}"!', { n: exportList.length, q: q })
+            : _f('Exported all {n} records!', { n: exportList.length });
         showToast(msg, 'success');
     }
 };

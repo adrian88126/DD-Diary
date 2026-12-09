@@ -72,14 +72,9 @@
       <a href="{{ url_for('admin.list_activities') }}" class="{{ 'active' if 'activity' in request.endpoint else '' }}">
         <i class="fa-solid fa-calendar-check"></i> <span class="sidebar-text">{{ _('Activities') }}</span>
       </a>
-      <a href="{{ url_for('admin.list_clip_authors') }}" class="{{ 'active' if 'clip_author' in request.endpoint else '' }}">
-        <i class="fa-solid fa-user-gear"></i> <span class="sidebar-text">{{ _('Clip Authors') }}</span>
-      </a>
-      <a href="{{ url_for('admin.list_clips') }}" class="{{ 'active' if 'clip' in request.endpoint and 'clip_author' not in request.endpoint and 'playlist' not in request.endpoint else '' }}">
+      {# 切片、剪輯創作者、播放清單匯入合併成一個入口，頁內用分頁列切換 #}
+      <a href="{{ url_for('admin.list_clips') }}" class="{{ 'active' if 'clip' in request.endpoint or 'playlist' in request.endpoint else '' }}">
         <i class="fa-solid fa-scissors"></i> <span class="sidebar-text">{{ _('Clips') }}</span>
-      </a>
-      <a href="{{ url_for('admin.playlist_import') }}" class="{{ 'active' if 'playlist' in request.endpoint else '' }}">
-        <i class="fa-solid fa-list-ul"></i> <span class="sidebar-text">{{ _('Playlist Import') }}</span>
       </a>
       <a href="{{ url_for('admin.diagnostics') }}" class="{{ 'active' if 'diagnostic' in request.endpoint else '' }}">
         <i class="fa-solid fa-wrench"></i> <span class="sidebar-text">{{ _('Diagnostics') }}</span>

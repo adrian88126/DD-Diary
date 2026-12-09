@@ -43,7 +43,7 @@
         <div class="lobby-toolbar">
             <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input type="text" id="lobby-search-input" placeholder="{{ _('Search VTubers, JP/ZH names, or bio...') }}" oninput="onLobbySearchInput()">
+                <input type="text" id="lobby-search-input" placeholder="{{ _('Search songs or VTubers...') }}" oninput="onLobbySearchInput()">
                 <button id="clear-lobby-search-btn" class="search-clear" onclick="clearLobbySearch()" title="{{ _('Cancel') }}">
                     <i class="fa-solid fa-circle-xmark"></i>
                 </button>
@@ -53,6 +53,9 @@
                 <i class="fa-regular fa-calendar-days"></i> <span>{{ _('View Schedule') }}</span>
             </button>
         </div>
+
+        <!-- 跨主播搜歌結果（輸入時由 lobby.js 填入） -->
+        <section class="lobby-song-results" id="lobby-song-results" hidden aria-live="polite"></section>
 
         <!-- 雙欄布局 (主播卡片網格 / 全主播週表牆) -->
         <main class="lobby-split-layout" id="lobby-layout">
@@ -205,6 +208,11 @@ window.scheduleGalleryItems = [
     {% endif %}
     {% endfor %}
 ];
+</script>
+<script>
+window.SONG_INDEX_URL = {{ (song_index_url or url_for('main.song_index_js')) | tojson }};
+window.LOBBY_SHARE_PREFIX = {{ ('./share/' if is_static else '/share/') | tojson }};
+window.LOBBY_SHARE_SUFFIX = {{ ('/index.html' if is_static else '') | tojson }};
 </script>
 <script src="{{ asset_url('js/lobby.js') }}"></script>
 {% endblock %}

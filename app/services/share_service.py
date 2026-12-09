@@ -207,3 +207,53 @@ def get_recent_singing_streams(limit: int = 6) -> list:
         }
         for video, song_count, first_ts in rows
     ]
+
+
+def get_song_search_index() -> dict:
+    """首頁跨主播搜歌用的精簡索引：每首歌的標題（含別名）、原唱，以及各主播唱過幾次與最新一次。
+
+    格式刻意精簡（陣列而非物件）以縮小靜態檔：
+      songs: [[標題, 別名(空白分隔), 原唱(、分隔), [[主播ID, 次數, 影片ID, 秒數], ...]], ...]
+    """
+    from app.models.association import record_vtubers
+
+    rows = db.session.execute(
+        select(
+            SingingRecord.song_id,
+            record_vtubers.c.vtuber_id,
+            SingingRecord.video_id,
+            SingingRecord.timestamp_seconds,
+            Video.published_at,
+        )
+        .join(record_vtubers, record_vtubers.c.record_id == SingingRecord.id)
+        .outerjoin(Video, Video.video_id == SingingRecord.video_id)
+    ).all()
+
+    per_song = {}
+    for song_id, vt_id, video_id, ts, published in rows:
+        entry = per_song.setdefault(song_id, {}).setdefault(vt_id, {"count": 0, "latest": None})
+        entry["count"] += 1
+        key = (published.isoformat() if published else "", -(ts or 0))
+        if entry["latest"] is None or key > entry["latest"][0]:
+            entry["latest"] = (key, video_id, ts or 0)
+
+    songs = db.session.scalars(
+        select(Song).where(Song.id.in_(per_song.keys())).options(selectinload(Song.artists))
+    ).all()
+
+    index = []
+    for song in songs:
+        singers = sorted(per_song[song.id].items(), key=lambda kv: -kv[1]["count"])
+        index.append([
+            song.title_main,
+            " ".join(song_alt_titles(song).values()),
+            "、".join(a.name_main for a in song.artists),
+            [[vt_id, e["count"], e["latest"][1], e["latest"][2]] for vt_id, e in singers],
+        ])
+    index.sort(key=lambda s: -sum(v[1] for v in s[3]))
+
+    vtubers = db.session.scalars(select(VTuber)).all()
+    return {
+        "vtubers": {vt.id: {"name": vt.name_main, "slug": vtuber_share_slug(vt), "color": vt.theme_color} for vt in vtubers},
+        "songs": index,
+    }

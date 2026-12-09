@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import String, DateTime, func, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.extensions import db
-from app.models.association import song_artists, vtuber_songs
+from app.models.association import song_artists
 
 
 class Song(db.Model):
@@ -28,20 +28,6 @@ class Song(db.Model):
         "Artist", secondary=song_artists, back_populates="songs"
     )
 
-    signature_vtubers: Mapped[List["VTuber"]] = relationship(
-        "VTuber",
-        secondary=vtuber_songs,
-        primaryjoin="and_(Song.id==vtuber_songs.c.song_id, vtuber_songs.c.association_type=='signature')",
-        back_populates="signature_songs",
-        overlaps="requestable_songs,requestable_vtubers",
-    )
-    requestable_vtubers: Mapped[List["VTuber"]] = relationship(
-        "VTuber",
-        secondary=vtuber_songs,
-        primaryjoin="and_(Song.id==vtuber_songs.c.song_id, vtuber_songs.c.association_type=='requestable')",
-        back_populates="requestable_songs",
-        overlaps="signature_songs,signature_vtubers",
-    )
 
     singing_records: Mapped[List["SingingRecord"]] = relationship(
         "SingingRecord", back_populates="song", cascade="all, delete-orphan"

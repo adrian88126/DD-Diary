@@ -758,3 +758,35 @@ a.todo-tile:hover {
   font-size: var(--font-size-lg);
   margin: 0 0 var(--spacing-md);
 }
+
+/* 歌曲管理：只看缺日文名或中文名的歌曲 */
+#songs-tbody.only-missing-alt tr[data-has-alt="1"] {
+  display: none;
+}
+
+/* 頁內分頁列（如切片／剪輯創作者／播放清單匯入） */
+.admin-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--card-border);
+}
+.admin-subnav a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.admin-subnav a:hover {
+  color: var(--text-color);
+}
+.admin-subnav a.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}

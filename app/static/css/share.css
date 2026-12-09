@@ -144,6 +144,37 @@
   background-color: var(--sidebar-bg);
 }
 
+/* 桌機但螢幕不高時（如 1366×768 筆電）：壓縮側邊欄，讓所有分頁都看得到，不必捲動 */
+@media (min-width: 993px) and (max-height: 900px) {
+  .sidebar-header {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+  .back-btn {
+    margin-bottom: var(--spacing-xs);
+    padding: var(--spacing-2xs) var(--spacing-sm);
+    font-size: var(--font-size-sm);
+  }
+  .sidebar-avatar {
+    display: none;
+  }
+  .sidebar-name {
+    font-size: var(--font-size-lg);
+  }
+  .sidebar-nav {
+    padding: var(--spacing-xs) 0;
+  }
+  .sidebar-nav .tab-item {
+    padding: var(--spacing-xs-plus) var(--spacing-md);
+    font-size: var(--font-size-sm);
+  }
+  .sidebar-nav .tab-item i {
+    font-size: var(--font-size-md);
+  }
+  .sidebar-player {
+    padding: var(--spacing-sm);
+  }
+}
+
 /* Player Card Styling */
 .player-card {
   background-color: var(--bg-color);
@@ -1301,4 +1332,65 @@
 @keyframes scaleIn {
   0% { transform: scale(0.9); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
+}
+
+/* --- 我的收藏 --- */
+.fav-btn {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: var(--spacing-xs);
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: var(--font-size-md);
+  line-height: 1;
+  border-radius: var(--radius-round);
+  transition: color 0.2s ease, transform 0.15s ease;
+}
+.fav-btn:hover {
+  color: #f472b6;
+  transform: scale(1.12);
+}
+.fav-btn.is-fav {
+  color: #f472b6;
+}
+.fav-count-badge:empty {
+  display: none;
+}
+.fav-count-badge {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, #f472b6 18%, transparent);
+  color: #f472b6;
+  font-size: var(--font-size-2xs);
+  font-weight: 700;
+  text-align: center;
+  line-height: 18px;
+}
+.mobile-tab-pill .fav-count-badge {
+  margin-left: var(--spacing-2xs);
+}
+.favorites-empty {
+  text-align: center;
+  padding: 40px var(--spacing-md);
+  color: var(--text-muted);
+}
+.favorites-empty i {
+  opacity: 0.5;
+  margin-bottom: var(--spacing-md);
+}
+.favorites-empty-hint {
+  font-size: var(--font-size-sm);
+  max-width: 420px;
+  margin: var(--spacing-sm) auto 0;
+}
+@media (max-width: 640px) {
+  .favorites-tracks .track-item {
+    flex-wrap: nowrap;
+  }
+  .favorites-tracks .track-info {
+    min-width: 0;
+  }
 }

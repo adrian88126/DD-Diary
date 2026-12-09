@@ -1,8 +1,10 @@
-from flask import render_template, request, redirect, make_response
+import json
+
+from flask import render_template, request, redirect, make_response, Response
 from app.blueprints.main import main_bp
 from app.services.vtuber_service import get_vtubers
 from app.services.artist_service import get_active_artist_count, get_artist_catalog_data
-from app.services.share_service import get_recent_singing_streams
+from app.services.share_service import get_recent_singing_streams, get_song_search_index
 
 from app.models.song import Song
 from app.models.record import SingingRecord
@@ -23,6 +25,12 @@ def lobby():
                            total_videos=total_videos,
                            total_artists=total_artists,
                            recent_streams=get_recent_singing_streams())
+
+@main_bp.route('/song_index.js')
+def song_index_js():
+    """首頁跨主播搜歌索引（與靜態打包的 static/data/song_index.js 相同格式，首頁搜尋時才載入）。"""
+    payload = json.dumps(get_song_search_index(), ensure_ascii=False, separators=(",", ":"))
+    return Response(f"window.SONG_SEARCH_INDEX = {payload};\n", mimetype="application/javascript")
 
 @main_bp.route('/artists')
 def artists_catalog():

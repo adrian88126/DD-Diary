@@ -79,7 +79,6 @@
 * `POST /admin/diagnostics/auto_merge_wikidata_artists`：一鍵合併共享相同 Wikidata QID 的跨語系同義歌手（如日／中／英譯名），並彙整多語名稱欄位與歌曲關聯（排除官方共用 QID，如 `Q909655`）。
 * `POST /admin/diagnostics/auto_fix_untagged_clips`：一鍵為所有無標籤切片執行關鍵字智慧自動補標籤。
 * `POST /admin/diagnostics/auto_clean_duplicate_records`：一鍵清理同一秒數重複登錄的演唱紀錄。
-* `POST /admin/diagnostics/run_system_tests`：於獨立子行程執行全系統 4 大自動化測試套件 (`run_tests.py --json`)，回傳通過狀態、耗時與錯誤明細 JSON。
 * `GET /admin/backup/export`：一鍵匯出下載當前完整 SQLite 資料庫檔案（`vtuber_songs_backup_<timestamp>.db`）。
 * `POST /admin/backup/import`：上傳還原 SQLite 資料庫檔案（`multipart/form-data`，欄位名 `backup_file`，上限 50 MB）。系統先於暫存檔驗證 SQLite 檔頭、`PRAGMA integrity_check` 與 5 張核心表結構皆通過後，才自動建立 `backups/pre_restore_*.db` 安全快照並完成原子替換。
 

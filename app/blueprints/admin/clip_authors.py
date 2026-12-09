@@ -4,7 +4,7 @@ import json
 from flask import render_template, request, redirect, url_for, flash, jsonify, send_file, current_app
 
 from app.blueprints.admin import admin_bp
-from app.blueprints.admin._common import redirect_with_args, VALID_VIDEO_TYPES
+from app.blueprints.admin._common import redirect_with_args, VALID_VIDEO_TYPES, ADMIN_LIST_LIMIT
 from app.services import (
     vtuber_service, song_service, artist_service, video_service,
     record_service, activity_service, youtube_service, diagnostics_service,
@@ -15,7 +15,7 @@ from app.extensions import db
 # --- Clip Authors (剪輯創作者) ---
 @admin_bp.route('/clip_authors')
 def list_clip_authors():
-    authors = clip_service.get_clip_authors(skip=0, limit=1000)
+    authors = clip_service.get_clip_authors(skip=0, limit=ADMIN_LIST_LIMIT)
     for a in authors:
         a.clips_count = len(a.clips)
     return render_template('admin/clip_authors.html', authors=authors)
@@ -54,7 +54,7 @@ def sync_clip_author(id):
     try:
         pending_clips = clip_service.fetch_and_tag_clips(id, limit=50)
         author = clip_service.get_clip_author(id)
-        all_vtubers = vtuber_service.get_vtubers(skip=0, limit=1000)
+        all_vtubers = vtuber_service.get_vtubers(skip=0, limit=ADMIN_LIST_LIMIT)
         all_songs = song_service.get_songs(skip=0, limit=2000)
         flash(f'已成功從 YouTube 抓取 {len(pending_clips)} 部待審核影片！', 'success')
         return render_template('admin/clips_pending.html', 
@@ -91,7 +91,7 @@ def clips_fetch_info():
         detected_tags = [t_name for t_name, kws in tag_rules.items() if any(kw in title for kw in kws)]
         
         # 2. 智慧主播識別
-        all_vtubers = vtuber_service.get_vtubers(skip=0, limit=1000)
+        all_vtubers = vtuber_service.get_vtubers(skip=0, limit=ADMIN_LIST_LIMIT)
         detected_vtuber_ids = []
         for v in all_vtubers:
             names = [n for n in [v.name_main, v.name_ja, v.name_zh, v.name_romaji] if n]
@@ -114,7 +114,7 @@ def clips_fetch_info():
         detected_author_name = ""
 
         if channel_id or channel_name:
-            all_authors = clip_service.get_clip_authors(skip=0, limit=1000)
+            all_authors = clip_service.get_clip_authors(skip=0, limit=ADMIN_LIST_LIMIT)
             for a in all_authors:
                 if (channel_id and a.youtube_channel_id == channel_id) or (channel_name and a.name == channel_name):
                     detected_author_id = a.id

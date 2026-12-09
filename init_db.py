@@ -194,24 +194,6 @@ def seed_data(db_file=DB_FILE, force=False):
     VALUES (?, ?)
     """, song_artists_data)
 
-    # 9. 標記 VTuber 點歌歌單 (vtuber_songs: requestable)
-    vtuber_songs_data = [
-        (1, song_ids["貪餮之王"], "requestable"),
-        (1, song_ids["琴師"], "requestable"),
-        (1, song_ids["石楠小札"], "requestable"),
-        (1, song_ids["芊芊"], "requestable"),
-        (1, song_ids["故夢"], "requestable"),
-        (7, song_ids["再見的時候"], "requestable"),
-        (7, song_ids["ディスコミュ星人"], "requestable"),
-        (7, song_ids["愛你"], "requestable"),
-        (8, song_ids["失落的記憶"], "requestable"),
-        (32, song_ids["與浪之間"], "requestable")
-    ]
-    cursor.executemany("""
-    INSERT INTO vtuber_songs (vtuber_id, song_id, association_type)
-    VALUES (?, ?, ?)
-    """, vtuber_songs_data)
-
     # 10. 寫入真實演唱紀錄 (singing_records)
     records_data = [
         (1, song_ids["琴師"], "WpnNLN4uHqg", 7752, None),
@@ -279,21 +261,6 @@ def verify_relations(db_file=DB_FILE):
 
     conn = get_db_connection(db_file)
     cursor = conn.cursor()
-
-    # 驗證 1：查詢 VTuber「滔滔饕餮」的點歌歌單 (requestable)
-    print("\n[驗證 1] 查詢 VTuber「滔滔饕餮」的點歌歌單：")
-    cursor.execute("""
-    SELECT v.name_main AS vtuber_name, s.title_main, s.song_type, a.name_main AS artist_name
-    FROM vtubers v
-    JOIN vtuber_songs vs ON v.id = vs.vtuber_id
-    JOIN songs s ON vs.song_id = s.id
-    LEFT JOIN song_artists sa ON s.id = sa.song_id
-    LEFT JOIN artists a ON sa.artist_id = a.id
-    WHERE v.id = 1 AND vs.association_type = 'requestable';
-    """)
-    rows = cursor.fetchall()
-    for row in rows:
-        print(f"  - VTuber: {row['vtuber_name']} | 點歌歌單: {row['title_main']} ({row['song_type']}) | 原唱: {row['artist_name']}")
 
     # 驗證 2：查詢「星璃」的活動大事紀與畢業紀錄
     print("\n[驗證 2] 查詢 VTuber「星璃」的活動大事紀：")

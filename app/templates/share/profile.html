@@ -76,8 +76,9 @@
                 </div>
 
                 <div class="tabs fade-in stagger-1 sidebar-nav" role="tablist">
-                    <div class="tab-item active" id="tab-link-bio" role="tab" tabindex="0" onclick="switchTab('bio')"><i class="fa-solid fa-user" style="width:20px;"></i> <span class="tab-text">{{ _('Overview') }}</span></div>
-                    <div class="tab-item" id="tab-link-requestable" role="tab" tabindex="0" onclick="switchTab('requestable')"><i class="fa-solid fa-list" style="width:20px;"></i> <span class="tab-text">{{ _('Song List') }}</span></div>
+                    <div class="tab-item" id="tab-link-bio" role="tab" tabindex="0" onclick="switchTab('bio')"><i class="fa-solid fa-user" style="width:20px;"></i> <span class="tab-text">{{ _('Overview') }}</span></div>
+                    <div class="tab-item active" id="tab-link-requestable" role="tab" tabindex="0" onclick="switchTab('requestable')"><i class="fa-solid fa-list" style="width:20px;"></i> <span class="tab-text">{{ _('Song List') }}</span></div>
+                    <div class="tab-item" id="tab-link-favorites" role="tab" tabindex="0" onclick="switchTab('favorites')"><i class="fa-solid fa-heart" style="width:20px;"></i> <span class="tab-text">{{ _('My Favorites') }}</span> <span class="fav-count-badge"></span></div>
                     <div class="tab-item" id="tab-link-singing" role="tab" tabindex="0" onclick="switchTab('singing')"><i class="fa-solid fa-microphone" style="width:20px;"></i> <span class="tab-text">{{ _('Singing Streams') }}</span></div>
                     <div class="tab-item" id="tab-link-live" role="tab" tabindex="0" onclick="switchTab('live')"><i class="fa-solid fa-video" style="width:20px;"></i> <span class="tab-text">{{ _('Other Streams') }}</span></div>
                     <div class="tab-item" id="tab-link-history" role="tab" tabindex="0" onclick="switchTab('history')"><i class="fa-solid fa-clock-rotate-left" style="width:20px;"></i> <span class="tab-text">{{ _('Singing History') }}</span></div>
@@ -155,8 +156,9 @@
 
             <!-- 手機版專屬：快速滑動分頁膠囊列 -->
             <div class="mobile-tabs-bar" id="mobile-tabs-bar">
-                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill active" data-tab="bio" onclick="switchTab('bio')"><i class="fa-solid fa-user"></i> {{ _('Overview') }}</button>
-                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="requestable" onclick="switchTab('requestable')"><i class="fa-solid fa-list"></i> {{ _('Song List') }}</button>
+                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="bio" onclick="switchTab('bio')"><i class="fa-solid fa-user"></i> {{ _('Overview') }}</button>
+                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill active" data-tab="requestable" onclick="switchTab('requestable')"><i class="fa-solid fa-list"></i> {{ _('Song List') }}</button>
+                <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="favorites" onclick="switchTab('favorites')"><i class="fa-solid fa-heart"></i> {{ _('My Favorites') }} <span class="fav-count-badge"></span></button>
                 <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="singing" onclick="switchTab('singing')"><i class="fa-solid fa-microphone"></i> {{ _('Singing Streams') }}</button>
                 <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="history" onclick="switchTab('history')"><i class="fa-solid fa-clock-rotate-left"></i> {{ _('Singing History') }}</button>
                 <button type="button" class="pill-btn pill-btn-sm mobile-tab-pill" data-tab="live" onclick="switchTab('live')"><i class="fa-solid fa-video"></i> {{ _('Other Streams') }}</button>
@@ -190,7 +192,7 @@
 
                 <div class="tab-panes">
                     <!-- 分頁 1: 主播介紹與活動 -->
-                    <div class="tab-pane active" id="pane-bio">
+                    <div class="tab-pane" id="pane-bio">
                         <div class="bio-profile-section">
                             <h2 class="bio-title">{{ vtuber.name_main }}</h2>
                             {% if vtuber.id == 1 %}
@@ -235,7 +237,7 @@
                     </div>
 
                     <!-- 分頁 2: 總歌單 -->
-                    <div class="tab-pane" id="pane-requestable">
+                    <div class="tab-pane active" id="pane-requestable">
                         <div class="video-filter-bar" style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                                 <button class="btn btn-sm btn-outline active" onclick="sortRepertoire('count', this)">{{ _('Most Sung') }}</button>
@@ -261,6 +263,11 @@
                             <button class="btn btn-sm btn-outline" onclick="filterOtherVideos('shorts', this)">{{ _('Shorts') }}</button>
                         </div>
                         <div class="card-grid" id="live-grid"></div>
+                    </div>
+
+                    <!-- 我的收藏（存在觀眾自己的瀏覽器） -->
+                    <div class="tab-pane" id="pane-favorites">
+                        <div id="favorites-list"></div>
                     </div>
 
                     <!-- 分頁 5: 歷史歌回單曲 -->

@@ -31,15 +31,22 @@ function buildArtistsCatalogUrl(artistId) {
 }
 
 // Active states
-let currentTab = 'bio'; // 'bio' is default from HTML
+let currentTab = 'requestable'; // 預設分頁是「歌單」，與 profile.html 的 active 標記一致
 let searchQuery = '';
 let currentOtherVideoFilter = 'all';
 let currentRepertoireSort = 'count';
 
 function startShareApp() {
     initTabs();
+    // ?tab=history 之類的網址可直接開指定分頁
+    const tabParam = new URLSearchParams(window.location.search).get('tab');
+    if (tabParam && tabParam !== currentTab && document.getElementById(`tab-link-${tabParam}`)) {
+        currentTab = tabParam;
+        window.switchTab(tabParam);
+    }
     initSearch();
     if (typeof syncPlayerControlsUI === 'function') syncPlayerControlsUI();
+    updateFavoritesCount();
     renderAll();
     checkUrlAutoPlay();
 }
@@ -181,6 +188,14 @@ function buildPlaylistForCurrentTab() {
             timestamp: r.timestamp_seconds || 0,
             title: r.song ? r.song.title_main : 'Unknown Song',
             singer: (r.song && r.song.artists && r.song.artists.length > 0) ? r.song.artists.map(a => a.name_main).join(', ') : (vtuber.name_main || '')
+        }));
+    } else if (currentTab === 'favorites') {
+        list = filterFavorites().map(f => ({
+            id: f.key,
+            videoId: f.videoId,
+            timestamp: f.t || 0,
+            title: f.title,
+            singer: f.singer || (vtuber.name_main || '')
         }));
     } else if (currentTab === 'requestable') {
         const uniqueSongs = new Map();
@@ -539,6 +554,7 @@ function renderCurrentTab() {
     switch(currentTab) {
         case 'bio': renderBio(); break;
         case 'requestable': renderRepertoire(); break;
+        case 'favorites': renderFavorites(); break;
         case 'singing': renderVideos('singing-grid', ['stream_singing']); break;
         case 'live': renderOtherVideosFiltered(); break;
         case 'history': renderHistory(); break;
@@ -810,8 +826,9 @@ window.shareCurrentSong = () => {
 function checkUrlAutoPlay() {
     try {
         const params = new URLSearchParams(window.location.search);
-        const playVid = params.get('play') || params.get('v');
-        if (!playVid) return;
+        // 只認 ?play=；且必須是 YouTube 影片 ID 格式，避免其他網址參數被誤當成影片
+        const playVid = params.get('play');
+        if (!playVid || !/^[A-Za-z0-9_-]{11}$/.test(playVid)) return;
         const playTs = parseInt(params.get('t') || '0', 10) || 0;
 
         // Find matching record or video for title & artist display
@@ -838,6 +855,179 @@ function checkUrlAutoPlay() {
         console.error('Failed to parse URL autoplay params', e);
     }
 }
+
+// ==========================================================================
+// 我的收藏：觀眾把喜歡的「某一次演唱」（影片＋秒數）存在自己的瀏覽器
+// localStorage，跨主播共用同一份清單，各主播頁只顯示該主播的收藏。
+// ==========================================================================
+const FAVORITES_KEY = 'vtsong_favorites';
+
+function loadFavorites() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter(f => f && f.videoId) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+let favorites = loadFavorites();
+
+function saveFavorites() {
+    try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+    } catch (e) {
+        if (typeof showToast === 'function') showToast(_('Could not save favorites in this browser'), 'error');
+    }
+}
+
+function favKey(videoId, ts) {
+    return `${videoId}@${ts || 0}`;
+}
+
+function isFavorite(videoId, ts) {
+    const key = favKey(videoId, ts);
+    return favorites.some(f => f.key === key);
+}
+
+function myFavorites() {
+    return favorites.filter(f => f.vtuberId === vtuber.id);
+}
+
+function favButtonHtml(videoId, ts, title, singer) {
+    if (!videoId) return '';
+    const fav = isFavorite(videoId, ts);
+    const label = escapeHtml(_(fav ? 'Remove from favorites' : 'Add to favorites'));
+    return `<button type="button" class="fav-btn${fav ? ' is-fav' : ''}" data-fav-key="${escapeHtml(favKey(videoId, ts))}" aria-pressed="${fav}" title="${label}" aria-label="${label}" onclick="toggleFavorite(event, '${escapeJsInAttr(videoId)}', ${ts || 0}, '${escapeJsInAttr(title)}', '${escapeJsInAttr(singer)}')"><i class="fa-${fav ? 'solid' : 'regular'} fa-heart"></i></button>`;
+}
+
+function syncFavButtons(key, fav) {
+    const label = _(fav ? 'Remove from favorites' : 'Add to favorites');
+    document.querySelectorAll('.fav-btn').forEach(btn => {
+        if (btn.dataset.favKey !== key) return;
+        btn.classList.toggle('is-fav', fav);
+        btn.setAttribute('aria-pressed', String(fav));
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+        const icon = btn.querySelector('i');
+        if (icon) icon.className = `fa-${fav ? 'solid' : 'regular'} fa-heart`;
+    });
+}
+
+function updateFavoritesCount() {
+    const n = myFavorites().length;
+    document.querySelectorAll('.fav-count-badge').forEach(el => {
+        el.textContent = n ? String(n) : '';
+    });
+}
+
+window.toggleFavorite = (event, videoId, ts, title, singer) => {
+    if (event) event.stopPropagation();
+    const key = favKey(videoId, ts);
+    const idx = favorites.findIndex(f => f.key === key);
+    const nowFav = idx < 0;
+    if (nowFav) {
+        favorites.unshift({
+            key,
+            videoId,
+            t: ts || 0,
+            title: title || '',
+            singer: singer || '',
+            vtuberId: vtuber.id,
+            vtuberName: vtuber.name_main || '',
+            addedAt: Date.now(),
+        });
+    } else {
+        favorites.splice(idx, 1);
+    }
+    saveFavorites();
+    syncFavButtons(key, nowFav);
+    updateFavoritesCount();
+    if (currentTab === 'favorites') renderFavorites();
+    if (typeof showToast === 'function') {
+        showToast(_f(nowFav ? 'Added "{title}" to favorites' : 'Removed "{title}" from favorites', { title: title || _('Unknown') }), 'success');
+    }
+};
+
+window.playAllFavorites = () => {
+    currentPlaylist = buildPlaylistForCurrentTab();
+    if (currentPlaylist.length === 0) return;
+    currentPlayIndex = isShuffleEnabled ? Math.floor(Math.random() * currentPlaylist.length) : 0;
+    const item = currentPlaylist[currentPlayIndex];
+    window.playSong(item.videoId, item.timestamp, item.title, item.singer, true);
+};
+
+window.clearFavorites = () => {
+    const mine = myFavorites();
+    if (mine.length === 0) return;
+    if (!window.confirm(_f('Remove all {n} favorites for this VTuber?', { n: mine.length }))) return;
+    favorites = favorites.filter(f => f.vtuberId !== vtuber.id);
+    saveFavorites();
+    updateFavoritesCount();
+    renderFavorites();
+};
+
+function filterFavorites() {
+    let list = myFavorites();
+    if (searchQuery) {
+        list = list.filter(f =>
+            (f.title && f.title.toLowerCase().includes(searchQuery)) ||
+            (f.singer && f.singer.toLowerCase().includes(searchQuery))
+        );
+    }
+    return list;
+}
+
+function renderFavorites() {
+    const container = document.getElementById('favorites-list');
+    if (!container) return;
+    const list = filterFavorites();
+
+    if (myFavorites().length === 0) {
+        container.innerHTML = `<div class="favorites-empty"><i class="fa-regular fa-heart fa-3x"></i><p>${escapeHtml(_('No favorites yet'))}</p><p class="favorites-empty-hint">${escapeHtml(_('Tap the heart next to any performance in the songlist or timeline to save it here. Favorites are stored only in this browser.'))}</p></div>`;
+        return;
+    }
+
+    // 收藏時存下歌名與原唱；日期與直播標題從目前資料查回（找不到就留白）
+    const recordByKey = new Map(records.map(r => [favKey(r.video_id, r.timestamp_seconds), r]));
+
+    const rows = list.map((f, idx) => {
+        const rec = recordByKey.get(f.key);
+        const dateStr = rec && rec.video && rec.video.published_at ? rec.video.published_at.split('T')[0] : '';
+        const videoTitle = rec && rec.video ? rec.video.title : '';
+        return `
+            <div class="track-item" onclick="playSong('${escapeJsInAttr(f.videoId)}', ${f.t || 0}, '${escapeJsInAttr(f.title)}', '${escapeJsInAttr(f.singer)}')">
+                <div class="track-index-wrapper">
+                    <span class="track-index">${idx + 1}</span>
+                    <span class="track-play-btn"><i class="fa-solid fa-play"></i></span>
+                </div>
+                <div class="track-info">
+                    <div style="font-size:15px; font-weight:500; color:var(--text-bright); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.title || _('Unknown'))}</div>
+                    <div style="font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml([f.singer, dateStr, videoTitle].filter(Boolean).join(' · '))}</div>
+                </div>
+                ${favButtonHtml(f.videoId, f.t, f.title, f.singer)}
+                <div class="performance-time">${formatSeconds(f.t || 0)}</div>
+            </div>`;
+    }).join('');
+
+    container.innerHTML = `
+        <div class="history-toolbar">
+            <span class="history-summary">${escapeHtml(_f('{n} songs', { n: list.length }))}</span>
+            <div class="history-toolbar-actions">
+                <button type="button" class="pill-btn pill-btn-xs" onclick="playAllFavorites()"><i class="fa-solid fa-play"></i> ${escapeHtml(_('Play all'))}</button>
+                <button type="button" class="pill-btn pill-btn-xs" onclick="clearFavorites()"><i class="fa-solid fa-trash-can"></i> ${escapeHtml(_('Clear'))}</button>
+            </div>
+        </div>
+        <div class="favorites-tracks">${rows || `<div class="favorites-empty"><p>${escapeHtml(_('No favorites match the search'))}</p></div>`}</div>`;
+}
+
+// 其他分頁（或其他主播頁）改了收藏時同步
+window.addEventListener('storage', (e) => {
+    if (e.key !== FAVORITES_KEY) return;
+    favorites = loadFavorites();
+    updateFavoritesCount();
+    renderCurrentTab();
+});
 
 // 歌單中使用者展開「全部演唱」的歌曲（重新渲染、搜尋時保留）
 const expandedRepertoireSongs = new Set();
@@ -940,6 +1130,7 @@ function renderRepertoire() {
                         <div class="performance-date">${escapeHtml(perfDate)}</div>
                         <div class="performance-video">${escapeHtml(perfVideo)}</div>
                     </div>
+                    ${favButtonHtml(r.video_id, r.timestamp_seconds || 0, song.title_main, artists)}
                     <div class="performance-time">${formatSeconds(r.timestamp_seconds || 0)}</div>
                 </div>`;
         }).join('') : '';
@@ -959,6 +1150,7 @@ function renderRepertoire() {
                     <div style="font-size:13px; color:var(--text-muted);">${artistsHtml}${it.latestDate ? ` · ${escapeHtml(_f('Last sung: {date}', { date: it.latestDate }))}` : ''}</div>
                 </div>
                 <div class="track-actions">
+                    ${favButtonHtml(videoId, timestamp, song.title_main, artists)}
                     <button type="button" class="pill-btn pill-btn-xs" onclick="copySongTitle(event, '${safeTitleJs}')" title="${escapeHtml(_('Copy the song title (to request it in chat)'))}">
                         <i class="fa-regular fa-copy"></i> ${escapeHtml(_('Copy Title'))}
                     </button>
@@ -1089,6 +1281,7 @@ function renderHistory() {
                         <div style="font-size:15px; font-weight:500; color:var(--text-bright); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(songTitle)}</div>
                         <div style="font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(artists)}</div>
                     </div>
+                    ${favButtonHtml(g.videoId, r.timestamp_seconds, songTitle, artists)}
                     <div style="color: var(--text-muted); font-variant-numeric: tabular-nums;">
                         ${formatSeconds(r.timestamp_seconds)}
                     </div>

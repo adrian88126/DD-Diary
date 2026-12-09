@@ -4,7 +4,7 @@ import json
 from flask import render_template, request, redirect, url_for, flash, jsonify, send_file, current_app
 
 from app.blueprints.admin import admin_bp
-from app.blueprints.admin._common import redirect_with_args, VALID_VIDEO_TYPES
+from app.blueprints.admin._common import redirect_with_args, VALID_VIDEO_TYPES, ADMIN_LIST_LIMIT
 from app.services import (
     vtuber_service, song_service, artist_service, video_service,
     record_service, activity_service, youtube_service, diagnostics_service,
@@ -17,8 +17,8 @@ from app.extensions import db
 def list_songs():
     filter_param = request.args.get('filter')
     no_artists = (filter_param == 'no_artists')
-    songs = song_service.get_songs(no_artists=no_artists, skip=0, limit=1000)
-    artists = artist_service.get_artists(skip=0, limit=1000)
+    songs = song_service.get_songs(no_artists=no_artists, skip=0, limit=ADMIN_LIST_LIMIT)
+    artists = artist_service.get_artists(skip=0, limit=ADMIN_LIST_LIMIT)
     return render_template('admin/songs.html', songs=songs, all_artists=artists, current_filter=filter_param)
 
 @admin_bp.route('/songs/create', methods=['GET', 'POST'])

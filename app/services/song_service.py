@@ -9,8 +9,6 @@ def get_song(song_id: int):
 def get_songs(
     q: str = None, 
     song_type: str = None, 
-    vtuber_id: int = None, 
-    is_signature: bool = None, 
     no_artists: bool = False,
     skip: int = 0, 
     limit: int = 100
@@ -31,11 +29,6 @@ def get_songs(
     if song_type:
         stmt = stmt.where(Song.song_type == song_type)
         
-    if vtuber_id is not None:
-        if is_signature:
-            # 過濾特定 VTuber 的常駐拿手歌
-            stmt = stmt.where(Song.signature_vtubers.any(id=vtuber_id))
-            
     if no_artists:
         stmt = stmt.where(~Song.artists.any())
             

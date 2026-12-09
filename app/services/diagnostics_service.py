@@ -7,7 +7,7 @@ from app.models.record import SingingRecord
 from app.models.vtuber import VTuber
 from app.models.video import Video
 from app.models.clip import Clip, ClipAuthor
-from app.models.association import song_artists, vtuber_songs, record_vtubers, clip_vtubers
+from app.models.association import song_artists, record_vtubers, clip_vtubers
 
 SHARED_WIKIDATA_EXCLUDE = {"Q909655"}  # 鏡音連／鏡音鈴共享同一個組合 QID，不可合併
 
@@ -32,15 +32,9 @@ def get_unknown_songs():
     return db.session.scalars(stmt).all()
 
 def get_orphan_songs():
-    """無任何演唱紀錄或點歌單引用的孤立歌曲"""
+    """沒有任何演唱紀錄的孤立歌曲"""
     subq_rec = select(SingingRecord.song_id)
-    subq_vt = select(vtuber_songs.c.song_id)
-    stmt = select(Song).where(
-        and_(
-            Song.id.not_in(subq_rec),
-            Song.id.not_in(subq_vt)
-        )
-    ).order_by(Song.id.desc())
+    stmt = select(Song).where(Song.id.not_in(subq_rec)).order_by(Song.id.desc())
     return db.session.scalars(stmt).all()
 
 def get_duplicate_songs():
@@ -306,44 +300,6 @@ def auto_link_duplicates():
             db.session.query(SingingRecord).filter(SingingRecord.song_id == dup.id).update(
                 {"song_id": canonical.id}
             )
-            
-            dup_mappings = db.session.execute(
-                select(vtuber_songs).where(vtuber_songs.c.song_id == dup.id)
-            ).fetchall()
-            
-            for m in dup_mappings:
-                exists = db.session.execute(
-                    select(vtuber_songs).where(
-                        and_(
-                            vtuber_songs.c.vtuber_id == m.vtuber_id,
-                            vtuber_songs.c.song_id == canonical.id,
-                            vtuber_songs.c.association_type == m.association_type
-                        )
-                    )
-                ).first()
-                
-                if exists:
-                    db.session.execute(
-                        vtuber_songs.delete().where(
-                            and_(
-                                vtuber_songs.c.vtuber_id == m.vtuber_id,
-                                vtuber_songs.c.song_id == dup.id,
-                                vtuber_songs.c.association_type == m.association_type
-                            )
-                        )
-                    )
-                else:
-                    db.session.execute(
-                        vtuber_songs.update()
-                        .where(
-                            and_(
-                                vtuber_songs.c.vtuber_id == m.vtuber_id,
-                                vtuber_songs.c.song_id == dup.id,
-                                vtuber_songs.c.association_type == m.association_type
-                            )
-                        )
-                        .values(song_id=canonical.id)
-                    )
             
             for artist in dup.artists:
                 if artist not in canonical.artists:

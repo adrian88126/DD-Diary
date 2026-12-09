@@ -1,0 +1,12 @@
+{# 切片相關頁面共用的分頁列（側邊欄只保留一個「切片」入口） #}
+<nav class="admin-subnav" aria-label="{{ _('Clips') }}">
+  <a href="{{ url_for('admin.list_clips') }}" class="{{ 'active' if request.endpoint == 'admin.list_clips' else '' }}">
+    <i class="fa-solid fa-scissors"></i> {{ _('Clips') }}
+  </a>
+  <a href="{{ url_for('admin.list_clip_authors') }}" class="{{ 'active' if 'clip_author' in request.endpoint else '' }}">
+    <i class="fa-solid fa-user-gear"></i> {{ _('Clip Authors') }}
+  </a>
+  <a href="{{ url_for('admin.playlist_import') }}" class="{{ 'active' if 'playlist' in request.endpoint else '' }}">
+    <i class="fa-solid fa-list-ul"></i> {{ _('Playlist Import') }}
+  </a>
+</nav>

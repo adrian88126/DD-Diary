@@ -1,10 +1,8 @@
 import json
-from sqlalchemy import select, insert, and_
+from sqlalchemy import select
 from app.extensions import db
 from app.models.vtuber import VTuber
 from app.models.link import VTuberLink
-from app.models.song import Song
-from app.models.association import vtuber_songs
 
 def get_vtuber(vtuber_id: int):
     return db.session.scalars(select(VTuber).where(VTuber.id == vtuber_id)).first()
@@ -118,35 +116,6 @@ def create_vtuber_link(vtuber_id: int, platform: str, url: str):
     db.session.refresh(db_link)
     return db_link
 
-def add_vtuber_song(vtuber_id: int, song_id: int, association_type: str = "signature"):
-    """在 vtuber_songs 中綁定歌曲，支援 signature (常駐) 或 requestable (點歌)"""
-    vtuber = get_vtuber(vtuber_id)
-    song = db.session.scalars(select(Song).where(Song.id == song_id)).first()
-    if vtuber and song:
-        # 檢查是否已存在
-        stmt = select(vtuber_songs).where(
-            and_(
-                vtuber_songs.c.vtuber_id == vtuber_id,
-                vtuber_songs.c.song_id == song_id,
-                vtuber_songs.c.association_type == association_type
-            )
-        )
-        exists = db.session.execute(stmt).first()
-        if not exists:
-            db.session.execute(
-                insert(vtuber_songs).values(
-                    vtuber_id=vtuber_id,
-                    song_id=song_id,
-                    association_type=association_type
-                )
-            )
-            db.session.commit()
-            db.session.refresh(vtuber)
-    return vtuber
-
-def add_signature_song(vtuber_id: int, song_id: int):
-    """相容舊的常駐歌單綁定呼叫"""
-    return add_vtuber_song(vtuber_id, song_id, association_type="signature")
 
 def update_vtuber(vtuber_id: int, vtuber_data: dict):
     db_vtuber = get_vtuber(vtuber_id)

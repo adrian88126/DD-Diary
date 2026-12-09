@@ -18,6 +18,12 @@
       <i class="fa-solid fa-user-slash" style="margin-right: 4px; color: var(--text-muted);"></i> 只顯示未指定歌手的歌曲
     </label>
   </div>
+  <div class="flex items-center gap-2">
+    <input type="checkbox" id="filter-missing-alt-cb" class="admin-checkbox" onchange="document.getElementById('songs-tbody').classList.toggle('only-missing-alt', this.checked)">
+    <label for="filter-missing-alt-cb" style="cursor: pointer; user-select: none; font-size: 0.95em; color: var(--text-color);">
+      <i class="fa-solid fa-language" style="margin-right: 4px; color: var(--text-muted);"></i> {{ _('Only songs missing a Japanese or Chinese title') }}
+    </label>
+  </div>
 </div>
 
 <div class="bulk-action-bar">
@@ -31,16 +37,22 @@
       <tr>
         <th style="width: 40px;"></th>
         <th class="sortable">Title (Main)</th>
+        <th class="sortable" title="{{ _('Double click a cell to edit') }}">{{ _('Japanese Title') }}</th>
+        <th class="sortable" title="{{ _('Double click a cell to edit') }}">{{ _('Chinese Title') }}</th>
+        <th class="sortable" title="{{ _('Double click a cell to edit') }}">{{ _('Romaji') }}</th>
         <th class="sortable">Type</th>
         <th class="sortable">Artists</th>
         <th style="width: 120px;">Actions</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody id="songs-tbody">
       {% for s in songs %}
-      <tr class="search-item" id="row-{{ s.id }}" data-id="{{ s.id }}">
+      <tr class="search-item" id="row-{{ s.id }}" data-id="{{ s.id }}" data-has-alt="{{ 1 if (s.title_ja and s.title_zh) else 0 }}">
         <td><input type="checkbox" class="admin-checkbox row-cb" value="{{ s.id }}"></td>
         <td class="editable-cell search-text" data-field="title_main" title="Double click to edit">{{ s.title_main }}</td>
+        <td class="editable-cell search-text" data-field="title_ja" title="Double click to edit">{{ s.title_ja or '' }}</td>
+        <td class="editable-cell search-text" data-field="title_zh" title="Double click to edit">{{ s.title_zh or '' }}</td>
+        <td class="editable-cell search-text" data-field="title_romaji" title="Double click to edit">{{ s.title_romaji or '' }}</td>
         <td class="search-text">
           <span class="badge badge-primary">{{ _(s.song_type) }}</span>
         </td>

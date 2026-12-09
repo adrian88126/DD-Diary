@@ -4,7 +4,7 @@ import json
 from flask import render_template, request, redirect, url_for, flash, jsonify, send_file, current_app
 
 from app.blueprints.admin import admin_bp
-from app.blueprints.admin._common import redirect_with_args, VALID_VIDEO_TYPES
+from app.blueprints.admin._common import redirect_with_args, VALID_VIDEO_TYPES, ADMIN_LIST_LIMIT
 from app.services import (
     vtuber_service, song_service, artist_service, video_service,
     record_service, activity_service, youtube_service, diagnostics_service,
@@ -15,14 +15,14 @@ from app.extensions import db
 # --- Videos ---
 @admin_bp.route('/videos')
 def list_videos():
-    videos = video_service.get_videos(skip=0, limit=1000)
+    videos = video_service.get_videos(skip=0, limit=ADMIN_LIST_LIMIT)
     vtubers = vtuber_service.get_vtubers(skip=0, limit=100)
     return render_template('admin/videos.html', videos=videos, all_vtubers=vtubers)
 
 @admin_bp.route('/singing_streams')
 def list_singing_streams():
     # Only fetch videos of type "stream_singing"
-    videos = video_service.get_videos(video_type="stream_singing", skip=0, limit=1000)
+    videos = video_service.get_videos(video_type="stream_singing", skip=0, limit=ADMIN_LIST_LIMIT)
     vtubers = vtuber_service.get_vtubers(skip=0, limit=100)
     return render_template('admin/singing_streams.html', videos=videos, all_vtubers=vtubers)
 
@@ -159,7 +159,7 @@ def videos_sync_all():
     else:
         limit = int(limit_str) if limit_str.isdigit() else 5
         
-    vtubers = vtuber_service.get_vtubers(skip=0, limit=1000)
+    vtubers = vtuber_service.get_vtubers(skip=0, limit=ADMIN_LIST_LIMIT)
     success_count = 0
     failures = []
     for v in vtubers:
@@ -184,7 +184,7 @@ def video_timeline(id):
     if not video:
         flash('Video not found', 'danger')
         return redirect_with_args('admin.list_videos')
-    vtubers = vtuber_service.get_vtubers(skip=0, limit=1000)
+    vtubers = vtuber_service.get_vtubers(skip=0, limit=ADMIN_LIST_LIMIT)
     
     return_url = request.args.get('return_url')
     if not return_url and request.referrer and '/admin/' in request.referrer:

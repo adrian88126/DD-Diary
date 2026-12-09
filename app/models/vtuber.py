@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import String, DateTime, Boolean, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.extensions import db
-from app.models.association import vtuber_songs, record_vtubers, clip_vtubers
+from app.models.association import record_vtubers, clip_vtubers
 
 
 class VTuber(db.Model):
@@ -37,20 +37,6 @@ class VTuber(db.Model):
     )
 
     # 拆分常駐歌單與點歌歌單
-    signature_songs: Mapped[List["Song"]] = relationship(
-        "Song",
-        secondary=vtuber_songs,
-        primaryjoin="and_(VTuber.id==vtuber_songs.c.vtuber_id, vtuber_songs.c.association_type=='signature')",
-        back_populates="signature_vtubers",
-        overlaps="requestable_songs,requestable_vtubers",
-    )
-    requestable_songs: Mapped[List["Song"]] = relationship(
-        "Song",
-        secondary=vtuber_songs,
-        primaryjoin="and_(VTuber.id==vtuber_songs.c.vtuber_id, vtuber_songs.c.association_type=='requestable')",
-        back_populates="requestable_vtubers",
-        overlaps="signature_songs,signature_vtubers",
-    )
 
     singing_records: Mapped[List["SingingRecord"]] = relationship(
         "SingingRecord", secondary=record_vtubers, back_populates="singers"

@@ -33,9 +33,16 @@ def _m002_vtuber_is_active(conn):
     ))
 
 
+def _m003_drop_vtuber_songs(conn):
+    """移除舊的「代表曲／可點歌曲」對照表：前台自 2026-11 起不再顯示、後台也無編輯介面，
+    歌單改由實際演唱紀錄產生。移除前的資料保留在 backups/ 的資料庫備份中。"""
+    conn.execute(text("DROP TABLE IF EXISTS vtuber_songs"))
+
+
 MIGRATIONS = [
     (1, _m001_create_missing_tables_and_indexes),
     (2, _m002_vtuber_is_active),
+    (3, _m003_drop_vtuber_songs),
 ]
 
 LATEST_VERSION = MIGRATIONS[-1][0]

@@ -32,7 +32,72 @@
     }
   }
 
+  // ---- 跨主播搜歌：第一次搜尋時才載入歌曲索引 (song_index.js) ----
+  var SONG_RESULT_LIMIT = 12;
+  var songIndexState = 'idle';
+  var songIndexCallbacks = [];
+
+  function ensureSongIndex(callback) {
+    if (window.SONG_SEARCH_INDEX) { callback(); return; }
+    songIndexCallbacks.push(callback);
+    if (songIndexState === 'loading' || !window.SONG_INDEX_URL) return;
+    songIndexState = 'loading';
+    var script = document.createElement('script');
+    script.src = window.SONG_INDEX_URL;
+    script.onload = function () {
+      songIndexState = 'ready';
+      var cbs = songIndexCallbacks; songIndexCallbacks = [];
+      cbs.forEach(function (cb) { cb(); });
+    };
+    script.onerror = function () { songIndexState = 'error'; songIndexCallbacks = []; };
+    document.head.appendChild(script);
+  }
+
+  function buildPlayUrl(slug, videoId, ts) {
+    return (window.LOBBY_SHARE_PREFIX || '/share/') + encodeURIComponent(slug) + (window.LOBBY_SHARE_SUFFIX || '')
+      + '?play=' + encodeURIComponent(videoId) + '&t=' + encodeURIComponent(String(ts || 0));
+  }
+
+  function renderSongResults(query) {
+    var box = document.getElementById('lobby-song-results');
+    if (!box) return;
+    var q = (query || '').toLowerCase().trim();
+    if (!q) { box.hidden = true; box.innerHTML = ''; return; }
+
+    ensureSongIndex(function () {
+      // 等索引載入期間使用者可能已改了字，以輸入框目前內容為準
+      var input = document.getElementById('lobby-search-input');
+      if (!input || input.value.toLowerCase().trim() !== q) return;
+      var data = window.SONG_SEARCH_INDEX || { songs: [], vtubers: {} };
+      var matches = data.songs.filter(function (s) {
+        return (s[0] + ' ' + s[1] + ' ' + s[2]).toLowerCase().indexOf(q) !== -1;
+      });
+      if (matches.length === 0) {
+        box.hidden = false;
+        box.innerHTML = '<div class="song-results-empty">' + escapeHtml(t('No songs found')) + '</div>';
+        return;
+      }
+      var rows = matches.slice(0, SONG_RESULT_LIMIT).map(function (s) {
+        var chips = s[3].map(function (v) {
+          var vt = data.vtubers[v[0]];
+          if (!vt) return '';
+          return '<a class="song-result-vt" style="--vt-color:' + escapeHtml(vt.color || '#a78bfa') + ';" href="' + escapeHtml(buildPlayUrl(vt.slug, v[2], v[3])) + '" title="' + escapeHtml(t('Play the latest performance')) + '">'
+            + '<i class="fa-solid fa-play"></i> ' + escapeHtml(vt.name) + ' <span class="song-result-count">×' + v[1] + '</span></a>';
+        }).join('');
+        return '<div class="song-result-row"><div class="song-result-info"><div class="song-result-title">' + escapeHtml(s[0]) + '</div>'
+          + (s[2] ? '<div class="song-result-artist">' + escapeHtml(s[2]) + '</div>' : '') + '</div>'
+          + '<div class="song-result-vts">' + chips + '</div></div>';
+      }).join('');
+      var more = matches.length > SONG_RESULT_LIMIT
+        ? '<div class="song-results-more">' + escapeHtml(t('{n} more songs — type more of the title to narrow down').replace('{n}', String(matches.length - SONG_RESULT_LIMIT))) + '</div>'
+        : '';
+      box.hidden = false;
+      box.innerHTML = '<div class="song-results-header"><i class="fa-solid fa-music"></i> ' + escapeHtml(t('Songs matching "{q}": {n}').replace('{q}', query.trim()).replace('{n}', String(matches.length))) + '</div>' + rows + more;
+    });
+  }
+
   function applyLobbySearchFilter(query) {
+    renderSongResults(query);
     var normalized = (query || '').toLowerCase().trim();
     document.querySelectorAll('#vtuber-grid-container .vtuber-card').forEach(function (card) {
       var searchText = card.getAttribute('data-search-text') || '';
