@@ -96,7 +96,7 @@ def run_all_suites_structured():
         {
             "id": "static_build",
             "name": "雙語靜態打包與快取產物驗證 (Static Build & Cache)",
-            "desc": "實際執行 build_static.py 並檢驗中/英雙語大廳與各主播靜態分享頁面",
+            "desc": "打包至暫存資料夾並檢驗中/英雙語大廳與各主播靜態分享頁面（不改動 docs/）",
             "module": test_static,
         },
     ]

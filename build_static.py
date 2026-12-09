@@ -187,11 +187,11 @@ def build_language_site(
         print(f"✅ [{lang}] 原唱歌手歌單專頁渲染完成！")
 
 
-def main():
+def main(out_dir="docs"):
     print("🚀 開始進行靜態網頁打包流程 (支援多國語系中英雙語)...")
     app = create_app()
 
-    docs_dir = os.path.abspath("docs")
+    docs_dir = os.path.abspath(out_dir)
     static_dir = os.path.abspath("app/static")
 
     def remove_readonly(func, path, _):
@@ -294,8 +294,12 @@ def main():
         f.write("User-agent: *\nAllow: /\n")
     print("🤖 已生成 docs/robots.txt")
 
-    print("\n🎉 靜態雙語打包流程全部成功結束！成品已輸出至 docs/ 目錄。")
+    print(f"\n🎉 靜態雙語打包流程全部成功結束！成品已輸出至 {docs_dir}")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="將資料庫內容打包成中英雙語靜態網站")
+    parser.add_argument("--out", default="docs", help="輸出資料夾（預設 docs/；測試時改用暫存資料夾）")
+    main(parser.parse_args().out)

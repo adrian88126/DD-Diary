@@ -29,13 +29,21 @@ if %ERRORLEVEL% neq 0 (
 )
 
 echo.
-echo [2/5] 正在執行全系統功能自動化測試與雙語靜態網頁打包 (docs/)...
+echo [2/5] 正在執行全系統功能自動化測試，並打包雙語靜態網頁 (docs/)...
 echo ------------------------------------------------------------
 "%PY_BIN%" run_tests.py
 if %ERRORLEVEL% neq 0 (
     echo.
-    echo [!] 警告：全系統功能測試或靜態打包發現錯誤！已自動攔截中止上傳。
+    echo [!] 警告：全系統功能測試發現錯誤！已自動攔截中止上傳。
     echo 請根據上方測試報告修正問題後再重新執行。
+    echo.
+    pause
+    exit /b 1
+)
+"%PY_BIN%" build_static.py
+if %ERRORLEVEL% neq 0 (
+    echo.
+    echo [!] 警告：靜態網頁打包失敗！已自動攔截中止上傳。
     echo.
     pause
     exit /b 1

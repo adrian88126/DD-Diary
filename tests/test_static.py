@@ -2,28 +2,34 @@ import glob
 import os
 import sys
 import subprocess
+import tempfile
+
 
 def run_tests():
+    """打包到暫存資料夾再驗證產物，不會改動專案裡的 docs/。"""
     print("🔍 [4/4] 開始靜態打包與產物驗證測試...")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        out_dir = os.path.join(tmpdir, "docs")
+        try:
+            res = subprocess.run(
+                [sys.executable, "build_static.py", "--out", out_dir],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="ignore",
+                timeout=60,
+                env=os.environ.copy(),
+            )
+            if res.returncode != 0:
+                return [f"執行 build_static.py 失敗，錯誤輸出：\n{res.stderr}"]
+        except Exception as e:
+            return [f"執行 build_static.py 發生異常：{e}"]
+        return _verify_build_output(out_dir)
+
+
+def _verify_build_output(docs_dir):
     errors = []
-    
-    # 1. 執行 build_static.py 測試編譯流程是否出錯 (使用目前虛擬環境的 Python)
-    try:
-        res = subprocess.run(
-            [sys.executable, "build_static.py"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="ignore",
-            timeout=30
-        )
-        if res.returncode != 0:
-            return [f"執行 build_static.py 失敗，錯誤輸出：\n{res.stderr}"]
-    except Exception as e:
-        return [f"執行 build_static.py 發生異常：{e}"]
-        
-    docs_dir = os.path.abspath("docs")
     if not os.path.exists(docs_dir):
         return ["docs/ 資料夾在打包後未生成！"]
         
