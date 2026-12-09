@@ -33,3 +33,25 @@ vtuber_songs.db
 
 # Local Audit / Export Reports
 reports/
+
+# 其他環境變數檔（只追蹤範本 .env.example）
+.env.*
+!.env.example
+
+# Flask instance 資料夾（可能放本機設定或資料庫）
+instance/
+
+# 其他 SQLite 副檔名
+*.sqlite
+*.sqlite3
+
+# 編輯器與作業系統產生的檔案
+.vscode/
+.idea/
+desktop.ini
+.DS_Store
+
+# 測試工具快取與覆蓋率報告
+.pytest_cache/
+.coverage
+htmlcov/
