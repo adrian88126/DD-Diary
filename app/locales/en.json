@@ -304,5 +304,14 @@
     "Search songs or VTubers...": "Search songs, artists or VTubers...",
     "Only songs missing a Japanese or Chinese title": "Only songs missing a Japanese or Chinese title",
     "Double click a cell to edit": "Double click a cell to edit",
-    "Romaji": "Romaji"
+    "Romaji": "Romaji",
+    "No favorites to export": "No favorites to export",
+    "Exported {n} favorites": "Exported {n} favorites",
+    "This file is not a valid favorites export": "This file is not a valid favorites export",
+    "Imported {added} favorites ({skipped} skipped as duplicates or invalid)": "Imported {added} favorites ({skipped} skipped as duplicates or invalid)",
+    "Download all your favorites (every VTuber) as a file": "Download all your favorites (every VTuber) as a file",
+    "Load favorites from an exported file and merge them in": "Load favorites from an exported file and merge them in",
+    "Export": "Export",
+    "Import": "Import",
+    "Moving from another device? Export there and import the file here.": "Moving from another device? Export there and import the file here."
 }

@@ -1010,6 +1010,126 @@ window.clearFavorites = () => {
     renderFavorites();
 };
 
+// 匯出／匯入收藏：收藏只存在這個瀏覽器，換手機或換瀏覽器時靠檔案搬過去。
+// 匯出的是所有主播的收藏（整份清單），匯入時與現有收藏合併、略過重複。
+const FAVORITES_FILE_TAG = 'vtsong-favorites';
+const FAVORITES_IMPORT_MAX = 5000;
+
+window.exportFavorites = () => {
+    if (favorites.length === 0) {
+        if (typeof showToast === 'function') showToast(_('No favorites to export'), 'warning');
+        return;
+    }
+    const payload = {
+        app: FAVORITES_FILE_TAG,
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        favorites: favorites,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `vtsong-favorites-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (typeof showToast === 'function') showToast(_f('Exported {n} favorites', { n: favorites.length }), 'success');
+};
+
+// 把匯入檔裡的一筆收藏整理成乾淨的物件；格式不對就回傳 null
+function sanitizeImportedFavorite(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const videoId = typeof raw.videoId === 'string' ? raw.videoId.trim() : '';
+    if (!/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) return null;
+    const t = Math.max(0, Math.floor(Number(raw.t) || 0));
+    const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+    const vtuberId = Number.isInteger(raw.vtuberId) ? raw.vtuberId : null;
+    const addedAt = Number.isFinite(raw.addedAt) ? raw.addedAt : Date.now();
+    return {
+        key: favKey(videoId, t),
+        videoId,
+        t,
+        title: str(raw.title, 300),
+        singer: str(raw.singer, 300),
+        vtuberId,
+        vtuberName: str(raw.vtuberName, 200),
+        addedAt,
+    };
+}
+
+function importFavoritesFromText(text) {
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch (e) {
+        throw new Error(_('This file is not a valid favorites export'));
+    }
+    const list = Array.isArray(data) ? data
+        : (data && data.app === FAVORITES_FILE_TAG && Array.isArray(data.favorites)) ? data.favorites
+        : null;
+    if (!list) throw new Error(_('This file is not a valid favorites export'));
+
+    const existing = new Set(favorites.map(f => f.key));
+    const incoming = [];
+    let skipped = 0;
+    list.slice(0, FAVORITES_IMPORT_MAX).forEach(raw => {
+        const fav = sanitizeImportedFavorite(raw);
+        if (!fav || existing.has(fav.key)) { skipped += 1; return; }
+        existing.add(fav.key);
+        incoming.push(fav);
+    });
+    skipped += Math.max(0, list.length - FAVORITES_IMPORT_MAX);
+
+    if (incoming.length > 0) {
+        favorites = favorites.concat(incoming).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+        saveFavorites();
+    }
+    return { added: incoming.length, skipped };
+}
+
+window.importFavorites = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.style.display = 'none';
+    input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        input.remove();
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+            if (typeof showToast === 'function') showToast(_('This file is not a valid favorites export'), 'error');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const { added, skipped } = importFavoritesFromText(String(reader.result || ''));
+                updateFavoritesCount();
+                renderCurrentTab();
+                if (typeof showToast === 'function') {
+                    showToast(_f('Imported {added} favorites ({skipped} skipped as duplicates or invalid)', { added, skipped }), added > 0 ? 'success' : 'warning');
+                }
+            } catch (err) {
+                if (typeof showToast === 'function') showToast(err.message, 'error');
+            }
+        };
+        reader.onerror = () => {
+            if (typeof showToast === 'function') showToast(_('This file is not a valid favorites export'), 'error');
+        };
+        reader.readAsText(file);
+    });
+    document.body.appendChild(input);
+    input.click();
+};
+
+function favoritesTransferButtonsHtml() {
+    return `
+        <button type="button" class="pill-btn pill-btn-xs" onclick="exportFavorites()" title="${escapeHtml(_('Download all your favorites (every VTuber) as a file'))}"><i class="fa-solid fa-file-export"></i> ${escapeHtml(_('Export'))}</button>
+        <button type="button" class="pill-btn pill-btn-xs" onclick="importFavorites()" title="${escapeHtml(_('Load favorites from an exported file and merge them in'))}"><i class="fa-solid fa-file-import"></i> ${escapeHtml(_('Import'))}</button>`;
+}
+
 function filterFavorites() {
     let list = myFavorites();
     if (searchQuery) {
@@ -1027,7 +1147,7 @@ function renderFavorites() {
     const list = filterFavorites();
 
     if (myFavorites().length === 0) {
-        container.innerHTML = `<div class="favorites-empty"><i class="fa-regular fa-heart fa-3x"></i><p>${escapeHtml(_('No favorites yet'))}</p><p class="favorites-empty-hint">${escapeHtml(_('Tap the heart next to any performance in the songlist or timeline to save it here. Favorites are stored only in this browser.'))}</p></div>`;
+        container.innerHTML = `<div class="favorites-empty"><i class="fa-regular fa-heart fa-3x"></i><p>${escapeHtml(_('No favorites yet'))}</p><p class="favorites-empty-hint">${escapeHtml(_('Tap the heart next to any performance in the songlist or timeline to save it here. Favorites are stored only in this browser.'))}</p><p class="favorites-empty-hint">${escapeHtml(_('Moving from another device? Export there and import the file here.'))}</p><div class="favorites-empty-actions">${favoritesTransferButtonsHtml()}</div></div>`;
         return;
     }
 
@@ -1058,6 +1178,7 @@ function renderFavorites() {
             <span class="history-summary">${escapeHtml(_f('{n} songs', { n: list.length }))}</span>
             <div class="history-toolbar-actions">
                 <button type="button" class="pill-btn pill-btn-xs" onclick="playAllFavorites()"><i class="fa-solid fa-play"></i> ${escapeHtml(_('Play all'))}</button>
+                ${favoritesTransferButtonsHtml()}
                 <button type="button" class="pill-btn pill-btn-xs" onclick="clearFavorites()"><i class="fa-solid fa-trash-can"></i> ${escapeHtml(_('Clear'))}</button>
             </div>
         </div>

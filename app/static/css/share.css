@@ -849,6 +849,8 @@
 }
 .history-toolbar-actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--spacing-sm);
 }
 .stream-group {
@@ -1377,7 +1379,7 @@
   padding: 40px var(--spacing-md);
   color: var(--text-muted);
 }
-.favorites-empty i {
+.favorites-empty > i {
   opacity: 0.5;
   margin-bottom: var(--spacing-md);
 }
@@ -1385,6 +1387,12 @@
   font-size: var(--font-size-sm);
   max-width: 420px;
   margin: var(--spacing-sm) auto 0;
+}
+.favorites-empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
 }
 @media (max-width: 640px) {
   .favorites-tracks .track-item {

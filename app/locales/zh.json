@@ -304,5 +304,14 @@
     "Search songs or VTubers...": "搜尋歌名、原唱或主播…",
     "Only songs missing a Japanese or Chinese title": "只顯示缺日文名或中文名的歌曲",
     "Double click a cell to edit": "雙擊儲存格即可編輯",
-    "Romaji": "羅馬拼音"
+    "Romaji": "羅馬拼音",
+    "No favorites to export": "目前沒有可匯出的收藏",
+    "Exported {n} favorites": "已匯出 {n} 首收藏",
+    "This file is not a valid favorites export": "這不是有效的收藏匯出檔",
+    "Imported {added} favorites ({skipped} skipped as duplicates or invalid)": "已匯入 {added} 首收藏（略過 {skipped} 筆重複或無效的資料）",
+    "Download all your favorites (every VTuber) as a file": "把所有主播的收藏下載成一個檔案",
+    "Load favorites from an exported file and merge them in": "從匯出檔載入收藏，並與現有收藏合併",
+    "Export": "匯出",
+    "Import": "匯入",
+    "Moving from another device? Export there and import the file here.": "從其他裝置搬過來？先在那邊匯出，再到這裡匯入檔案。"
 }
