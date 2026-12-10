@@ -75,6 +75,9 @@
                             <img src="{{ vtuber.avatar_url }}" alt="{{ vtuber.name_main }}" class="profile-avatar sidebar-avatar">
                         {% endif %}
                         <div class="sidebar-name">{{ vtuber.name_main }}</div>
+                        {% if not vtuber.is_active %}
+                        <span class="inactive-badge" title="{{ _('This VTuber has graduated or is on hiatus; this page is no longer updated.') }}"><i class="fa-solid fa-moon"></i> {{ _('No longer updated') }}</span>
+                        {% endif %}
                         <div class="sidebar-sub-name">{{ vtuber.name_ja }} {% if vtuber.name_zh %}| {{ vtuber.name_zh }}{% endif %}</div>
                     </div>
                 </div>
@@ -202,6 +205,9 @@
                     <div class="tab-pane" id="pane-bio">
                         <div class="bio-profile-section">
                             <h2 class="bio-title">{{ vtuber.name_main }}</h2>
+                            {% if not vtuber.is_active %}
+                            <div style="margin-bottom: 12px;"><span class="inactive-badge" title="{{ _('This VTuber has graduated or is on hiatus; this page is no longer updated.') }}"><i class="fa-solid fa-moon"></i> {{ _('No longer updated') }}</span></div>
+                            {% endif %}
                             {% if vtuber.id == 1 %}
                             <div style="margin-bottom: 12px;"><span class="panda-badge"><i class="fa-solid fa-paw"></i> 熊貓大王 🎋</span></div>
                             {% endif %}
@@ -389,6 +395,7 @@
                 });
             }
             window.clipsData = d.clips || [];
+            window.songOthersData = d.song_others || {};
             window.ARTISTS_PAGE_URL = "{{ artists_page_url }}";
         })();
     </script>
@@ -399,6 +406,7 @@
         window.activitiesData = {{ activities_data | tojson }};
         window.recordsData = {{ records_data | tojson }};
         window.clipsData = {{ clips_data | tojson }};
+        window.songOthersData = {{ (song_others or {}) | tojson }};
         window.ARTISTS_PAGE_URL = "{{ url_for('main.artists_catalog') }}";
     </script>
     {% endif %}

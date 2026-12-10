@@ -61,7 +61,8 @@
         <main class="lobby-split-layout" id="lobby-layout">
             <!-- 主播卡片網格 -->
             <section class="vtuber-grid" id="vtuber-grid-container">
-                {% for vt in vtubers %}
+                {# 仍在活動的主播排前面；已畢業／休止的排後面並加上徽章 #}
+                {% for vt in vtubers | sort(attribute='is_active', reverse=True) %}
                 <a href="{{ url_for('share.profile', identifier=(vt.name_romaji.replace(' ', '_') if vt.name_romaji else vt.id)) }}" 
                    class="vtuber-card" 
                    style="--vt-color: {{ vt.theme_color or '#a78bfa' }};"
@@ -72,6 +73,9 @@
                         <div class="vtuber-card-header">
                             <div class="vtuber-title-group">
                                 <div class="vtuber-name">{{ vt.name_main }}</div>
+                                {% if not vt.is_active %}
+                                <span class="inactive-badge" title="{{ _('This VTuber has graduated or is on hiatus; this page is no longer updated.') }}"><i class="fa-solid fa-moon"></i> {{ _('No longer updated') }}</span>
+                                {% endif %}
                                 {% if vt.name_ja or vt.name_zh %}
                                 <div class="vtuber-subname">{{ vt.name_ja or '' }}{% if vt.name_ja and vt.name_zh %} · {% endif %}{{ vt.name_zh or '' }}</div>
                                 {% endif %}

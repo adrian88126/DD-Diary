@@ -323,5 +323,10 @@
     "First sung within {days} days before the latest stream ({date})": "最近一場歌回（{date}）前 {days} 天內第一次唱",
     "Shared with you": "有人分享了這首歌給你",
     "Show in timeline": "在時間軸中查看",
-    "Close": "關閉"
+    "Close": "關閉",
+    "No longer updated": "已停止更新",
+    "This VTuber has graduated or is on hiatus; this page is no longer updated.": "這位主播已畢業或休止，本頁資料不再更新。",
+    "{n} other VTubers": "另有 {n} 位主播唱過",
+    "{name}: {n} times": "{name}：{n} 次",
+    "Compare versions by other VTubers": "到原唱歌手歌單比較其他主播的版本"
 }

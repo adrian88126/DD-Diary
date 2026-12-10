@@ -323,5 +323,10 @@
     "First sung within {days} days before the latest stream ({date})": "First sung within {days} days before the latest stream ({date})",
     "Shared with you": "Shared with you",
     "Show in timeline": "Show in timeline",
-    "Close": "Close"
+    "Close": "Close",
+    "No longer updated": "No longer updated",
+    "This VTuber has graduated or is on hiatus; this page is no longer updated.": "This VTuber has graduated or is on hiatus; this page is no longer updated.",
+    "{n} other VTubers": "{n} other VTubers",
+    "{name}: {n} times": "{name}: {n} times",
+    "Compare versions by other VTubers": "Compare versions by other VTubers"
 }

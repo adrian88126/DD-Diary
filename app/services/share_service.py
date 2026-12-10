@@ -146,6 +146,7 @@ def get_vtuber_profile_payload(vtuber: VTuber) -> dict:
     videos_data = [serialize_video(v) for v in vt_videos if v.video_type != "clip"]
     activities_data = [serialize_activity(a) for a in vt_activities]
     records_data = [serialize_record(r) for r in vt_records]
+    song_others = _song_other_singers(vt_id, {r.song_id for r in vt_records})
 
     vtuber_dict = {
         "id": vtuber.id,
@@ -158,6 +159,7 @@ def get_vtuber_profile_payload(vtuber: VTuber) -> dict:
         "banner_url": vtuber.banner_url,
         "theme_color": vtuber.theme_color,
         "social_links": vtuber.social_links,
+        "is_active": bool(vtuber.is_active),
     }
 
     return {
@@ -167,7 +169,37 @@ def get_vtuber_profile_payload(vtuber: VTuber) -> dict:
         "records_data": records_data,
         "clips_data": clips_data,
         "all_clip_authors": all_clip_authors,
+        "song_others": song_others,
     }
+
+
+def _song_other_singers(vt_id: int, song_ids: set) -> dict:
+    """這位主播唱過的歌，還有哪些其他主播唱過、各唱過幾場（同一場只算一次）。
+
+    回傳 {song_id: [[主播ID, 名稱, 場數], ...]}，依場數多到少；只收有其他主播的歌。
+    """
+    from app.models.association import record_vtubers
+
+    if not song_ids:
+        return {}
+    rows = db.session.execute(
+        select(
+            SingingRecord.song_id,
+            record_vtubers.c.vtuber_id,
+            func.count(func.distinct(SingingRecord.video_id)),
+        )
+        .join(record_vtubers, record_vtubers.c.record_id == SingingRecord.id)
+        .where(SingingRecord.song_id.in_(song_ids))
+        .where(record_vtubers.c.vtuber_id != vt_id)
+        .group_by(SingingRecord.song_id, record_vtubers.c.vtuber_id)
+    ).all()
+    names = {v.id: v.name_main for v in db.session.scalars(select(VTuber)).all()}
+    out = {}
+    for song_id, other_id, streams in rows:
+        out.setdefault(song_id, []).append([other_id, names.get(other_id, ""), streams])
+    for lst in out.values():
+        lst.sort(key=lambda x: -x[2])
+    return out
 
 
 def vtuber_share_slug(vtuber: VTuber) -> str:

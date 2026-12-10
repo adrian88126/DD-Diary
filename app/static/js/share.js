@@ -25,9 +25,30 @@ function escapeJsInAttr(str) {
         .replace(/"/g, '&quot;');
 }
 
-function buildArtistsCatalogUrl(artistId) {
+function buildArtistsCatalogUrl(artistId, query) {
     const base = window.ARTISTS_PAGE_URL || '/artists';
-    return artistId ? `${base}?artist=${encodeURIComponent(String(artistId))}` : base;
+    const params = [];
+    if (artistId) params.push('artist=' + encodeURIComponent(String(artistId)));
+    if (query) params.push('q=' + encodeURIComponent(query));
+    return params.length ? `${base}?${params.join('&')}` : base;
+}
+
+// 這位主播唱過的歌中，還有哪些其他主播唱過：{song_id: [[主播ID, 名稱, 場數], ...]}
+const songOthers = window.songOthersData || {};
+
+// 歌單上的「另有 N 位主播唱過」膠囊：點了到原唱歌手歌單，直接篩出這首歌比對各主播版本
+function otherSingersChipHtml(song) {
+    const others = songOthers[song.id];
+    if (!others || others.length === 0) return '';
+    const artist = (song.artists || []).find(a => a.id);
+    const tip = others.map(o => _f('{name}: {n} times', { name: o[1], n: o[2] })).join('\n');
+    const label = escapeHtml(_f('{n} other VTubers', { n: others.length }));
+    const icon = '<i class="fa-solid fa-user-group" style="font-size:10px; opacity:0.8;"></i>';
+    if (!artist) {
+        return `<span class="chip chip-others" title="${escapeHtml(tip)}">${icon}${label}</span>`;
+    }
+    const url = buildArtistsCatalogUrl(artist.id, song.title_main);
+    return `<a class="chip chip-others" href="${escapeHtml(url)}" onclick="event.stopPropagation();" title="${escapeHtml(_('Compare versions by other VTubers') + '\n' + tip)}">${icon}${label}</a>`;
 }
 
 // Active states
@@ -1489,6 +1510,7 @@ function renderRepertoire() {
                     <div style="font-size:15px; font-weight:600; color:var(--text-bright); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span>${escapeHtml(song.title_main)}</span>
                         ${countChip}
+                        ${otherSingersChipHtml(song)}
                     </div>
                     <div style="font-size:13px; color:var(--text-muted);">${artistsHtml}${it.latestDate ? ` · ${escapeHtml(_f('Last sung: {date}', { date: it.latestDate }))}` : ''}</div>
                 </div>

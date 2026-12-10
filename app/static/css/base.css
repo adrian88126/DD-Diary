@@ -785,3 +785,23 @@ a:hover {
 .items-center { align-items: center; }
 .gap-2 { gap: var(--spacing-sm); }
 .gap-3 { gap: var(--spacing-md); }
+
+/* 已畢業／休止（後台「同步狀態」設為停止更新）的主播徽章：首頁卡片、主播頁共用 */
+.inactive-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--text-muted);
+  background: var(--overlay-2, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--line-subtle, rgba(255, 255, 255, 0.12));
+  white-space: nowrap;
+}
+.inactive-badge i {
+  font-size: 10px;
+}

@@ -313,6 +313,7 @@ def main(out_dir="docs"):
                 "record_songs": record_songs,
                 "record_videos": record_videos,
                 "clips": payload["clips_data"],
+                "song_others": payload["song_others"],
             }
             with open(vt_js_path, "w", encoding="utf-8") as f:
                 f.write("window.VTUBER_PROFILE_DATA = ")

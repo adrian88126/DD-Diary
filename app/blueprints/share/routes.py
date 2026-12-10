@@ -47,4 +47,5 @@ def profile(identifier):
         activities_data=payload["activities_data"],
         records_data=payload["records_data"],
         clips_data=payload["clips_data"],
+        song_others=payload["song_others"],
     )
