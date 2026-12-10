@@ -610,7 +610,91 @@ function streamKeyOf(r) {
     return r.video_id || `record-${r.id}`;
 }
 
+// 「好久沒唱」與「最近新歌」：以這位主播最近一場歌回的日期為基準（而非今天），
+// 畢業或休止的主播也能看出相對的冷門／新歌。
+const STALE_SONG_DAYS = 90;
+const NEW_SONG_DAYS = 30;
+const STALE_MIN_STREAMS = 2;
+
+function recordDateStr(r) {
+    return (r.video && r.video.published_at) ? r.video.published_at.split('T')[0] : '';
+}
+
+function shiftDateStr(dateStr, days) {
+    const d = new Date(dateStr + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+}
+
+function renderRediscover() {
+    const staleList = document.getElementById('stale-songs-list');
+    const newList = document.getElementById('new-songs-list');
+    if (!staleList && !newList) return;
+
+    const stats = new Map();
+    let refDate = '';
+    records.forEach(r => {
+        if (!r.song) return;
+        const date = recordDateStr(r);
+        if (!date) return;
+        if (date > refDate) refDate = date;
+        let st = stats.get(r.song.id);
+        if (!st) {
+            st = { song: r.song, streams: new Set(), first: r, firstDate: date, last: r, lastDate: date };
+            stats.set(r.song.id, st);
+        }
+        st.streams.add(streamKeyOf(r));
+        if (date < st.firstDate) { st.firstDate = date; st.first = r; }
+        if (date > st.lastDate) { st.lastDate = date; st.last = r; }
+    });
+
+    const rowHtml = (st, rec, idx, rightText) => {
+        const title = st.song.title_main || _('Unknown');
+        const artists = (st.song.artists || []).map(a => a.name_main).join(', ') || (vtuber.name_main || '');
+        return `
+            <li class="leaderboard-item clickable" onclick="playSong('${escapeJsInAttr(rec.video_id)}', ${rec.timestamp_seconds || 0}, '${escapeJsInAttr(title)}', '${escapeJsInAttr(artists)}')" title="${escapeHtml(_('Click to play'))}">
+                <div class="leaderboard-left">
+                    <span class="rank-num">${String(idx + 1).padStart(2, '0')}</span>
+                    <span class="leaderboard-title">${escapeHtml(title)}</span>
+                </div>
+                <span class="leaderboard-count">${escapeHtml(rightText)}</span>
+            </li>`;
+    };
+    const emptyHtml = text => `<li style="color:var(--text-muted); font-size:12px;">${escapeHtml(text)}</li>`;
+    const all = Array.from(stats.values());
+
+    if (staleList) {
+        const cutoff = refDate ? shiftDateStr(refDate, -STALE_SONG_DAYS) : '';
+        const stale = all
+            .filter(st => st.streams.size >= STALE_MIN_STREAMS && st.lastDate <= cutoff)
+            .sort((a, b) => b.streams.size - a.streams.size || a.lastDate.localeCompare(b.lastDate))
+            .slice(0, 5);
+        staleList.innerHTML = stale.map((st, idx) => rowHtml(st, st.last, idx, st.lastDate)).join('')
+            || emptyHtml(_('Every regular song was sung recently'));
+        const hint = document.getElementById('stale-songs-hint');
+        if (hint) hint.textContent = refDate
+            ? _f('Sung in {n}+ streams, but not in the {days} days before the latest stream ({date})', { n: STALE_MIN_STREAMS, days: STALE_SONG_DAYS, date: refDate })
+            : '';
+    }
+
+    if (newList) {
+        const cutoff = refDate ? shiftDateStr(refDate, -NEW_SONG_DAYS) : '';
+        const fresh = all
+            .filter(st => st.firstDate >= cutoff)
+            .sort((a, b) => b.firstDate.localeCompare(a.firstDate) || (a.song.title_main || '').localeCompare(b.song.title_main || ''))
+            .slice(0, 5);
+        newList.innerHTML = fresh.map((st, idx) => rowHtml(st, st.first, idx, st.firstDate)).join('')
+            || emptyHtml(_('No new songs in this period'));
+        const hint = document.getElementById('new-songs-hint');
+        if (hint) hint.textContent = refDate
+            ? _f('First sung within {days} days before the latest stream ({date})', { days: NEW_SONG_DAYS, date: refDate })
+            : '';
+    }
+}
+
 function renderBio() {
+    renderRediscover();
+
     // 1. Top Songs (Minimalist Monochrome Leaderboard)
     const topSongsList = document.getElementById('top-songs-list');
     if (topSongsList) {

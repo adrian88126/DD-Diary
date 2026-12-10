@@ -313,5 +313,12 @@
     "Load favorites from an exported file and merge them in": "Load favorites from an exported file and merge them in",
     "Export": "Export",
     "Import": "Import",
-    "Moving from another device? Export there and import the file here.": "Moving from another device? Export there and import the file here."
+    "Moving from another device? Export there and import the file here.": "Moving from another device? Export there and import the file here.",
+    "Not sung in a while": "Not sung in a while",
+    "Recently added to the repertoire": "New in the repertoire",
+    "Click to play": "Click to play",
+    "Every regular song was sung recently": "Every regular song was sung recently",
+    "No new songs in this period": "No new songs in this period",
+    "Sung in {n}+ streams, but not in the {days} days before the latest stream ({date})": "Sung in {n}+ streams, but not in the {days} days before the latest stream ({date})",
+    "First sung within {days} days before the latest stream ({date})": "First sung within {days} days before the latest stream ({date})"
 }

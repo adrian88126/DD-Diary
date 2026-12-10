@@ -313,5 +313,12 @@
     "Load favorites from an exported file and merge them in": "從匯出檔載入收藏，並與現有收藏合併",
     "Export": "匯出",
     "Import": "匯入",
-    "Moving from another device? Export there and import the file here.": "從其他裝置搬過來？先在那邊匯出，再到這裡匯入檔案。"
+    "Moving from another device? Export there and import the file here.": "從其他裝置搬過來？先在那邊匯出，再到這裡匯入檔案。",
+    "Not sung in a while": "好久沒唱",
+    "Recently added to the repertoire": "最近新歌",
+    "Click to play": "點擊播放",
+    "Every regular song was sung recently": "常唱的歌最近都有唱",
+    "No new songs in this period": "這段期間沒有新歌",
+    "Sung in {n}+ streams, but not in the {days} days before the latest stream ({date})": "唱過 {n} 場以上，但最近一場歌回（{date}）前 {days} 天內沒唱",
+    "First sung within {days} days before the latest stream ({date})": "最近一場歌回（{date}）前 {days} 天內第一次唱"
 }

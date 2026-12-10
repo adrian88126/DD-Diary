@@ -1045,6 +1045,12 @@
   font-size: var(--font-size-md);
 }
 
+.stat-card-hint {
+  margin: calc(-1 * var(--spacing-xs, 4px)) 0 var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
 .schedule-section {
   padding: var(--spacing-lg);
   margin-bottom: var(--spacing-lg);
