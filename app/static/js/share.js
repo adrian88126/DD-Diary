@@ -969,22 +969,112 @@ function checkUrlAutoPlay() {
 
         let songTitle = _('Shared clip');
         let singerName = vtuber.name_main || 'VTuber';
+        let streamTitle = '';
+        let streamDate = '';
 
         if (matchedRec && matchedRec.song) {
             songTitle = matchedRec.song.title_main || songTitle;
             if (matchedRec.song.artists && matchedRec.song.artists.length > 0) {
                 singerName = matchedRec.song.artists.map(a => a.name_main).join(', ');
             }
+            if (matchedRec.video) {
+                streamTitle = matchedRec.video.title || '';
+                streamDate = recordDateStr(matchedRec);
+            }
         } else {
             const matchedVid = videos.find(v => v.video_id === playVid);
-            if (matchedVid) songTitle = matchedVid.title;
+            if (matchedVid) {
+                songTitle = matchedVid.title;
+                streamDate = matchedVid.published_at ? matchedVid.published_at.split('T')[0] : '';
+            }
         }
 
+        const landingTs = matchedRec ? (matchedRec.timestamp_seconds || 0) : playTs;
+        renderShareLanding({
+            videoId: playVid,
+            timestamp: landingTs,
+            title: songTitle,
+            singer: singerName,
+            streamTitle,
+            streamDate,
+            inTimeline: !!(matchedRec && matchedRec.song),
+        });
         window.playSong(playVid, playTs, songTitle, singerName);
     } catch (e) {
         console.error('Failed to parse URL autoplay params', e);
     }
 }
+
+// ==========================================================================
+// 分享連結落地卡片：從別人分享的 ?play=&t= 連結進來時，在頁面頂端清楚標示
+// 「分享給你的是哪一首」，並提供播放鈕（瀏覽器常擋自動播放，需要一次點擊）
+// 與「在時間軸中查看」，直接跳到那場直播的那一首。
+// ==========================================================================
+let shareLandingItem = null;
+
+function renderShareLanding(item) {
+    const box = document.getElementById('share-landing');
+    if (!box) return;
+    shareLandingItem = item;
+    const meta = [
+        item.singer && item.singer !== item.title ? item.singer : '',
+        item.streamDate,
+        item.timestamp ? formatSeconds(item.timestamp) : '',
+    ].filter(Boolean).join(' · ');
+    box.innerHTML = `
+        <div class="share-landing-icon"><i class="fa-solid fa-share-nodes"></i></div>
+        <div class="share-landing-body">
+            <div class="share-landing-label">${escapeHtml(_('Shared with you'))}</div>
+            <div class="share-landing-title">${escapeHtml(item.title)}</div>
+            ${meta ? `<div class="share-landing-meta">${escapeHtml(meta)}</div>` : ''}
+            ${item.streamTitle ? `<div class="share-landing-meta share-landing-stream">${escapeHtml(item.streamTitle)}</div>` : ''}
+        </div>
+        <div class="share-landing-actions">
+            <button type="button" class="pill-btn pill-btn-sm share-landing-play" onclick="playShareLanding()"><i class="fa-solid fa-play"></i> ${escapeHtml(_('Play'))}</button>
+            ${item.inTimeline ? `<button type="button" class="pill-btn pill-btn-sm" onclick="showShareLandingInTimeline()"><i class="fa-solid fa-clock-rotate-left"></i> ${escapeHtml(_('Show in timeline'))}</button>` : ''}
+            <button type="button" class="share-landing-close" onclick="closeShareLanding()" title="${escapeHtml(_('Close'))}" aria-label="${escapeHtml(_('Close'))}"><i class="fa-solid fa-xmark"></i></button>
+        </div>`;
+    box.hidden = false;
+}
+
+window.playShareLanding = () => {
+    const it = shareLandingItem;
+    if (!it) return;
+    window.playSong(it.videoId, it.timestamp, it.title, it.singer);
+};
+
+window.closeShareLanding = () => {
+    const box = document.getElementById('share-landing');
+    if (box) box.hidden = true;
+};
+
+window.showShareLandingInTimeline = () => {
+    const it = shareLandingItem;
+    if (!it) return;
+    // 清掉搜尋，確保那一場一定在清單裡
+    const input = document.getElementById('share-search-input');
+    if (input && input.value) {
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+    }
+    switchTab('history');
+    const group = document.querySelector(`#history-list details.stream-group[data-video-id="${CSS.escape(it.videoId)}"]`);
+    if (!group) return;
+    if (!group.open) {
+        group.open = true;
+        historyGroupOpenState.set(it.videoId, true);
+    }
+    const row = Array.from(group.querySelectorAll('.track-item')).find(el => {
+        const attr = el.getAttribute('onclick') || '';
+        return attr.includes(`, ${it.timestamp},`) || attr.includes(`, ${it.timestamp})`);
+    }) || group;
+    requestAnimationFrame(() => {
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        row.classList.remove('share-landing-flash');
+        void row.offsetWidth;
+        row.classList.add('share-landing-flash');
+    });
+};
 
 // ==========================================================================
 // 我的收藏：觀眾把喜歡的「某一次演唱」（影片＋秒數）存在自己的瀏覽器

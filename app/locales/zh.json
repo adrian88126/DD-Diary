@@ -320,5 +320,8 @@
     "Every regular song was sung recently": "常唱的歌最近都有唱",
     "No new songs in this period": "這段期間沒有新歌",
     "Sung in {n}+ streams, but not in the {days} days before the latest stream ({date})": "唱過 {n} 場以上，但最近一場歌回（{date}）前 {days} 天內沒唱",
-    "First sung within {days} days before the latest stream ({date})": "最近一場歌回（{date}）前 {days} 天內第一次唱"
+    "First sung within {days} days before the latest stream ({date})": "最近一場歌回（{date}）前 {days} 天內第一次唱",
+    "Shared with you": "有人分享了這首歌給你",
+    "Show in timeline": "在時間軸中查看",
+    "Close": "關閉"
 }

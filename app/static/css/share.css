@@ -1408,3 +1408,92 @@
     min-width: 0;
   }
 }
+
+/* --- 分享連結落地卡片 --- */
+.share-landing {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--vtuber-active-theme);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vtuber-active-theme) 15%, transparent);
+}
+.share-landing[hidden] {
+  display: none;
+}
+.share-landing-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--vtuber-active-theme);
+  background: color-mix(in srgb, var(--vtuber-active-theme) 15%, transparent);
+}
+.share-landing-body {
+  flex: 1;
+  min-width: 0;
+}
+.share-landing-label {
+  font-size: var(--font-size-sm);
+  color: var(--vtuber-active-theme);
+  font-weight: 600;
+}
+.share-landing-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--text-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.share-landing-meta {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.share-landing-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
+}
+.share-landing-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  font-size: var(--font-size-md);
+}
+.share-landing-close:hover {
+  color: var(--text-bright);
+}
+@keyframes share-landing-flash {
+  0%, 60% { background: color-mix(in srgb, var(--vtuber-active-theme) 25%, transparent); }
+  100% { background: transparent; }
+}
+.share-landing-flash {
+  animation: share-landing-flash 2.4s ease-out;
+}
+@media (max-width: 640px) {
+  .share-landing {
+    flex-wrap: wrap;
+    padding: var(--spacing-md);
+  }
+  .share-landing-icon {
+    display: none;
+  }
+  .share-landing-actions {
+    width: 100%;
+  }
+  .share-landing-close {
+    margin-left: auto;
+  }
+}

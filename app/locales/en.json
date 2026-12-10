@@ -320,5 +320,8 @@
     "Every regular song was sung recently": "Every regular song was sung recently",
     "No new songs in this period": "No new songs in this period",
     "Sung in {n}+ streams, but not in the {days} days before the latest stream ({date})": "Sung in {n}+ streams, but not in the {days} days before the latest stream ({date})",
-    "First sung within {days} days before the latest stream ({date})": "First sung within {days} days before the latest stream ({date})"
+    "First sung within {days} days before the latest stream ({date})": "First sung within {days} days before the latest stream ({date})",
+    "Shared with you": "Shared with you",
+    "Show in timeline": "Show in timeline",
+    "Close": "Close"
 }
