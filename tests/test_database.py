@@ -2,7 +2,7 @@ import os
 import sqlite3
 import tempfile
 
-from db_sync import dump_database, restore_database
+from db_sync import dump_database, restore_database, summarize_changes, format_summary
 
 def run_tests():
     print("🔍 [1/4] 開始資料庫與數據完整性測試...")
@@ -139,6 +139,30 @@ def run_tests():
                     errors.append("db_sync restore_database(force=False) 未拒絕覆寫已存在資料庫！")
                 except FileExistsError:
                     pass
+
+                # 發布前差異摘要：同一份快照應無變動；刪一部影片、加一首歌後要正確回報並發出警告
+                with open(tmp_dump, "r", encoding="utf-8") as f:
+                    base_sql = f.read()
+                same = summarize_changes(db_path=tmp_db, base_sql=base_sql)
+                if not same.get("available") or same.get("changed"):
+                    errors.append("db_sync 差異摘要：未變動的資料庫被誤判為有變動")
+                m_conn = sqlite3.connect(tmp_db)
+                try:
+                    victim = m_conn.execute("SELECT video_id FROM videos LIMIT 1").fetchone()
+                    m_conn.execute("DELETE FROM videos WHERE video_id = ?", victim)
+                    m_conn.execute("INSERT INTO songs (title_main, song_type) VALUES ('__DIFF_TEST_SONG__', 'cover')")
+                    m_conn.commit()
+                finally:
+                    m_conn.close()
+                diff = summarize_changes(db_path=tmp_db, base_sql=base_sql)
+                by_table = {t["table"]: t for t in diff.get("tables", [])}
+                if (
+                    len(by_table.get("videos", {}).get("removed", [])) != 1
+                    or len(by_table.get("songs", {}).get("added", [])) != 1
+                    or not diff.get("warnings")
+                    or "__DIFF_TEST_SONG__" not in format_summary(diff)
+                ):
+                    errors.append("db_sync 差異摘要：未正確回報新增歌曲、刪除影片或刪除警告")
                 
         conn.close()
     except Exception as e:

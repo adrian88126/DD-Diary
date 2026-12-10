@@ -167,6 +167,172 @@ def restore_database(
     }
 
 
+# ---------------------------------------------------------------------------
+# 發布前差異摘要：比較「上次提交的 database_dump.sql」與目前的資料庫，
+# 讓發布者在推送前確認這次到底改了什麼（例如是不是少了一位主播）。
+# ---------------------------------------------------------------------------
+SUMMARY_TABLES = (
+    ("vtubers", "主播"),
+    ("videos", "影片"),
+    ("singing_records", "歌唱紀錄"),
+    ("songs", "歌曲"),
+    ("artists", "原唱歌手"),
+    ("clips", "切片"),
+    ("clip_authors", "剪輯師"),
+    ("activities", "活動紀錄"),
+)
+IGNORED_DIFF_COLUMNS = {"created_at", "updated_at"}
+SAMPLE_LIMIT = 8
+
+
+def _load_dump_from_git(ref: str, dump_path: str) -> str | None:
+    import subprocess
+
+    try:
+        res = subprocess.run(
+            ["git", "show", f"{ref}:{dump_path.replace(os.sep, '/')}"],
+            capture_output=True,
+            check=False,
+        )
+    except FileNotFoundError:
+        return None
+    if res.returncode != 0:
+        return None
+    return res.stdout.decode("utf-8")
+
+
+def _rows_by_key(conn: sqlite3.Connection, table: str) -> dict:
+    cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]
+    if not cols:
+        return {}
+    key = "id" if "id" in cols else cols[0]
+    keep = [c for c in cols if c not in IGNORED_DIFF_COLUMNS]
+    key_idx = keep.index(key)
+    rows = conn.execute(f"SELECT {', '.join(keep)} FROM {table}").fetchall()
+    return {row[key_idx]: row for row in rows}
+
+
+def summarize_changes(
+    db_path: str = DEFAULT_DB_PATH,
+    dump_path: str = DEFAULT_DUMP_PATH,
+    base_ref: str = "HEAD",
+    base_sql: str | None = None,
+) -> dict:
+    """比較 base（預設為 git HEAD 的 SQL 快照）與目前資料庫，回傳各表的新增／刪除／修改。"""
+    if base_sql is None:
+        base_sql = _load_dump_from_git(base_ref, dump_path)
+    if base_sql is None:
+        return {"available": False, "reason": f"找不到 {base_ref}:{dump_path}（第一次發布或不在 Git 儲存庫中）"}
+
+    base = sqlite3.connect(":memory:")
+    base.executescript(base_sql)
+    abs_db = os.path.abspath(db_path)
+    cur = sqlite3.connect(Path(abs_db).as_uri() + "?mode=ro", uri=True, timeout=10.0)
+    try:
+        tables = []
+        for table, label in SUMMARY_TABLES:
+            before = _rows_by_key(base, table)
+            after = _rows_by_key(cur, table)
+            added = [k for k in after if k not in before]
+            removed = [k for k in before if k not in after]
+            modified = [k for k in after if k in before and after[k] != before[k]]
+            tables.append({
+                "table": table,
+                "label": label,
+                "before": len(before),
+                "after": len(after),
+                "added": added,
+                "removed": removed,
+                "modified": modified,
+            })
+        by_table = {t["table"]: t for t in tables}
+
+        def vt_names(conn):
+            return {r[0]: r[1] for r in conn.execute("SELECT id, name_main FROM vtubers")}
+
+        names_after = vt_names(cur)
+        names_before = vt_names(base)
+
+        # 新增的歌唱紀錄依主播統計
+        new_records_by_vtuber: dict[str, int] = {}
+        added_ids = by_table["singing_records"]["added"]
+        if added_ids:
+            placeholders = ",".join("?" * len(added_ids))
+            for vt_id, n in cur.execute(
+                f"SELECT vtuber_id, COUNT(*) FROM record_vtubers WHERE record_id IN ({placeholders}) GROUP BY vtuber_id",
+                added_ids,
+            ):
+                new_records_by_vtuber[names_after.get(vt_id, f"#{vt_id}")] = n
+
+        def sample(conn, table, col, keys, key_col="id"):
+            keys = list(keys)[:SAMPLE_LIMIT]
+            if not keys:
+                return []
+            placeholders = ",".join("?" * len(keys))
+            return [r[0] for r in conn.execute(
+                f"SELECT {col} FROM {table} WHERE {key_col} IN ({placeholders})", keys
+            )]
+
+        samples = {
+            "new_videos": sample(cur, "videos", "title", by_table["videos"]["added"], "video_id"),
+            "new_songs": sample(cur, "songs", "title_main", by_table["songs"]["added"]),
+            "removed_vtubers": [names_before.get(k, f"#{k}") for k in by_table["vtubers"]["removed"]],
+            "removed_songs": sample(base, "songs", "title_main", by_table["songs"]["removed"]),
+            "removed_videos": sample(base, "videos", "title", by_table["videos"]["removed"], "video_id"),
+        }
+    finally:
+        base.close()
+        cur.close()
+
+    warnings = []
+    for t in tables:
+        if t["removed"]:
+            warnings.append(f"{t['label']}少了 {len(t['removed'])} 筆")
+    return {
+        "available": True,
+        "base_ref": base_ref,
+        "tables": tables,
+        "new_records_by_vtuber": new_records_by_vtuber,
+        "samples": samples,
+        "warnings": warnings,
+        "changed": any(t["added"] or t["removed"] or t["modified"] for t in tables),
+    }
+
+
+def format_summary(summary: dict) -> str:
+    if not summary.get("available"):
+        return f"[i] 無法產生差異摘要：{summary.get('reason')}"
+    lines = [f"與上次發布（{summary['base_ref']}）相比："]
+    if not summary["changed"]:
+        lines.append("  資料沒有任何變動。")
+        return "\n".join(lines)
+    for t in summary["tables"]:
+        if not (t["added"] or t["removed"] or t["modified"]):
+            continue
+        parts = []
+        if t["added"]:
+            parts.append(f"+{len(t['added'])}")
+        if t["removed"]:
+            parts.append(f"-{len(t['removed'])}")
+        if t["modified"]:
+            parts.append(f"修改 {len(t['modified'])}")
+        lines.append(f"  {t['label']}：{t['before']} -> {t['after']}（{', '.join(parts)}）")
+    if summary["new_records_by_vtuber"]:
+        per_vt = "、".join(f"{name} +{n}" for name, n in summary["new_records_by_vtuber"].items())
+        lines.append(f"  新增歌唱紀錄：{per_vt}")
+    s = summary["samples"]
+    for key, label in (("new_videos", "新影片"), ("new_songs", "新歌曲")):
+        if s[key]:
+            lines.append(f"  {label}：" + "、".join(s[key]) + (" …" if len(s[key]) >= SAMPLE_LIMIT else ""))
+    if summary["warnings"]:
+        lines.append("")
+        lines.append("  [!] 注意：" + "；".join(summary["warnings"]) + "。請確認是否為預期中的刪除或合併。")
+        for key, label in (("removed_vtubers", "被移除的主播"), ("removed_videos", "被移除的影片"), ("removed_songs", "被移除的歌曲")):
+            if s[key]:
+                lines.append(f"      {label}：" + "、".join(s[key]) + (" …" if len(s[key]) >= SAMPLE_LIMIT else ""))
+    return "\n".join(lines)
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="DDDiary SQLite <-> plain-text SQL snapshot sync tool."
@@ -198,6 +364,19 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Overwrite existing target SQLite DB (auto-creates pre-restore backup).",
     )
+    p_diff = sub.add_parser(
+        "diff", help="Summarize changes between the committed SQL dump and the current DB."
+    )
+    p_diff.add_argument("--db", default=DEFAULT_DB_PATH, help="Current SQLite DB path.")
+    p_diff.add_argument(
+        "--dump", default=DEFAULT_DUMP_PATH, help="SQL dump path tracked in Git."
+    )
+    p_diff.add_argument("--base", default="HEAD", help="Git ref to compare against.")
+    p_diff.add_argument(
+        "--exit-code",
+        action="store_true",
+        help="Exit with 2 when rows were removed from any summarized table.",
+    )
     return parser
 
 
@@ -214,6 +393,13 @@ def main() -> int:
                 f"[OK] SQL dump updated: {res['dump_path']} "
                 f"({res['lines']} lines, {size_kb:.1f} KB, {len(res['tables'])} tables)"
             )
+            return 0
+
+        if args.command == "diff":
+            summary = summarize_changes(db_path=args.db, dump_path=args.dump, base_ref=args.base)
+            print(format_summary(summary))
+            if args.exit_code and summary.get("warnings"):
+                return 2
             return 0
 
         if args.command == "restore":

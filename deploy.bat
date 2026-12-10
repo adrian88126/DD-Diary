@@ -29,6 +29,32 @@ if %ERRORLEVEL% neq 0 (
 )
 
 echo.
+echo 本次資料變動摘要：
+echo ------------------------------------------------------------
+"%PY_BIN%" db_sync.py diff --exit-code
+set "DIFF_RC=%ERRORLEVEL%"
+echo ------------------------------------------------------------
+set "CONFIRM_PUBLISH="
+if "%DIFF_RC%"=="2" goto CONFIRM_REMOVAL
+set /p "CONFIRM_PUBLISH=確認以上變動無誤並繼續發布？(Y/N，直接按 Enter 視為 Y): "
+if /i "%CONFIRM_PUBLISH%"=="N" goto CANCEL_PUBLISH
+goto CONFIRMED_PUBLISH
+
+:CONFIRM_REMOVAL
+echo [!] 偵測到有資料被刪除（見上方「注意」），為避免誤發布，必須輸入 Y 才會繼續。
+set /p "CONFIRM_PUBLISH=確定要繼續發布？(輸入 Y 繼續，其他任意鍵取消): "
+if /i "%CONFIRM_PUBLISH%"=="Y" goto CONFIRMED_PUBLISH
+
+:CANCEL_PUBLISH
+echo.
+echo [i] 已取消發布。database_dump.sql 已更新但尚未提交，可檢查後再重新執行。
+echo.
+pause
+exit /b 1
+
+:CONFIRMED_PUBLISH
+
+echo.
 echo [2/5] 正在執行全系統功能自動化測試，並打包雙語靜態網頁 (docs/)...
 echo ------------------------------------------------------------
 "%PY_BIN%" run_tests.py
