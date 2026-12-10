@@ -91,6 +91,7 @@
     </div>
     <p class="text-muted mb-2" style="font-size: 0.85em;">
       {{ _('Review parsed results. Unrecognized lines will be ignored. New songs will be automatically created.') }}
+      <span id="match-summary" style="display: block; margin-top: 4px;"></span>
     </p>
     <div class="table-responsive" style="flex: 1; overflow-y: auto; background: var(--bg-color); border-radius: var(--radius-sm);">
       <table class="data-table" id="preview-table" style="margin: 0; width: 100%;">
@@ -146,6 +147,84 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   
   let parsedItems = [];
+
+  // ---- 歌名比對：預覽時告訴管理者每首歌會對到哪首既有歌曲，避免別名／繁簡差異建出重複歌曲 ----
+  const matchCache = new Map();   // 歌名 → 後端比對結果
+  let matchTimer = null;
+
+  function escHtml(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function scheduleMatch() {
+    clearTimeout(matchTimer);
+    matchTimer = setTimeout(fetchMatches, 300);
+  }
+
+  async function fetchMatches() {
+    const titles = [...new Set(parsedItems.map(it => (it.title || '').trim()).filter(t => t && !matchCache.has(t)))];
+    if (titles.length === 0) { renderMatchCells(); return; }
+    try {
+      const res = await fetch('{{ url_for("admin.video_timeline_match") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ titles })
+      });
+      const data = await res.json();
+      if (data.success) data.matches.forEach(m => matchCache.set(m.title, m));
+    } catch (err) {
+      console.error('Title matching failed', err);
+    }
+    renderMatchCells();
+  }
+
+  function matchCellHtml(item, idx) {
+    const m = matchCache.get((item.title || '').trim());
+    if (!m) return '<span class="text-muted" style="font-size: 0.8em;">比對中…</span>';
+    const artistsOf = s => (s.artists && s.artists.length ? ' / ' + s.artists.join('、') : '');
+    if (item.song_id) {
+      const picked = [m.song, ...(m.suggestions || [])].find(s => s && s.id === item.song_id);
+      const label = picked ? picked.title_main : '#' + item.song_id;
+      return `<span class="badge" style="background: rgba(34,197,94,0.15); color: #22c55e;" title="${escHtml(label + (picked ? artistsOf(picked) : ''))}"><i class="fa-solid fa-link"></i> 改用：${escHtml(label)}</span>
+        <button type="button" class="btn btn-sm" style="padding: 0 6px; font-size: 0.75rem;" onclick="pickSong(${idx}, '')" title="取消，改回新增為新歌">✕</button>`;
+    }
+    if (m.status === 'existing') {
+      return `<span class="badge" style="background: rgba(34,197,94,0.15); color: #22c55e;" title="${escHtml(m.song.title_main + artistsOf(m.song))}"><i class="fa-solid fa-check"></i> 既有歌曲</span>`;
+    }
+    if (m.status === 'alias') {
+      return `<span class="badge" style="background: rgba(59,130,246,0.15); color: #60a5fa;" title="${escHtml('依別名或略去空白標點後對到：' + m.song.title_main + artistsOf(m.song))}"><i class="fa-solid fa-arrow-right"></i> ${escHtml(m.song.title_main)}</span>`;
+    }
+    const options = (m.suggestions || []).map(s => `<option value="${s.id}">改用：${escHtml(s.title_main + artistsOf(s))}</option>`).join('');
+    return `<span class="badge" style="background: rgba(245,158,11,0.15); color: #f59e0b;"><i class="fa-solid fa-plus"></i> 新歌</span>`
+      + (options ? `<select class="form-input" style="min-height: 28px; padding: 2px 6px; font-size: 0.8em; width: auto; max-width: 100%;" onchange="pickSong(${idx}, this.value)"><option value="">相似歌曲 ${m.suggestions.length} 首…</option>${options}</select>` : '');
+  }
+
+  function renderMatchCells() {
+    let newCount = 0, withSuggestion = 0;
+    parsedItems.forEach((item, idx) => {
+      const cell = document.getElementById('match-cell-' + idx);
+      if (cell) cell.innerHTML = matchCellHtml(item, idx);
+      const m = matchCache.get((item.title || '').trim());
+      if (m && m.status === 'new' && !item.song_id) {
+        newCount += 1;
+        if (m.suggestions && m.suggestions.length) withSuggestion += 1;
+      }
+    });
+    const summary = document.getElementById('match-summary');
+    if (summary) {
+      summary.innerHTML = newCount
+        ? `<i class="fa-solid fa-circle-info"></i> 將新增 <strong>${newCount}</strong> 首新歌` + (withSuggestion ? `，其中 <strong style="color: #f59e0b;">${withSuggestion}</strong> 首有相似的既有歌曲，請確認是否改用。` : '。')
+        : '';
+    }
+  }
+
+  window.pickSong = function(idx, songId) {
+    if (!parsedItems[idx]) return;
+    const id = parseInt(songId, 10);
+    if (id) parsedItems[idx].song_id = id;
+    else delete parsedItems[idx].song_id;
+    renderMatchCells();
+  };
 
   rawText.addEventListener('input', () => {
     parseText(rawText.value);
@@ -285,6 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
       emptyState.style.display = 'block';
       document.getElementById('preview-table').style.display = 'none';
       btnSave.disabled = true;
+      renderMatchCells();
       return;
     }
     
@@ -311,6 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </td>
         <td>
           <input type="text" class="form-input" style="min-height: 32px; padding: 4px 8px;" value="${item.title}" onchange="updateItemTitle(${idx}, this.value)">
+          <div id="match-cell-${idx}" style="font-size: 0.85em; margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">${matchCellHtml(item, idx)}</div>
         </td>
         <td>
           <input type="text" class="form-input" style="min-height: 32px; padding: 4px 8px;" value="${item.singer || ''}" onchange="updateItemSinger(${idx}, this.value)">
@@ -324,11 +405,16 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       tbody.appendChild(tr);
     });
+    renderMatchCells();
+    scheduleMatch();
   }
   
   window.updateItemTitle = function(idx, newTitle) {
     if (parsedItems[idx]) {
       parsedItems[idx].title = newTitle;
+      delete parsedItems[idx].song_id;   // 改了歌名就重新比對
+      renderMatchCells();
+      scheduleMatch();
     }
   };
   

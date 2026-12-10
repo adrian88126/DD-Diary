@@ -226,6 +226,47 @@ def run_tests():
                         errors.append(f"GET 時間軸編輯頁失敗: {res_tl.status_code}")
                     elif "/admin/singing_streams?sort=newest" not in tl_html:
                         errors.append("時間軸編輯頁未正確保留 return_url 篩選返回網址")
+
+                    # 測試時間軸歌名比對：主標題、略去空白的寫法都要對到既有歌曲，不可建出重複歌曲
+                    from sqlalchemy import select, func
+                    from app.models.song import Song
+                    from app.models.record import SingingRecord
+                    probe = db.session.scalars(
+                        select(Song).where(func.length(Song.title_main) >= 2).order_by(Song.id)
+                    ).first()
+                    if probe:
+                        spaced = " ".join(probe.title_main)  # 例如「雨 愛」
+                        res_m = client.post(
+                            "/admin/videos/timeline/match",
+                            json={"titles": [probe.title_main, spaced, "__NO_SUCH_SONG_XYZ__"]}
+                        )
+                        matches = (res_m.get_json() or {}).get("matches") or []
+                        statuses = [m.get("status") for m in matches]
+                        if res_m.status_code != 200 or statuses != ["existing", "alias", "new"]:
+                            errors.append(f"POST /admin/videos/timeline/match 比對結果錯誤: {statuses}")
+                        elif matches[1]["song"]["id"] != probe.id:
+                            errors.append("時間軸歌名比對：略去空白的歌名沒有對到原本的歌曲")
+
+                        songs_before = db.session.scalar(select(func.count(Song.id)))
+                        res_save = client.post(
+                            f"/admin/videos/{temp_vid_id}/timeline/save",
+                            json={"items": [
+                                {"title": spaced, "timestamp_seconds": 10},
+                                {"title": "__TEST_TYPO_TITLE__", "timestamp_seconds": 20, "song_id": probe.id},
+                            ], "singer_ids": [1]}
+                        )
+                        songs_after = db.session.scalar(select(func.count(Song.id)))
+                        linked = db.session.scalar(
+                            select(func.count(SingingRecord.id)).where(
+                                SingingRecord.video_id == temp_vid_id, SingingRecord.song_id == probe.id
+                            )
+                        )
+                        if not (res_save.get_json() or {}).get("success"):
+                            errors.append(f"時間軸儲存失敗: {res_save.get_data(as_text=True)[:200]}")
+                        elif songs_after != songs_before or linked != 2:
+                            errors.append(
+                                f"時間軸儲存未正確對到既有歌曲（新增歌曲 {songs_after - songs_before} 首，對到 {linked}/2 筆）"
+                            )
             except Exception as e:
                 errors.append(f"Video / Timeline 沙盒測試異常：{e}")
             finally:

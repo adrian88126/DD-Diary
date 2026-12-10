@@ -200,6 +200,15 @@ def video_timeline(id):
 
     return render_template('admin/timeline.html', video=video, all_singers=vtubers, return_url=return_url)
 
+@admin_bp.route('/videos/timeline/match', methods=['POST'])
+def video_timeline_match():
+    """時間軸預覽：回報每個歌名會對到的既有歌曲，或是新歌與相似建議。"""
+    data = request.get_json(silent=True) or {}
+    titles = data.get('titles', [])
+    if not isinstance(titles, list):
+        return jsonify({'success': False, 'error': 'titles must be a list'}), 400
+    return jsonify({'success': True, 'matches': record_service.match_timeline_titles(titles[:500])})
+
 @admin_bp.route('/videos/<id>/timeline/save', methods=['POST'])
 def video_timeline_save(id):
     import json
