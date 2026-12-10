@@ -53,7 +53,7 @@
   var currentPlayingRecId = null;
   var isAutoplay = true;
   var isShuffle = false;
-  var shuffleHistory = [];
+  var shuffleQueue = createShuffleQueue();
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -701,8 +701,8 @@
       if (typeof showToast === 'function') showToast(_('No playable records under this filter'), 'warning');
       return;
     }
-    shuffleHistory = [];
-    currentPlayIndex = isShuffle ? Math.floor(Math.random() * playlist.length) : 0;
+    shuffleQueue.reset();
+    currentPlayIndex = isShuffle ? shuffleQueue.next(playlist, -1) : 0;
     playItem(playlist[currentPlayIndex], false);
   }
 
@@ -713,13 +713,7 @@
     if (playlist.length === 0) return;
 
     if (isShuffle) {
-      if (currentPlayIndex >= 0) shuffleHistory.push(currentPlayIndex);
-      if (shuffleHistory.length > 50) shuffleHistory.shift();
-      var nextIdx = Math.floor(Math.random() * playlist.length);
-      if (playlist.length > 1 && nextIdx === currentPlayIndex) {
-        nextIdx = (nextIdx + 1) % playlist.length;
-      }
-      currentPlayIndex = nextIdx;
+      currentPlayIndex = shuffleQueue.next(playlist, currentPlayIndex);
     } else {
       currentPlayIndex = (currentPlayIndex + 1) % playlist.length;
     }
@@ -732,8 +726,9 @@
     }
     if (playlist.length === 0) return;
 
-    if (isShuffle && shuffleHistory.length > 0) {
-      currentPlayIndex = shuffleHistory.pop();
+    var prevIdx = isShuffle ? shuffleQueue.prev(playlist) : -1;
+    if (prevIdx !== -1) {
+      currentPlayIndex = prevIdx;
     } else {
       currentPlayIndex = (currentPlayIndex - 1 + playlist.length) % playlist.length;
     }

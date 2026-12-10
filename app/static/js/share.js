@@ -187,7 +187,7 @@ let currentPlaylist = [];
 let currentPlayIndex = -1;
 let isAutoplayEnabled = localStorage.getItem('vtsong_autoplay') !== 'false';
 let isShuffleEnabled = localStorage.getItem('vtsong_shuffle') === 'true';
-let shuffleHistory = [];
+const shuffleQueue = createShuffleQueue();
 
 function syncPlayerControlsUI() {
     const autoplayBtn = document.getElementById('player-autoplay-btn');
@@ -372,14 +372,7 @@ window.playNextSong = () => {
     if (currentPlaylist.length === 0) return;
 
     if (isShuffleEnabled) {
-        if (currentPlayIndex >= 0) shuffleHistory.push(currentPlayIndex);
-        if (shuffleHistory.length > 50) shuffleHistory.shift();
-
-        let nextIdx = Math.floor(Math.random() * currentPlaylist.length);
-        if (currentPlaylist.length > 1 && nextIdx === currentPlayIndex) {
-            nextIdx = (nextIdx + 1) % currentPlaylist.length;
-        }
-        currentPlayIndex = nextIdx;
+        currentPlayIndex = shuffleQueue.next(currentPlaylist, currentPlayIndex);
     } else {
         currentPlayIndex = (currentPlayIndex + 1) % currentPlaylist.length;
     }
@@ -396,8 +389,9 @@ window.playPrevSong = () => {
     }
     if (currentPlaylist.length === 0) return;
 
-    if (isShuffleEnabled && shuffleHistory.length > 0) {
-        currentPlayIndex = shuffleHistory.pop();
+    const prevIdx = isShuffleEnabled ? shuffleQueue.prev(currentPlaylist) : -1;
+    if (prevIdx !== -1) {
+        currentPlayIndex = prevIdx;
     } else {
         currentPlayIndex = (currentPlayIndex - 1 + currentPlaylist.length) % currentPlaylist.length;
     }
@@ -418,7 +412,8 @@ window.startRadioMode = () => {
     currentPlaylist = buildPlaylistForCurrentTab();
     if (currentPlaylist.length === 0) return;
 
-    currentPlayIndex = Math.floor(Math.random() * currentPlaylist.length);
+    shuffleQueue.reset();
+    currentPlayIndex = shuffleQueue.next(currentPlaylist, -1);
     const item = currentPlaylist[currentPlayIndex];
     if (item) {
         window.playSong(item.videoId, item.timestamp, item.title, item.singer, true);
@@ -1087,7 +1082,8 @@ window.toggleFavorite = (event, videoId, ts, title, singer) => {
 window.playAllFavorites = () => {
     currentPlaylist = buildPlaylistForCurrentTab();
     if (currentPlaylist.length === 0) return;
-    currentPlayIndex = isShuffleEnabled ? Math.floor(Math.random() * currentPlaylist.length) : 0;
+    shuffleQueue.reset();
+    currentPlayIndex = isShuffleEnabled ? shuffleQueue.next(currentPlaylist, -1) : 0;
     const item = currentPlaylist[currentPlayIndex];
     window.playSong(item.videoId, item.timestamp, item.title, item.singer, true);
 };
