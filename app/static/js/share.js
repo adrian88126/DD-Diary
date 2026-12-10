@@ -70,7 +70,12 @@ function initTabs() {
         document.querySelectorAll('.mobile-tab-pill').forEach(pill => {
             if (pill.getAttribute('data-tab') === tabId) {
                 pill.classList.add('active');
-                try { pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+                // 只水平捲動膠囊列；scrollIntoView 在手機上會連帶捲動整頁，和下面的回頂端互相干擾
+                const bar = pill.parentElement;
+                if (bar) {
+                    const left = pill.offsetLeft - (bar.clientWidth - pill.offsetWidth) / 2;
+                    try { bar.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); } catch (e) { bar.scrollLeft = Math.max(0, left); }
+                }
             } else {
                 pill.classList.remove('active');
             }
@@ -83,6 +88,7 @@ function initTabs() {
         const activePane = document.getElementById(`pane-${tabId}`);
         if (activePane) activePane.classList.add('active');
 
+        const tabChanged = currentTab !== tabId;
         currentTab = tabId;
         
         // Auto-close sidebar on mobile if open
@@ -94,6 +100,7 @@ function initTabs() {
         }
 
         renderCurrentTab(); // re-render or filter
+        if (tabChanged) scrollPageToTop();
     };
     
     // Toggle sidebar function
@@ -109,6 +116,41 @@ function initTabs() {
         const layout = document.querySelector('.app-layout');
         if (layout) layout.classList.toggle('collapsed');
     };
+}
+
+// 手機上若頁面還在慣性捲動，單次 scrollTo 常被吃掉，所以先停住慣性再於下一幀補一次
+function forceWindowScroll(top) {
+    const el = document.scrollingElement || document.documentElement;
+    const apply = () => {
+        window.scrollTo(0, top);
+        if (el) el.scrollTop = top;
+    };
+    if (el) {
+        const prev = el.style.overflow;
+        el.style.overflow = 'hidden';
+        apply();
+        el.style.overflow = prev;
+    } else {
+        apply();
+    }
+    requestAnimationFrame(apply);
+}
+
+function scrollPageToTop() {
+    forceWindowScroll(0);
+}
+
+// 分頁內的篩選標籤：若已往下捲過分頁開頭，就捲回分頁開頭（扣掉手機上黏在頂部的導覽列）
+function scrollToActivePaneTop() {
+    const pane = document.querySelector('.tab-pane.active');
+    if (!pane) return;
+    let stickyOffset = 0;
+    ['.mobile-navbar', '.mobile-tabs-bar'].forEach(sel => {
+        const el = document.querySelector(sel);
+        if (el && getComputedStyle(el).display !== 'none') stickyOffset += el.offsetHeight;
+    });
+    const target = Math.max(0, pane.getBoundingClientRect().top + window.scrollY - stickyOffset - 8);
+    if (window.scrollY > target) forceWindowScroll(target);
 }
 
 function initSearch() {
@@ -771,6 +813,7 @@ window.sortRepertoire = (sortMode, btn) => {
     }
     currentRepertoireSort = sortMode;
     renderRepertoire();
+    scrollToActivePaneTop();
 };
 
 function copyTextWithFallback(text) {
@@ -1447,6 +1490,7 @@ window.filterOtherVideos = (filterType, btn) => {
 
     currentOtherVideoFilter = filterType;
     renderOtherVideosFiltered();
+    scrollToActivePaneTop();
 };
 
 function renderOtherVideosFiltered() {

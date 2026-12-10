@@ -183,6 +183,9 @@
 
     updateStatsBar();
     renderArtistList();
+    // 換篩選／排序／搜尋後清單是全新的，捲回清單開頭（手機版清單是固定高度的內部捲動區）
+    var listScroll = document.querySelector('.artists-list-scroll');
+    if (listScroll) listScroll.scrollTop = 0;
 
     if (filteredArtists.length > 0) {
       var stillVisible = filteredArtists.some(function (a) { return a.id === selectedArtistId; });

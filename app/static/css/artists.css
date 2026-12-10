@@ -458,6 +458,10 @@
   .artist-player-layout {
     grid-template-columns: 1fr;
   }
+  /* 點選歌手後捲到詳細資料時，別讓標題被黏在頂部的導覽列蓋住 */
+  .artist-detail-panel {
+    scroll-margin-top: 84px;
+  }
 }
 
 @media (max-width: 576px) {
