@@ -605,20 +605,26 @@ function renderCurrentTab() {
     }
 }
 
+// 歌唱次數以「直播場數」計：同一場直播裡同一首歌唱了好幾次（重唱、安可）只算一次
+function streamKeyOf(r) {
+    return r.video_id || `record-${r.id}`;
+}
+
 function renderBio() {
     // 1. Top Songs (Minimalist Monochrome Leaderboard)
     const topSongsList = document.getElementById('top-songs-list');
     if (topSongsList) {
-        const songCounts = {};
+        const songStreams = {};
         const songSampleRecord = {};
         records.forEach(r => {
             if (!r.song) return;
             const key = r.song.title_main;
-            songCounts[key] = (songCounts[key] || 0) + 1;
+            (songStreams[key] = songStreams[key] || new Set()).add(streamKeyOf(r));
             if (!songSampleRecord[key] && r.video_id) {
                 songSampleRecord[key] = r;
             }
         });
+        const songCounts = Object.fromEntries(Object.entries(songStreams).map(([k, set]) => [k, set.size]));
         const sortedSongs = Object.entries(songCounts).sort((a,b) => b[1] - a[1]).slice(0, 5);
         topSongsList.innerHTML = sortedSongs.map((s, idx) => {
             const title = s[0];
@@ -646,16 +652,18 @@ function renderBio() {
     // 1.5 Top Artists (Minimalist Monochrome Leaderboard)
     const topArtistsList = document.getElementById('top-artists-list');
     if (topArtistsList) {
-        const artistCounts = {};
+        // 原唱排行：同一場直播的同一首歌只算一次，但同場唱了該原唱的不同歌各算一次
+        const artistPerformances = {};
         const artistIds = {};
         records.forEach(r => {
             if (!r.song || !r.song.artists) return;
             r.song.artists.forEach(a => {
                 const key = a.name_main;
-                artistCounts[key] = (artistCounts[key] || 0) + 1;
+                (artistPerformances[key] = artistPerformances[key] || new Set()).add(`${r.song.id}|${streamKeyOf(r)}`);
                 if (a.id && !artistIds[key]) artistIds[key] = a.id;
             });
         });
+        const artistCounts = Object.fromEntries(Object.entries(artistPerformances).map(([k, set]) => [k, set.size]));
         const sortedArtists = Object.entries(artistCounts).sort((a,b) => b[1] - a[1]).slice(0, 5);
         topArtistsList.innerHTML = sortedArtists.map((s, idx) => {
             const artistName = s[0];
@@ -1220,14 +1228,14 @@ function renderRepertoire() {
         if (!songStats.has(sid)) {
             songStats.set(sid, {
                 song: r.song,
-                count: 1,
+                streams: new Set([streamKeyOf(r)]),
                 latestRecord: r,
                 latestDate: dateStr,
                 records: [r]
             });
         } else {
             const st = songStats.get(sid);
-            st.count += 1;
+            st.streams.add(streamKeyOf(r));
             st.records.push(r);
             if (dateStr && (!st.latestDate || dateStr > st.latestDate)) {
                 st.latestDate = dateStr;
@@ -1237,6 +1245,7 @@ function renderRepertoire() {
     });
 
     let items = Array.from(songStats.values());
+    items.forEach(it => { it.count = it.streams.size; });
     if (searchQuery) {
         items = items.filter(it => 
             songMatchesQuery(it.song, searchQuery) ||
@@ -1282,7 +1291,7 @@ function renderRepertoire() {
         const isExpanded = hasMany && expandedRepertoireSongs.has(songId);
         const countLabel = escapeHtml(_f('{n} times', { n: it.count }));
         const countChip = hasMany
-            ? `<button type="button" class="chip chip-toggle" onclick="togglePerformances(event, ${songId})" aria-expanded="${isExpanded}" aria-controls="perf-list-${songId}" title="${escapeHtml(_f('Choose from all {n} performances', { n: it.count }))}"><i class="fa-solid fa-microphone-lines" style="font-size:10px; opacity:0.8;"></i>${countLabel}<i class="fa-solid fa-chevron-down chip-toggle-caret"></i></button>`
+            ? `<button type="button" class="chip chip-toggle" onclick="togglePerformances(event, ${songId})" aria-expanded="${isExpanded}" aria-controls="perf-list-${songId}" title="${escapeHtml(_f('Choose from all {n} performances', { n: it.records.length }))}"><i class="fa-solid fa-microphone-lines" style="font-size:10px; opacity:0.8;"></i>${countLabel}<i class="fa-solid fa-chevron-down chip-toggle-caret"></i></button>`
             : `<span class="chip" title="${escapeHtml(_f('Times sung (last sung: {date})', { date: it.latestDate || _('Unknown') }))}"><i class="fa-solid fa-microphone-lines" style="font-size:10px; margin-right:3px; opacity:0.8;"></i>${countLabel}</span>`;
         const performances = hasMany ? it.records.map(r => {
             const perfDate = r.video && r.video.published_at ? r.video.published_at.split('T')[0] : '';

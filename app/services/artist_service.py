@@ -150,13 +150,15 @@ def get_artist_catalog_data() -> dict:
                 continue
 
             records_list.sort(key=lambda item: (item["date"], item["id"]), reverse=True)
-            total_records += len(records_list)
+            # 演唱次數以直播場數計：同一位主播在同一場直播重複唱這首歌只算一次
+            stream_count = len({(item["vtuber_id"], item["video_id"]) for item in records_list})
+            total_records += stream_count
             songs_list.append({
                 "id": song.id,
                 "title_main": song.title_main,
                 **song_alt_titles(song),
                 "song_type": song.song_type or "cover",
-                "record_count": len(records_list),
+                "record_count": stream_count,
                 "records": records_list,
             })
 

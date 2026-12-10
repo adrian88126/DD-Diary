@@ -128,6 +128,13 @@
     return false;
   }
 
+  // 演唱次數以直播場數計：同一位主播在同一場直播重複唱同一首歌只算一次
+  function countStreams(recs) {
+    var seen = {};
+    recs.forEach(function (rec) { seen[rec.vtuber_id + '|' + rec.video_id] = true; });
+    return Object.keys(seen).length;
+  }
+
   function getArtistStatsForFilter(artist) {
     if (currentVtuberFilter === 'all') {
       return {
@@ -145,7 +152,7 @@
       });
       if (matching.length > 0) {
         sCount += 1;
-        rCount += matching.length;
+        rCount += countStreams(matching);
       }
     });
     return {
@@ -394,7 +401,7 @@
             + '<div class="song-group-header">'
             + '<div class="song-group-title">'
             + '<span>' + escapeHtml(song.title_main) + '</span>'
-            + '<span class="chip chip-purple">' + escapeHtml(_f('{n} performances', { n: recs.length })) + '</span>'
+            + '<span class="chip chip-purple">' + escapeHtml(_f('{n} times', { n: countStreams(recs) })) + '</span>'
             + '<span class="chip">' + escapeHtml(song.song_type || 'cover') + '</span>'
             + '</div>'
             + '<button type="button" class="artist-action-btn artist-action-btn-sm" onclick="copyArtistSongTitle(event, ' + song.id + ')"><i class="fa-regular fa-copy"></i> ' + escapeHtml(_('Copy Title')) + '</button>'

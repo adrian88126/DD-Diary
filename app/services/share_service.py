@@ -231,8 +231,9 @@ def get_song_search_index() -> dict:
 
     per_song = {}
     for song_id, vt_id, video_id, ts, published in rows:
-        entry = per_song.setdefault(song_id, {}).setdefault(vt_id, {"count": 0, "latest": None})
-        entry["count"] += 1
+        # 次數以直播場數計：同一場直播重複唱同一首歌只算一次
+        entry = per_song.setdefault(song_id, {}).setdefault(vt_id, {"streams": set(), "latest": None})
+        entry["streams"].add(video_id)
         key = (published.isoformat() if published else "", -(ts or 0))
         if entry["latest"] is None or key > entry["latest"][0]:
             entry["latest"] = (key, video_id, ts or 0)
@@ -240,6 +241,10 @@ def get_song_search_index() -> dict:
     songs = db.session.scalars(
         select(Song).where(Song.id.in_(per_song.keys())).options(selectinload(Song.artists))
     ).all()
+
+    for per_vt in per_song.values():
+        for e in per_vt.values():
+            e["count"] = len(e["streams"])
 
     index = []
     for song in songs:
