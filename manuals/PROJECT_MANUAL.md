@@ -81,6 +81,7 @@ VTSong_Database/
 │   │       ├── lobby.js       # 大廳首頁互動（輪播、週表燈箱、主播搜尋，全域掛載）
 │   │       ├── artists.js     # 全站原唱歌手歌單互動與跨主播內建播放器（全域掛載）
 │   │       ├── share.js       # 個人頁面互動（燈箱、日曆、快捷過濾、播放，全域掛載）
+│   │       ├── export_excel.js # 精美 Excel (.xlsx) 多工作表互聯匯出與設定彈窗（按需載入 ExcelJS）
 │   │       └── admin.js       # 後台管理行為（表頭排序、行內編輯、批次操作）
 │   │
 │   └── templates/             # Jinja2 模板
@@ -136,6 +137,11 @@ VTSong_Database/
 * **影片與切片即時過濾器**：
   * 「其他影片」Tab 支援「全部」、「雜談/單人」、「連動/合作」以及「短影音」分類過濾。
   * 「精選切片」Tab 支援「全部標籤」、「🎵 歌唱」、「🤝 連動」、「💬 雜談」、「🎮 遊戲」、「🎧 ASMR」、「🤪 迷因」與剪輯師多重過濾，並與頂端搜尋列的 `searchQuery`（標題、作者名稱、標籤）100% 即時聯動。
+
+### C-2. `app/static/js/export_excel.js` (精美 Excel 多工作表互聯匯出)
+* **匯出設定彈窗 (`openExportModal` / `runExportFromModal`)**：提供 `.xlsx`（精美 Excel）與 `.csv`（輕量純文字）雙格式切換，支援「全部紀錄 / 目前搜尋結果 / 僅我的最愛」三種範圍與工作表勾選。
+* **按需載入 ExcelJS**：點擊下載 `.xlsx` 時才動態從 CDN（jsDelivr / cdnjs 雙備援）載入 ExcelJS，零首屏負擔，動態站與純靜態站皆可運行。
+* **主播主題配色與跨工作表互聯**：自動由 `vtuber.theme_color` 演算三階色票，支援最多 7 張工作表（總覽統計、歌單總表、完整演唱紀錄、全部影片清單、精選切片、活動紀錄、我的最愛），表間以 Excel 內部超連結互相跳轉並附可直接點擊的 YouTube 時間軸超連結與完整網址。
 
 ### D. `app/static/js/admin.js` (後台管理核心行為)
 * **多型態表頭排序 (Table Sorting)**：監聽所有 `th.sortable`，支援文字自然排序（中英日多語系）、純數字大小、日期（`YYYY-MM-DD`）以及時間戳記（`mm:ss` / `hh:mm:ss`）的即時升降序切換。

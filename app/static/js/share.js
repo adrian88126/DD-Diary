@@ -1706,6 +1706,14 @@ window.toggleLightboxZoom = (event) => {
 };
 
 window.exportToExcel = () => {
+    if (typeof window.openExportModal === 'function') {
+        window.openExportModal();
+        return;
+    }
+    window.exportToCsv();
+};
+
+window.exportToCsv = (scope) => {
     const recs = (typeof records !== 'undefined' && records) ? records : (window.recordsData || []);
     if (!recs || recs.length === 0) {
         if (typeof showToast === 'function') {
@@ -1718,7 +1726,20 @@ window.exportToExcel = () => {
 
     let exportList = recs;
     const q = (typeof searchQuery === 'string') ? searchQuery.trim().toLowerCase() : '';
-    if (q) {
+    const effectiveScope = scope || (q ? 'filtered' : 'all');
+
+    if (effectiveScope === 'favorites') {
+        const favKeys = new Set((typeof myFavorites === 'function' ? myFavorites() : []).map(f => `${f.videoId}:${parseInt(f.ts, 10) || 0}`));
+        exportList = recs.filter(r => favKeys.has(`${r.video_id}:${parseInt(r.timestamp_seconds, 10) || 0}`));
+        if (exportList.length === 0) {
+            if (typeof showToast === 'function') {
+                showToast(_('No favorites to export'), 'warning');
+            } else {
+                alert(_('No favorites to export'));
+            }
+            return;
+        }
+    } else if (effectiveScope === 'filtered' && q) {
         exportList = recs.filter(r => {
             const titleMatch = songMatchesQuery(r.song, q);
             const artistMatch = r.song && r.song.artists && r.song.artists.some(a => artistMatchesQuery(a, q));
@@ -1798,7 +1819,7 @@ window.exportToExcel = () => {
     URL.revokeObjectURL(url);
 
     if (typeof showToast === 'function') {
-        const msg = q
+        const msg = (effectiveScope === 'filtered' && q)
             ? _f('Exported {n} records matching "{q}"!', { n: exportList.length, q: q })
             : _f('Exported all {n} records!', { n: exportList.length });
         showToast(msg, 'success');

@@ -849,6 +849,8 @@
 }
 .history-toolbar-actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--spacing-sm);
 }
 .stream-group {
@@ -1043,6 +1045,12 @@
   font-size: var(--font-size-md);
 }
 
+.stat-card-hint {
+  margin: calc(-1 * var(--spacing-xs, 4px)) 0 var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
 .schedule-section {
   padding: var(--spacing-lg);
   margin-bottom: var(--spacing-lg);
@@ -1146,14 +1154,16 @@
     background-color: var(--bg-color);
     border-right: 1px solid var(--border-color);
     transform: translateX(-100%);
-    transition: transform 0.3s var(--ease-standard);
+    transition: transform 0.3s var(--ease-standard), box-shadow 0.3s var(--ease-standard);
     pointer-events: auto;
     z-index: 105;
-    box-shadow: var(--shadow-drawer-start);
+    /* 收合時抽屜移到畫面外，但陰影會往右滲進畫面約 40px，淺色主題下就是左側那條黑影；只在展開時加陰影 */
+    box-shadow: none;
   }
 
   .app-sidebar.show .sidebar-drawer {
     transform: translateX(0);
+    box-shadow: var(--shadow-drawer-start);
   }
 
   /* Bottom Sticky Mini / Expandable Player on Mobile */
@@ -1377,7 +1387,7 @@
   padding: 40px var(--spacing-md);
   color: var(--text-muted);
 }
-.favorites-empty i {
+.favorites-empty > i {
   opacity: 0.5;
   margin-bottom: var(--spacing-md);
 }
@@ -1386,11 +1396,374 @@
   max-width: 420px;
   margin: var(--spacing-sm) auto 0;
 }
+.favorites-empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
 @media (max-width: 640px) {
   .favorites-tracks .track-item {
     flex-wrap: nowrap;
   }
   .favorites-tracks .track-info {
     min-width: 0;
+  }
+}
+
+/* --- 分享連結落地卡片 --- */
+.share-landing {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--vtuber-active-theme);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vtuber-active-theme) 15%, transparent);
+}
+.share-landing[hidden] {
+  display: none;
+}
+.share-landing-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--vtuber-active-theme);
+  background: color-mix(in srgb, var(--vtuber-active-theme) 15%, transparent);
+}
+.share-landing-body {
+  flex: 1;
+  min-width: 0;
+}
+.share-landing-label {
+  font-size: var(--font-size-sm);
+  color: var(--vtuber-active-theme);
+  font-weight: 600;
+}
+.share-landing-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--text-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.share-landing-meta {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.share-landing-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
+}
+.share-landing-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  font-size: var(--font-size-md);
+}
+.share-landing-close:hover {
+  color: var(--text-bright);
+}
+@keyframes share-landing-flash {
+  0%, 60% { background: color-mix(in srgb, var(--vtuber-active-theme) 25%, transparent); }
+  100% { background: transparent; }
+}
+.share-landing-flash {
+  animation: share-landing-flash 2.4s ease-out;
+}
+@media (max-width: 640px) {
+  .share-landing {
+    flex-wrap: wrap;
+    padding: var(--spacing-md);
+  }
+  .share-landing-icon {
+    display: none;
+  }
+  .share-landing-actions {
+    width: 100%;
+  }
+  .share-landing-close {
+    margin-left: auto;
+  }
+}
+
+/* 歌單：其他主播也唱過的膠囊（連到原唱歌手歌單比對版本） */
+.chip-others {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--text-muted);
+}
+a.chip-others:hover {
+  color: var(--vtuber-active-theme);
+  border-color: var(--vtuber-active-theme);
+}
+
+/* --- 精美 Excel / CSV 匯出設定彈窗 --- */
+.export-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: var(--overlay-scrim);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-md);
+}
+.export-modal-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-glass);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px var(--overlay-scrim);
+  overflow: hidden;
+}
+.export-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--line-subtle);
+  background: color-mix(in srgb, var(--vtuber-active-theme) 10%, transparent);
+}
+.export-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+.export-modal-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: var(--text-on-dark);
+  background: var(--vtuber-active-theme);
+  flex-shrink: 0;
+}
+.export-modal-header h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  color: var(--text-bright);
+  font-weight: 700;
+}
+.export-modal-subtitle {
+  margin: 2px 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+.export-modal-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.export-modal-close:hover {
+  background: var(--overlay-3);
+  color: var(--text-bright);
+}
+.export-modal-body {
+  padding: var(--spacing-lg);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+.export-section-label {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--spacing-sm);
+}
+.export-format-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+}
+.export-format-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--line-strong);
+  background: var(--card-bg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.export-format-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.export-format-card:hover {
+  border-color: var(--vtuber-active-theme);
+}
+.export-format-card.is-selected {
+  border-color: var(--vtuber-active-theme);
+  background: color-mix(in srgb, var(--vtuber-active-theme) 12%, var(--card-bg));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vtuber-active-theme) 22%, transparent);
+}
+.export-format-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: var(--font-size-md);
+  color: var(--text-bright);
+  flex-wrap: wrap;
+}
+.export-format-head i {
+  color: var(--vtuber-active-theme);
+}
+.export-rec-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--vtuber-active-theme);
+  color: var(--text-on-dark);
+}
+.export-format-desc {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.export-radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.export-radio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-subtle);
+  background: var(--card-bg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.export-radio-row:hover:not(.is-disabled) {
+  border-color: var(--vtuber-active-theme);
+}
+.export-radio-row.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.export-radio-row input[type="radio"] {
+  accent-color: var(--vtuber-active-theme);
+}
+.export-radio-title {
+  font-weight: 600;
+  color: var(--text-bright);
+  font-size: var(--font-size-sm);
+}
+.export-radio-meta {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+}
+.export-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.export-check-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-subtle);
+  background: var(--card-bg);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--text-bright);
+  transition: border-color 0.15s ease;
+}
+.export-check-chip:hover:not(.is-disabled) {
+  border-color: var(--vtuber-active-theme);
+}
+.export-check-chip.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.export-check-chip input[type="checkbox"] {
+  accent-color: var(--vtuber-active-theme);
+}
+.export-check-chip i {
+  color: var(--vtuber-active-theme);
+  margin-right: 4px;
+}
+.export-chip-count {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+}
+.export-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-top: 1px solid var(--line-subtle);
+  background: var(--card-bg);
+}
+.export-confirm-btn {
+  background: var(--vtuber-active-theme);
+  color: var(--text-on-dark);
+  border-color: var(--vtuber-active-theme);
+  font-weight: 700;
+}
+.export-confirm-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.export-confirm-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+@media (max-width: 600px) {
+  .export-format-grid,
+  .export-check-grid {
+    grid-template-columns: 1fr;
   }
 }

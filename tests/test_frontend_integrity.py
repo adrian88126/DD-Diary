@@ -39,6 +39,7 @@ def run_tests():
         "app/static/js/ui.js",
         "app/static/js/lobby.js",
         "app/static/js/share.js",
+        "app/static/js/export_excel.js",
         "app/static/js/artists.js",
         "app/static/js/admin.js",
     ]

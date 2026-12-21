@@ -149,7 +149,57 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+/**
+ * 隨機播放用的洗牌佇列：一輪內清單裡每首都會播到一次，不會重複，
+ * 整輪播完才重新洗牌（且新一輪的第一首不會和剛播完的那首相同）。
+ * 以「影片＋秒數」辨識每一首，所以清單重新產生（例如搜尋後）也能沿用已播過的紀錄。
+ *
+ *   const q = createShuffleQueue();
+ *   nextIdx = q.next(playlist, currentIdx);   // 下一首的索引
+ *   prevIdx = q.prev(playlist);               // 上一首（沒有歷史時回傳 -1）
+ *   q.reset();                                 // 開始新的一輪
+ */
+function createShuffleQueue() {
+    let played = new Set();
+    let history = [];
+    const keyOf = item => item ? `${item.videoId}@${item.timestamp || 0}` : '';
+
+    return {
+        reset() {
+            played = new Set();
+            history = [];
+        },
+        next(list, currentIdx) {
+            if (!list || list.length === 0) return -1;
+            const current = list[currentIdx];
+            if (current) {
+                played.add(keyOf(current));
+                history.push(keyOf(current));
+                if (history.length > 200) history.shift();
+            }
+            let candidates = [];
+            list.forEach((item, i) => { if (!played.has(keyOf(item))) candidates.push(i); });
+            if (candidates.length === 0) {
+                // 整輪播完：重新洗牌，但避免馬上重播剛剛那首
+                played = new Set();
+                candidates = list.map((_item, i) => i).filter(i => list.length === 1 || i !== currentIdx);
+            }
+            return candidates[Math.floor(Math.random() * candidates.length)];
+        },
+        prev(list) {
+            while (history.length > 0) {
+                const key = history.pop();
+                played.delete(key);
+                const idx = list.findIndex(item => keyOf(item) === key);
+                if (idx !== -1) return idx;
+            }
+            return -1;
+        },
+    };
+}
+
 // Make it global for easy access in other scripts or inline handlers if needed
+window.createShuffleQueue = createShuffleQueue;
 window._ = _;
 window._f = _f;
 window.showToast = showToast;

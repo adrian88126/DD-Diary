@@ -390,14 +390,14 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" class="btn btn-sm" style="padding: 1px 5px; font-size: 0.75rem;" onclick="adjustItemTime(${idx}, 3)" title="延後 3 秒">+3s</button>
         </td>
         <td>
-          <input type="text" class="form-input" style="min-height: 32px; padding: 4px 8px;" value="${item.title}" onchange="updateItemTitle(${idx}, this.value)">
+          <input type="text" class="form-input" style="min-height: 32px; padding: 4px 8px;" value="${escHtml(item.title)}" onchange="updateItemTitle(${idx}, this.value)">
           <div id="match-cell-${idx}" style="font-size: 0.85em; margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">${matchCellHtml(item, idx)}</div>
         </td>
         <td>
-          <input type="text" class="form-input" style="min-height: 32px; padding: 4px 8px;" value="${item.singer || ''}" onchange="updateItemSinger(${idx}, this.value)">
+          <input type="text" class="form-input" style="min-height: 32px; padding: 4px 8px;" value="${escHtml(item.singer || '')}" onchange="updateItemSinger(${idx}, this.value)">
         </td>
         <td>
-          <input type="text" class="form-input" style="min-height: 32px; padding: 4px 8px;" value="${item.note || ''}" onchange="updateItemNote(${idx}, this.value)">
+          <input type="text" class="form-input" style="min-height: 32px; padding: 4px 8px;" value="${escHtml(item.note || '')}" onchange="updateItemNote(${idx}, this.value)">
         </td>
         <td>
           <button class="btn btn-sm btn-danger" onclick="removeItem(${idx})" style="padding: 4px 8px;"><i class="fa-solid fa-times"></i></button>
