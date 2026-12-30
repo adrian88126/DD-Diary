@@ -647,6 +647,12 @@ INSERT INTO "artists" VALUES(668,'CHiCO with HoneyWorks',NULL,NULL,NULL,'2026-12
 INSERT INTO "artists" VALUES(669,'福祿壽 FloruitShow',NULL,NULL,NULL,'2026-12-21 10:00:23',NULL,NULL);
 INSERT INTO "artists" VALUES(670,'Aqours',NULL,NULL,NULL,'2026-12-21 10:00:23',NULL,NULL);
 INSERT INTO "artists" VALUES(671,'KANA',NULL,NULL,NULL,'2026-12-22 10:00:40',NULL,NULL);
+INSERT INTO "artists" VALUES(672,'シャノン   - 一小段',NULL,NULL,NULL,'2026-12-30 07:02:34',NULL,NULL);
+INSERT INTO "artists" VALUES(673,'ゆるふわ樹海ガール',NULL,NULL,NULL,'2026-12-30 07:02:34',NULL,NULL);
+INSERT INTO "artists" VALUES(674,'ナユタン星人',NULL,NULL,NULL,'2026-12-30 07:02:34',NULL,NULL);
+INSERT INTO "artists" VALUES(675,'ナノウ',NULL,NULL,NULL,'2026-12-30 07:02:34',NULL,NULL);
+INSERT INTO "artists" VALUES(676,'れるりり &  ロンチーノ=ペペ',NULL,NULL,NULL,'2026-12-30 07:02:34',NULL,NULL);
+INSERT INTO "artists" VALUES(677,'Anastasia',NULL,NULL,NULL,'2026-12-30 07:02:34',NULL,NULL);
 CREATE TABLE clip_authors (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL UNIQUE,
@@ -2695,6 +2701,22 @@ INSERT INTO "record_vtubers" VALUES(2026,8);
 INSERT INTO "record_vtubers" VALUES(2027,8);
 INSERT INTO "record_vtubers" VALUES(2028,8);
 INSERT INTO "record_vtubers" VALUES(2029,8);
+INSERT INTO "record_vtubers" VALUES(2030,8);
+INSERT INTO "record_vtubers" VALUES(2031,8);
+INSERT INTO "record_vtubers" VALUES(2032,8);
+INSERT INTO "record_vtubers" VALUES(2033,8);
+INSERT INTO "record_vtubers" VALUES(2034,8);
+INSERT INTO "record_vtubers" VALUES(2035,8);
+INSERT INTO "record_vtubers" VALUES(2036,8);
+INSERT INTO "record_vtubers" VALUES(2037,8);
+INSERT INTO "record_vtubers" VALUES(2038,8);
+INSERT INTO "record_vtubers" VALUES(2039,8);
+INSERT INTO "record_vtubers" VALUES(2040,8);
+INSERT INTO "record_vtubers" VALUES(2041,8);
+INSERT INTO "record_vtubers" VALUES(2042,8);
+INSERT INTO "record_vtubers" VALUES(2043,8);
+INSERT INTO "record_vtubers" VALUES(2044,8);
+INSERT INTO "record_vtubers" VALUES(2045,8);
 CREATE TABLE singing_records (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         song_id INTEGER NOT NULL,
@@ -4720,6 +4742,22 @@ INSERT INTO "singing_records" VALUES(2026,770,'PqWlIqFkENg',5240,NULL,'2026-12-2
 INSERT INTO "singing_records" VALUES(2027,610,'PqWlIqFkENg',5758,NULL,'2026-12-22 10:00:40');
 INSERT INTO "singing_records" VALUES(2028,805,'PqWlIqFkENg',6120,NULL,'2026-12-22 10:00:40');
 INSERT INTO "singing_records" VALUES(2029,731,'PqWlIqFkENg',6353,NULL,'2026-12-22 10:00:40');
+INSERT INTO "singing_records" VALUES(2030,1284,'X1Mv3uuzRzk',946,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2031,902,'X1Mv3uuzRzk',1360,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2032,1285,'X1Mv3uuzRzk',1769,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2033,1286,'X1Mv3uuzRzk',2688,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2034,1287,'X1Mv3uuzRzk',2855,'X','2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2035,1287,'X1Mv3uuzRzk',2880,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2036,1288,'X1Mv3uuzRzk',3228,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2037,1289,'X1Mv3uuzRzk',3649,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2038,1290,'X1Mv3uuzRzk',3990,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2039,1291,'X1Mv3uuzRzk',4338,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2040,1292,'X1Mv3uuzRzk',4890,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2041,1284,'X1Mv3uuzRzk',5522,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2042,1284,'X1Mv3uuzRzk',6169,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2043,1158,'X1Mv3uuzRzk',6465,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2044,891,'X1Mv3uuzRzk',6813,NULL,'2026-12-30 07:02:34');
+INSERT INTO "singing_records" VALUES(2045,1220,'X1Mv3uuzRzk',7130,NULL,'2026-12-30 07:02:34');
 CREATE TABLE song_artists (
         song_id INTEGER NOT NULL,
         artist_id INTEGER NOT NULL,
@@ -6018,6 +6056,17 @@ INSERT INTO "song_artists" VALUES(1281,427);
 INSERT INTO "song_artists" VALUES(1282,418);
 INSERT INTO "song_artists" VALUES(1283,447);
 INSERT INTO "song_artists" VALUES(770,322);
+INSERT INTO "song_artists" VALUES(1284,203);
+INSERT INTO "song_artists" VALUES(1285,416);
+INSERT INTO "song_artists" VALUES(1286,672);
+INSERT INTO "song_artists" VALUES(1287,416);
+INSERT INTO "song_artists" VALUES(1288,673);
+INSERT INTO "song_artists" VALUES(1289,674);
+INSERT INTO "song_artists" VALUES(1290,507);
+INSERT INTO "song_artists" VALUES(1291,675);
+INSERT INTO "song_artists" VALUES(1292,676);
+INSERT INTO "song_artists" VALUES(891,596);
+INSERT INTO "song_artists" VALUES(1220,677);
 CREATE TABLE songs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title_main TEXT NOT NULL,
@@ -7245,6 +7294,15 @@ INSERT INTO "songs" VALUES(1280,'HAPPY PARTY TRAIN',NULL,NULL,NULL,'cover','2026
 INSERT INTO "songs" VALUES(1281,'インフェルノ',NULL,NULL,NULL,'cover','2026-12-22 10:00:40','2026-12-22 10:00:40');
 INSERT INTO "songs" VALUES(1282,'レディメイド',NULL,NULL,NULL,'cover','2026-12-22 10:00:40','2026-12-22 10:00:40');
 INSERT INTO "songs" VALUES(1283,'あの娘シークレット',NULL,NULL,NULL,'cover','2026-12-22 10:00:40','2026-12-22 10:00:40');
+INSERT INTO "songs" VALUES(1284,'千鳥',NULL,NULL,NULL,'cover','2026-12-30 07:02:34','2026-12-30 07:02:34');
+INSERT INTO "songs" VALUES(1285,'羽球少年',NULL,NULL,NULL,'cover','2026-12-30 07:02:34','2026-12-30 07:02:34');
+INSERT INTO "songs" VALUES(1286,'死別',NULL,NULL,NULL,'cover','2026-12-30 07:02:34','2026-12-30 07:02:34');
+INSERT INTO "songs" VALUES(1287,'大家都唾棄ㄉ低能婐爱ㄋ',NULL,NULL,NULL,'cover','2026-12-30 07:02:34','2026-12-30 07:02:34');
+INSERT INTO "songs" VALUES(1288,'ゆるふわ樹海ガール',NULL,NULL,NULL,'cover','2026-12-30 07:02:34','2026-12-30 07:02:34');
+INSERT INTO "songs" VALUES(1289,'エイリアンエイリアン',NULL,NULL,NULL,'cover','2026-12-30 07:02:34','2026-12-30 07:02:34');
+INSERT INTO "songs" VALUES(1290,'シャルル',NULL,NULL,NULL,'cover','2026-12-30 07:02:34','2026-12-30 07:02:34');
+INSERT INTO "songs" VALUES(1291,'ハロ／ハワユ',NULL,NULL,NULL,'cover','2026-12-30 07:02:34','2026-12-30 07:02:34');
+INSERT INTO "songs" VALUES(1292,'Mr.Music',NULL,NULL,NULL,'cover','2026-12-30 07:02:34','2026-12-30 07:02:34');
 CREATE TABLE videos (
 	video_id VARCHAR NOT NULL, 
 	title VARCHAR NOT NULL, 
@@ -7977,8 +8035,8 @@ INSERT INTO "videos" VALUES('KyfpLlwZvbI','【雜談】你說萬聖節過了？�
 INSERT INTO "videos" VALUES('FiLAzzve30g','我玩健身環？真的假的？','2026-10-28','stream_other','https://img.youtube.com/vi/FiLAzzve30g/mqdefault.jpg','2026-11-04 03:27:56',8);
 INSERT INTO "videos" VALUES('mK8INcqdGpg','【祝眠夜遊】在這裡離奇死亡就被遺忘？文字解謎遊戲《Type Help》（下半）！ ₊⛪︎ 祿菈唄爾 LLB','2026-10-26','stream_other','https://img.youtube.com/vi/mK8INcqdGpg/mqdefault.jpg','2026-11-04 03:27:57',8);
 INSERT INTO "videos" VALUES('d4fq90LEh3U','【雜談】₍ᐢ. .ᐢ₎＜人，對生活要有期待！這周有規劃變動，和聯名活動搶先知～ ₊⛪︎ 祿菈唄爾 LLB','2026-10-24','stream_other','https://img.youtube.com/vi/d4fq90LEh3U/mqdefault.jpg','2026-11-04 03:27:58',8);
-INSERT INTO "videos" VALUES('fDPD8V_AHUg','Magical Lights / 《異環》娜娜莉EP ELLY.K Cover by 霓羊NEON','2026-11-03','clip','https://i3.ytimg.com/vi/fDPD8V_AHUg/hqdefault.jpg','2026-11-04 03:29:18',32);
-INSERT INTO "videos" VALUES('j8WRkAJg7tE','希望有羽毛和翅膀 / 知更鳥Chevy Cover by 霓羊NEON','2026-10-28','clip','https://i3.ytimg.com/vi/j8WRkAJg7tE/hqdefault.jpg','2026-11-04 03:29:19',32);
+INSERT INTO "videos" VALUES('fDPD8V_AHUg','Magical Lights / 《異環》娜娜莉EP ELLY.K Cover by 霓羊NEON','2026-11-03','clip','https://img.youtube.com/vi/fDPD8V_AHUg/mqdefault.jpg','2026-11-04 03:29:18',32);
+INSERT INTO "videos" VALUES('j8WRkAJg7tE','希望有羽毛和翅膀 / 知更鳥Chevy Cover by 霓羊NEON','2026-10-28','clip','https://img.youtube.com/vi/j8WRkAJg7tE/mqdefault.jpg','2026-11-04 03:29:19',32);
 INSERT INTO "videos" VALUES('e3y6lg4oAtY','【-`🥯´-】香香唄狗各種各種！粉絲形象 LINE 貼圖販售中','2027-11-04','announcement','https://img.youtube.com/vi/e3y6lg4oAtY/mqdefault.jpg','2026-11-06 05:43:14',8);
 INSERT INTO "videos" VALUES('vwb2QWQZrn8','【-`☕´-】買咖啡就送活動限定紀念卡！11 月限定活動：狐菲咖啡×祿菈唄爾','2027-06-07','announcement','https://img.youtube.com/vi/vwb2QWQZrn8/mqdefault.jpg','2026-11-06 05:43:14',8);
 INSERT INTO "videos" VALUES('iPzW2ThqIKI','【歌雜】今天不唱難歌，心情是悠悠哉哉♪ ₊⛪︎ 祿菈唄爾 LLB','2026-11-06','stream_singing','https://img.youtube.com/vi/iPzW2ThqIKI/mqdefault.jpg','2026-11-06 05:43:15',8);
@@ -7991,13 +8049,13 @@ INSERT INTO "videos" VALUES('G2omyvQP_mA','〚王的早朝#27〛美女早安！�
 INSERT INTO "videos" VALUES('3CoBQgImte8','【手作徵稿】來杯狐菲咖啡，茶點是大家的投稿⋆露手注意！🍂.ೃ☕️࿔* ₊⛪︎ 祿菈唄爾 LLB','2026-11-14','stream_other','https://img.youtube.com/vi/3CoBQgImte8/mqdefault.jpg','2026-11-16 07:16:06',8);
 INSERT INTO "videos" VALUES('F0iJLxpgB7Q','【健身環大冒險 # 3】抓一個倒楣的唄狗被我拉','2026-11-11','stream_other','https://img.youtube.com/vi/F0iJLxpgB7Q/mqdefault.jpg','2026-11-16 07:16:08',8);
 INSERT INTO "videos" VALUES('qZBZtH26uMk','【雜談】捎來咖啡午茶的邀約，還有即將開催的手作品徵稿計畫！ ₊⛪︎ 祿菈唄爾 LLB','2026-11-07','stream_other','https://img.youtube.com/vi/qZBZtH26uMk/mqdefault.jpg','2026-11-16 07:16:10',8);
-INSERT INTO "videos" VALUES('0f4aEeybHw0','別讓我擔心 /《原神》派蒙－多多poi Cover by 霓羊NEON','2026-11-10','cover_mv','https://i1.ytimg.com/vi/0f4aEeybHw0/hqdefault.jpg','2026-11-16 07:16:14',32);
+INSERT INTO "videos" VALUES('0f4aEeybHw0','別讓我擔心 /《原神》派蒙－多多poi Cover by 霓羊NEON','2026-11-10','cover_mv','https://img.youtube.com/vi/0f4aEeybHw0/mqdefault.jpg','2026-11-16 07:16:14',32);
 INSERT INTO "videos" VALUES('XjWtWIDwFlg','〚官方精華〛說教男！0分！完全0分！🥢💚｜滔滔饕餮 #小剪滔 #最餓滔天','2026-11-18','clip','https://i1.ytimg.com/vi/XjWtWIDwFlg/hqdefault.jpg','2026-11-19 09:07:04',1);
 INSERT INTO "videos" VALUES('qdzXCoBligs','【健身環大冒險 # 4】想一面跟大家聊天一面運動！','2026-11-19','stream_other','https://img.youtube.com/vi/qdzXCoBligs/mqdefault.jpg','2026-11-19 09:07:09',8);
 INSERT INTO "videos" VALUES('ZYwkIRBlBjA','爛奇蹟(不小心惹了上帝) - 楊羊烊 ✧ LLB 祿菈唄爾 short cover','2026-11-17','short','https://i3.ytimg.com/vi/ZYwkIRBlBjA/hqdefault.jpg','2026-11-19 09:07:09',8);
 INSERT INTO "videos" VALUES('XnnrPgCl8Lo','發給你那個意見不請自來的朋友','2026-11-16','stream_other','https://i1.ytimg.com/vi/XnnrPgCl8Lo/hqdefault.jpg','2026-11-19 09:07:09',8);
 INSERT INTO "videos" VALUES('UoJC7LXqvZg','硝子の線 (short cover) ₊⛪︎ 祿菈唄爾LLB','2026-11-13','short','https://i2.ytimg.com/vi/UoJC7LXqvZg/hqdefault.jpg','2026-11-19 09:07:09',8);
-INSERT INTO "videos" VALUES('8V0yhSf28qc','食虫植物 / 理芽 Cover by 霓羊NEON【歌ってみた】','2026-11-17','cover_mv','https://i1.ytimg.com/vi/8V0yhSf28qc/hqdefault.jpg','2026-11-19 09:07:10',32);
+INSERT INTO "videos" VALUES('8V0yhSf28qc','食虫植物 / 理芽 Cover by 霓羊NEON【歌ってみた】','2026-11-17','cover_mv','https://img.youtube.com/vi/8V0yhSf28qc/mqdefault.jpg','2026-11-19 09:07:10',32);
 INSERT INTO "videos" VALUES('mp22j08RnkU','食虫植物 / 理芽 Cover by 霓羊NEON #歌ってみた #vtuber #翻唱','2026-11-17','short','https://i2.ytimg.com/vi/mp22j08RnkU/hqdefault.jpg','2026-11-19 09:07:11',32);
 INSERT INTO "videos" VALUES('czgpQWuDKpY','〚🎮遊戲時間〛我有個妹妹，讓我來教她如何高速開車！！！｜滔滔饕餮Taotao🥢💚','2026-11-19','stream_other','https://img.youtube.com/vi/czgpQWuDKpY/mqdefault.jpg','2026-11-20 02:33:53',1);
 INSERT INTO "videos" VALUES('2ItUGudo25A','【歌雜】我是睡過頭遲到公主（昨天是公主日） ₊⛪︎ 祿菈唄爾 LLB','2026-11-20','stream_singing','https://i3.ytimg.com/vi/2ItUGudo25A/hqdefault.jpg','2026-11-20 02:33:55',8);
@@ -8020,7 +8078,7 @@ INSERT INTO "videos" VALUES('Wz-qK2Y8388','【地獄老屍機 Grave Mistakes】�
 INSERT INTO "videos" VALUES('PqWlIqFkENg','【歌雜】一直吃會變成豬，那太鑽牛角尖會變成牛！ ₊⛪︎ 祿菈唄爾 LLB','2026-12-06','stream_singing','https://i1.ytimg.com/vi/PqWlIqFkENg/hqdefault.jpg','2026-12-07 07:00:09',8);
 INSERT INTO "videos" VALUES('JABnBNfy8tk','【健身環大冒險 # 6】恰恰！！！！！','2026-12-02','stream_other','https://img.youtube.com/vi/JABnBNfy8tk/mqdefault.jpg','2026-12-07 07:00:10',8);
 INSERT INTO "videos" VALUES('qIND8WiTqIs','【初周邊】周邊小舖開張！也算是成為了紀念品店吧‧₊˚💎✩ ₊˚ ₊⛪︎ 祿菈唄爾 LLB','2026-12-01','stream_other','https://i2.ytimg.com/vi/qIND8WiTqIs/hqdefault.jpg','2026-12-07 07:00:10',8);
-INSERT INTO "videos" VALUES('v1FrNkZ7HnI','⁺ ₊ ✦ 霓羊配信三週年紀念直播 ✦  ₊ ⁺  實況紀錄','2026-12-03','stream_other','https://i3.ytimg.com/vi/v1FrNkZ7HnI/hqdefault.jpg','2026-12-07 07:00:11',32);
+INSERT INTO "videos" VALUES('v1FrNkZ7HnI','⁺ ₊ ✦ 霓羊配信三週年紀念直播 ✦  ₊ ⁺  實況紀錄','2026-12-03','stream_other','https://img.youtube.com/vi/v1FrNkZ7HnI/mqdefault.jpg','2026-12-07 07:00:11',32);
 INSERT INTO "videos" VALUES('9-EWhpN-ruk','〚滔歌一曲〛奇奇怪怪的歌回，反正不是正經唱歌的一天!!!!!!!🥢💚｜滔滔饕餮Taotao','2026-12-09','stream_singing','https://i2.ytimg.com/vi/9-EWhpN-ruk/hqdefault.jpg','2026-12-09 07:22:35',1);
 INSERT INTO "videos" VALUES('58jK8UvorVA','現正鬼轉【Just Volleyball】｜【I AM MILK】帶耳機來吧！這是只有聲音的遊戲！₊⛪︎ 祿菈唄爾 LLB','2026-12-09','stream_other','https://i2.ytimg.com/vi/58jK8UvorVA/hqdefault.jpg','2026-12-09 07:22:37',8);
 INSERT INTO "videos" VALUES('oue-7e60uS4','〚王的早朝#32〛金V獎得獎啦🏆說說一些感謝和想法！｜滔滔饕餮Taotao🥢💚','2026-12-20','stream_other','https://i4.ytimg.com/vi/oue-7e60uS4/hqdefault.jpg','2026-12-21 02:52:48',1);
@@ -8039,6 +8097,11 @@ INSERT INTO "videos" VALUES('5qbbIBMPp4g','【AM I NIMA】思想的邊界就是�
 INSERT INTO "videos" VALUES('-QC5nk82fYU','【繪雜】我會把自己關在這個小房間還債，畫完才下播！₊⛪︎ 祿菈唄爾 LLB','2026-12-11','stream_other','https://i2.ytimg.com/vi/-QC5nk82fYU/hqdefault.jpg','2026-12-21 02:52:49',8);
 INSERT INTO "videos" VALUES('OZrpyLEMYHk','【健身環大冒險 # 7】上週開始可以泛舟了。','2026-12-09','stream_other','https://img.youtube.com/vi/OZrpyLEMYHk/mqdefault.jpg','2026-12-21 02:52:50',8);
 INSERT INTO "videos" VALUES('RslVMkr6dN4','〚滔然入夢EP.15〛姐姐滔陪伴的夜晚💬🥢💚｜滔滔饕餮Taotao頻道會員專屬','2026-12-22','stream_other','https://img.youtube.com/vi/RslVMkr6dN4/mqdefault.jpg','2026-12-22 09:33:31',1);
+INSERT INTO "videos" VALUES('IJQxyq4aOGU','〚滔歌一曲〛我是偶像捏！！！❤️ 🥢💚｜滔滔饕餮Taotao','2026-12-30','stream_singing','https://img.youtube.com/vi/IJQxyq4aOGU/mqdefault.jpg','2026-12-30 07:00:29',1);
+INSERT INTO "videos" VALUES('vYgAfIqAikc','〚聖誕特企〛聖誕一番賞🎄來抽抽屬於你的聖誕禮物吧！｜滔滔饕餮Taotao🥢💚','2026-12-24','stream_other','https://img.youtube.com/vi/vYgAfIqAikc/mqdefault.jpg','2026-12-30 07:00:30',1);
+INSERT INTO "videos" VALUES('PdXhvwYWjn4','〚手作DIY〛我們再來做點小花圈叭🎄#露手手注意｜滔滔饕餮Taotao🥢💚','2026-12-23','stream_other','https://img.youtube.com/vi/PdXhvwYWjn4/mqdefault.jpg','2026-12-30 07:00:31',1);
+INSERT INTO "videos" VALUES('xgQdca9BBN0','【生日開箱】‧₊˚ 久等了～露手注意！ ✩ ₊˚ ₊⛪︎ 祿菈唄爾 LLB','2026-12-28','stream_other','https://img.youtube.com/vi/xgQdca9BBN0/mqdefault.jpg','2026-12-30 07:00:33',8);
+INSERT INTO "videos" VALUES('Yh9FRDHPFoY','【原創曲後日談】初次自主製作原創曲的心路報告！ ₊⛪︎ 祿菈唄爾 LLB','2026-12-25','stream_singing','https://img.youtube.com/vi/Yh9FRDHPFoY/mqdefault.jpg','2026-12-30 07:00:33',8);
 CREATE TABLE vtuber_links (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         vtuber_id INTEGER NOT NULL,
@@ -8129,9 +8192,9 @@ DELETE FROM "sqlite_sequence";
 INSERT INTO "sqlite_sequence" VALUES('vtubers',57);
 INSERT INTO "sqlite_sequence" VALUES('vtuber_links',23);
 INSERT INTO "sqlite_sequence" VALUES('activities',12);
-INSERT INTO "sqlite_sequence" VALUES('songs',1283);
-INSERT INTO "sqlite_sequence" VALUES('artists',671);
-INSERT INTO "sqlite_sequence" VALUES('singing_records',2029);
+INSERT INTO "sqlite_sequence" VALUES('songs',1292);
+INSERT INTO "sqlite_sequence" VALUES('artists',677);
+INSERT INTO "sqlite_sequence" VALUES('singing_records',2045);
 INSERT INTO "sqlite_sequence" VALUES('clip_authors',6);
 INSERT INTO "sqlite_sequence" VALUES('clips',95);
 COMMIT;
